@@ -1708,6 +1708,8 @@ private fun ArcadePad(
     val blink = rememberPulse(DexSkinState.animatedEffects, 600, 0f, 1f)
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         // 2.1.1 — 84dp, the dock band height, so ARCADE's pad ends where every other theme's dock ends.
+        // The A/B buttons were drawn 12dp above the row's centre line, which pushed the pad past the band
+        // (and, with the pad's own dpad, made the dock 96dp instead of 84). They sit on the centre line now.
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().height(84.dp)) {
             // D-pad → studio
             Canvas(Modifier.size(78.dp).semantics { contentDescription = if (isFa) "استودیو" else "Studio"; role = Role.Button }
@@ -1735,7 +1737,7 @@ private fun ArcadePad(
                 ) { Text("B", color = Color.Black, fontSize = 13.sp, fontFamily = DexSkinFonts.pixel) }
             }
             Spacer(Modifier.width(10.dp))
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.offset(y = (-12).dp)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.size(56.dp).clip(CircleShape).background(Color.Black).padding(3.dp).clip(CircleShape)

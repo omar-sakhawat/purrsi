@@ -110,21 +110,13 @@ fun ColumnScope.MatrixLayout(s: DexHomeState, a: DexHomeActions, sprite: @Compos
         color = p.muted, fontSize = 10.sp, fontFamily = skinMono(DexSkin.MATRIX),
         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth()
     )
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // 2.1.1 — the four `./command` rows (4 × 44dp + hairlines ≈ 200dp) were the tallest control block of the
+    // thirteen and the reason MATRIX's screen ended much lower than its neighbours'. The commands are the
+    // shared block now, still in the theme's mono green and still labelled `./`.
+    DexSkinTileRow(DexSkin.MATRIX) {
         skinTiles(DexSkin.MATRIX).forEachIndexed { i, t ->
             val ti = tileInfo(t, s, a)
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp)
-                    .clickable(role = Role.Button, onClick = ti.onClick).padding(horizontal = 10.dp, vertical = 6.dp)
-            ) {
-                Text("./", color = p.accent, fontSize = 12.sp, fontFamily = skinMono(DexSkin.MATRIX))
-                Text(ti.label, color = fg, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-                    fontFamily = skinMono(DexSkin.MATRIX), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                Text(if (ti.active) "ON" else "--", color = if (ti.active) p.accent else p.muted,
-                    fontSize = 11.sp, fontFamily = skinMono(DexSkin.MATRIX))
-            }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(p.border.copy(alpha = 0.5f)))
+            DexSkinTile(DexSkin.MATRIX, i, "./" + ti.label, ti.active, Modifier.weight(1f), ti.onClick) { c -> ti.icon(c, 20.dp) }
         }
     }
     SkinFiller(DexSkin.MATRIX, s)
@@ -258,15 +250,14 @@ fun ColumnScope.EmberLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composa
             }
         }
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            val focus = tileInfo(HomeTile.FOCUS, s, a)
-            DexSkinTile(DexSkin.EMBER, 0, focus.label, focus.active, Modifier.fillMaxWidth(), focus.onClick) { c -> focus.icon(c, 18.dp) }
-            val voice = tileInfo(HomeTile.VOICE, s, a)
-            DexSkinTile(DexSkin.EMBER, 1, voice.label, voice.active, Modifier.fillMaxWidth(), voice.onClick) { c -> voice.icon(c, 18.dp) }
+    // 2.1.1 — was two full-width tiles stacked plus a pair (three rows, three different widths). EMBER uses
+    // the shared control block now, like the other twelve themes.
+    DexSkinTileRow(DexSkin.EMBER) {
+        skinTiles(DexSkin.EMBER).forEachIndexed { i, t ->
+            val ti = tileInfo(t, s, a)
+            DexSkinTile(DexSkin.EMBER, i, ti.label, ti.active, Modifier.weight(1f), ti.onClick) { c -> ti.icon(c, 20.dp) }
         }
     }
-    TilePair(DexSkin.EMBER, tileInfo(HomeTile.CHAT, s, a), tileInfo(HomeTile.STYLE, s, a))
     // 2.1.0: the heat log that used to sit here repeated the hero's own numbers one screen lower and
     // pushed the last card under the dock (it was the block that got clipped). The hero carries the
     // meter, the sprite, the line and the level now, so the log is gone rather than duplicated.
