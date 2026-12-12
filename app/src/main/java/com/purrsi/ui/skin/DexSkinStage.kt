@@ -662,7 +662,7 @@ private fun CyberHero(fx: Boolean, live: Boolean, mood: String, energy: Int, lev
             drawArc(p.accent2.copy(alpha = 0.35f), 120f, 60f, false, style = Stroke(2.5.dp.toPx()))
         }
         Box(Modifier.graphicsLayer { shadowElevation = 0f }) { sprite() }
-        TagLabel("LV.%02d".format(level.coerceIn(0, 99)), p.accent2, Modifier.align(Alignment.TopStart).padding(start = 40.dp, top = 30.dp))
+        TagLabel(String.format(java.util.Locale.US, "LV.%02d", level.coerceIn(0, 99)), p.accent2, Modifier.align(Alignment.TopStart).padding(start = 40.dp, top = 30.dp))
         TagLabel("MOOD: " + mood, p.accent, Modifier.align(Alignment.TopEnd).padding(end = 40.dp, top = 30.dp))
         TagLabel("SYNC " + energy + "%", p.primaryBright, Modifier.align(Alignment.BottomStart).padding(start = 40.dp, bottom = 26.dp))
     }
@@ -748,7 +748,12 @@ internal fun rememberClockText(): String {
 
 private fun clockNow(): String {
     val c = Calendar.getInstance()
-    return "%02d:%02d".format(c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE))
+    // 2.1.2 — `"%02d".format(...)` uses the default locale, so on a Persian device the clock was built from
+    // Persian-Indic digits ("۱۰:۲۴"). [DotFont] only has ASCII glyphs, so every character fell through to the
+    // blank 3x7 fallback and the one thing the NOTHING hero is *for* — its dot-matrix clock — was invisible.
+    // The clock is a Latin/ASCII element on this theme (it is drawn as dots, not as text), so it is formatted
+    // in Locale.US. Same for the level digits in the stats row.
+    return String.format(java.util.Locale.US, "%02d:%02d", c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE))
 }
 
 @Composable

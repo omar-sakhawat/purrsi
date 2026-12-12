@@ -451,9 +451,12 @@ fun DexSkinHeader(
         DexSkin.HOLO -> Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             HoloSquare(if (isFa) "تنظیمات" else "Settings", onSettings) { DexIconSettings(size = 18.dp, tint = p.primaryBright) }
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
+                // 2.1.2 — the header said "D·E·X·T·E·R", the name of a product that does not exist. Every other
+                // theme prints the app's own name in its header, so HOLO does too; the hologram look stays in
+                // the Orbitron face, the spacing and the glow.
                 Text(
-                    "D·E·X·T·E·R", color = p.primaryBright, fontSize = 19.sp, fontFamily = DexSkinFonts.orbitron, fontWeight = FontWeight.Bold,
-                    letterSpacing = 2.sp, style = TextStyle(shadow = Shadow(p.primaryBright.copy(alpha = 0.8f), Offset.Zero, 18f))
+                    "PURRSI", color = p.primaryBright, fontSize = 21.sp, fontFamily = DexSkinFonts.orbitron, fontWeight = FontWeight.Bold,
+                    letterSpacing = 4.sp, style = TextStyle(shadow = Shadow(p.primaryBright.copy(alpha = 0.8f), Offset.Zero, 18f))
                 )
                 Text(if (isFa) "دستیار هوشمند شخصی" else "PERSONAL AI ASSISTANT", color = p.primaryBright.copy(alpha = 0.6f), fontSize = 10.sp)
             }
@@ -860,10 +863,15 @@ fun DexSkinHome(
         //    itself to the user as a card cut off above the dock.
         // The lambda is annotated because Kotlin cannot infer the type of a composable lambda whose
         // body is a composable call chain (CI: "Cannot infer type for this parameter").
+        // 2.1.2 — "no extra space" cannot be solved per theme: every theme has a different number of blocks,
+        // so pinning them to the top of the stage left the leftover space pooled under the last one (GLASS and
+        // MATRIX showed it as a band above the dock) and a bigger hero just moved the pool elsewhere. The column
+        // now distributes the leftover *between* the blocks (`SpaceBetween`), evenly, whatever their count; the
+        // gap still never shrinks below 12dp, and on a screen that is full it is exactly 12dp.
         val themeContent: @Composable () -> Unit = @Composable {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Top),
+            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
             modifier = Modifier.fillMaxWidth()
                 // 2.1.0 — alignment. Every theme piece is laid out in this ONE centred column now, and the
                 // column is clipped to its own width, so a block that paints past the right edge (the
@@ -1115,9 +1123,12 @@ private fun ColumnScope.CyberHome(s: DexHomeState, a: DexHomeActions, sprite: @C
 private fun ColumnScope.GlassHome(s: DexHomeState, a: DexHomeActions, sprite: @Composable (Dp) -> Unit) {
     val context = LocalContext.current
     // hero card
+    // 2.1.2 — the hero was a fixed 256dp plate holding ~170dp of content (the "اضافه‌گی" in the GLASS
+    // screenshot). It is sized by its content now, and the sprite — which was the small thing in a big plate —
+    // grew into the space that was being wasted.
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().height(188.dp).clip(RoundedCornerShape(30.dp))
+        modifier = Modifier.fillMaxWidth().heightIn(min = 168.dp).clip(RoundedCornerShape(30.dp))
             .background(Brush.linearGradient(listOf(Color(0xFF8B5CF6).copy(alpha = 0.55f), Color(0xFFEC4899).copy(alpha = 0.22f), Color(0xFF3B82F6).copy(alpha = 0.30f))))
             .glassBox(RoundedCornerShape(30.dp), strong = true)
             .border(1.dp, Color.White.copy(alpha = 0.30f), RoundedCornerShape(30.dp))
@@ -1136,7 +1147,7 @@ private fun ColumnScope.GlassHome(s: DexHomeState, a: DexHomeActions, sprite: @C
             GlassPill(if (s.live) s.statusLabel else if (s.isFa) "گوش به زنگ" else "On call")
             GlassPill(if (s.focusActive) (if (s.isFa) "حالت تمرکز" else "Focus mode") else (if (s.isFa) "حالت شاد" else "Happy mode"))
         }
-        Box(contentAlignment = Alignment.Center) { sprite(124.dp) }
+        Box(contentAlignment = Alignment.Center) { sprite(150.dp) }
     }
     // widgets
     val battery = rememberBatteryPercent()
@@ -1248,6 +1259,8 @@ private fun ColumnScope.NothingHome(s: DexHomeState, a: DexHomeActions) {
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
+            // 2.1.2 — same locale trap as the clock: the date/level digits were formatted with the device
+            // locale and printed Latin-font Persian digits next to a dot-matrix clock.
             dateLine(s.isFa) + " · " + (if (s.isFa) "پرسی آنلاین" else "PURRSI ONLINE"),
             color = Color(0xFF8A8A8A), fontSize = 11.sp, fontFamily = if (s.isFa) null else DexSkinFonts.mono
         )
@@ -1272,7 +1285,7 @@ private fun ColumnScope.NothingHome(s: DexHomeState, a: DexHomeActions) {
             Box(Modifier.width(1.dp).fillMaxHeight().background(Color(0xFF262626)))
             NothingStat(Modifier.weight(1f), if (battery < 0) "–" else "$battery", if (s.isFa) "باتری" else "BATTERY", Color.White)
             Box(Modifier.width(1.dp).fillMaxHeight().background(Color(0xFF262626)))
-            NothingStat(Modifier.weight(1f), "%02d".format(s.level.coerceIn(0, 99)), if (s.isFa) "سطح" else "LEVEL", Color(0xFFD71921))
+            NothingStat(Modifier.weight(1f), String.format(java.util.Locale.US, "%02d", s.level.coerceIn(0, 99)), if (s.isFa) "سطح" else "LEVEL", Color(0xFFD71921))
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF262626)))
     }

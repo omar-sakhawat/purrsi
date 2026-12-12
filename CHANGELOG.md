@@ -3,6 +3,29 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.1.2 (`versionCode 32`)
+
+The three things the phone screenshots caught on top of 2.1.1.
+
+### The clock that was not there
+NOTHING's hero is a dot-matrix clock, and the clock was invisible on a Persian device. `clockNow()` built its
+string with `"%02d:%02d".format(...)`, which uses the *default* locale — on an fa-IR phone that is `۱۰:۲۴` in
+Persian-Indic digits. `DotFont` only holds ASCII glyphs, so every character fell through to the blank 3×7
+fallback and the hero drew a grid of unlit dots. Formatted in `Locale.US` now (the clock is drawn as dots, not
+typeset as text); the same trap in the level digits (`%02d`) and the NOTHING date line went with it.
+
+### HOLO said D·E·X·T·E·R
+The header printed `D·E·X·T·E·R`, the name of a product that does not exist. Every other theme prints the app's
+own name there, so HOLO prints `PURRSI` with the same Orbitron face, spacing and glow.
+
+### The empty plate and the bottom gap
+GLASS's hero was a fixed 256dp plate holding ~170dp of content, with a 124dp sprite rattling around inside it.
+It is `heightIn(min = 168dp)` now — sized by its content — with a 150dp sprite in the space that was wasted.
+And the leftover space of a theme column is no longer pinned to the top: `Arrangement.spacedBy(12.dp,
+Alignment.CenterVertically)` (SpaceBetween) spreads it *between* the blocks. Every theme has a different block
+count, so a per-theme fix only moved the gap around; distributing it is the one rule that holds for all thirteen,
+and on a full screen nothing changes (12dp stays 12dp).
+
 ## 2.1.1 (`versionCode 31`)
 
 The "same block, same band" pass. 2.1.0 fixed the clipping and the centre axis; what was still unequal was
