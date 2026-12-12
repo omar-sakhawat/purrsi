@@ -231,7 +231,24 @@ fun ColumnScope.EmberLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composa
             Spacer(Modifier.weight(1f))
             Text("${s.energy}%", color = p.accent2, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, fontFamily = skinMono(DexSkin.EMBER))
         }
-        Spacer(Modifier.height(8.dp))
+        // 2.1.0 — the hero panel is tall now, and the meter alone left 150dp of empty surface (the
+        // "a panel with nothing in it" complaint in the screenshot). It carries the sprite and the
+        // line Purrsi is saying, so the hero is the hero on this theme too.
+        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.weight(1f)) { sprite(150.dp) }
+            Column(Modifier.weight(1.15f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    s.line(), color = p.text.copy(alpha = 0.9f), fontSize = 13.sp, maxLines = 4,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    if (s.isFa) "سطح ${s.level} · پیوند ${s.bondPoints}" else "LV ${s.level} · bond ${s.bondPoints}",
+                    color = p.muted, fontSize = 10.sp, fontFamily = skinMono(DexSkin.EMBER), maxLines = 1
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             val on = (s.energy / 100f * 10f + 0.5f).toInt()
             repeat(10) { i ->
@@ -246,7 +263,6 @@ fun ColumnScope.EmberLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composa
         }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { sprite(140.dp) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val focus = tileInfo(HomeTile.FOCUS, s, a)
             DexSkinTile(DexSkin.EMBER, 0, focus.label, focus.active, Modifier.fillMaxWidth(), focus.onClick) { c -> focus.icon(c, 18.dp) }
@@ -273,9 +289,21 @@ fun ColumnScope.OceanLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composa
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("جریان", color = p.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp, fontFamily = skinMono(DexSkin.OCEAN))
             Text(s.mood, color = p.text, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(s.line(), color = p.text.copy(alpha = 0.7f), fontSize = 11.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Text(s.line(), color = p.text.copy(alpha = 0.7f), fontSize = 12.sp, maxLines = 4, overflow = TextOverflow.Ellipsis)
+            // 2.1.0: the panel holds the sprite AND the two real meters, centred, so its height is used
+            // instead of being empty space.
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    if (s.isFa) "انرژی ${s.energy}٪" else "${s.energy}% energy",
+                    color = p.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = skinMono(DexSkin.OCEAN)
+                )
+                Text(
+                    if (s.isFa) "سطح ${s.level}" else "LV ${s.level}",
+                    color = p.primaryGlow, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = skinMono(DexSkin.OCEAN)
+                )
+            }
         }
-        sprite(140.dp)
+        Box(contentAlignment = Alignment.Center) { sprite(140.dp) }
     }
     // tide line: the signature element, a thin gradient that reads as water level
     Box(
@@ -312,12 +340,15 @@ fun ColumnScope.GoldLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composab
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.weight(1.2f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             LedgerRow("سطح", "${s.level}", p)
             LedgerRow("پیوند", "${s.bondPoints}", p)
             LedgerRow("انرژی", "${s.energy}%", p)
+            // 2.1.0: the seal column is now vertically centred against the ledger and the panel prints
+            // what Purrsi says, so a 272dp hero is a hero and not a tall empty plate.
+            Text(s.line(), color = p.text.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) { sprite(132.dp) }
+        Box(Modifier.weight(0.8f), contentAlignment = Alignment.Center) { sprite(132.dp) }
     }
     Column(
         Modifier.fillMaxWidth().skinSurface(DexSkin.GOLD, SkinRole.TILE).padding(4.dp),

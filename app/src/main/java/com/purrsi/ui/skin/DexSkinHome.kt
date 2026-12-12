@@ -142,6 +142,14 @@ class DexHomeState(
     val hasOverlayPermission: Boolean,
     val pose: PurrsiPose,
     val isFa: Boolean,
+    /**
+     * 2.1.0: two honest meters for the pixel theme. They used to be computed from `bondPoints` with
+     * arithmetic that had no meaning ("JOY = 40 + bond % 60", "XP = bond * 7 % 100"), so a bar could fall
+     * while the pet got happier. `moodJoy` is energy blended with bond, `xpProgress` is progress toward
+     * the next level with the level itself taken out.
+     */
+    val moodJoy: Int = ((energy + (bondPoints % 100)) / 2).coerceIn(0, 100),
+    val xpProgress: Int = ((bondPoints % 100)).coerceIn(0, 100),
     val amplitude: () -> Float,
     // v1.7.0: what Purrsi is doing on its own right now (watching you, napping, playing) and a
     // one-shot cue ticket for a particle beat. Both are optional so every existing call site compiles.
@@ -1324,8 +1332,10 @@ private fun ColumnScope.ArcadeHome(s: DexHomeState, a: DexHomeActions) {
     // HP / Joy / XP
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
         ArcadeBar(if (s.isFa) "جان" else "HP", s.energy, Color(0xFFFF4F79))
-        ArcadeBar(if (s.isFa) "شادی" else "JOY", (40 + (s.bondPoints % 60)).coerceIn(0, 100), Color(0xFFFFD23F))
-        ArcadeBar("XP", ((s.bondPoints * 7) % 100).coerceAtLeast(10), Color(0xFF3DDC97))
+        // 2.1.0: "JOY" was `40 + bond%60` and "XP" was `bond*7 % 100` — invented bars that went *down*
+        // when the real number went up. Both now read the values the app actually owns.
+        ArcadeBar(if (s.isFa) "شادی" else "JOY", s.moodJoy, Color(0xFFFFD23F))
+        ArcadeBar("XP", s.xpProgress, Color(0xFF3DDC97))
     }
     HomeExtras(DexSkin.ARCADE, s, a)
     // menu 2x2
@@ -1352,9 +1362,17 @@ private fun ColumnScope.ArcadeHome(s: DexHomeState, a: DexHomeActions) {
 
 @Composable
 private fun ArcadeBar(label: String, value: Int, color: Color) {
+    // 2.1.0 — the three meters share ONE label column and one alignment: the label sits inside a
+    // fixed-width box, so the bar of every row starts at exactly the same x (before this the label's
+    // font size changed per row and the bars began at three different places, which is what made this
+    // block look ragged).
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Text(label, color = Color.White, fontSize = if (label == "XP") 9.sp else 12.sp, fontWeight = FontWeight.Bold,
-            fontFamily = if (label == "XP" || label == "HP" || label == "JOY") DexSkinFonts.pixel else null, modifier = Modifier.width(44.dp))
+        Box(Modifier.width(46.dp), contentAlignment = Alignment.CenterStart) {
+            Text(
+                label, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                fontFamily = DexSkinFonts.pixel
+            )
+        }
         Canvas(Modifier.weight(1f).height(14.dp)) {
             val n = 10
             val on = (value.coerceIn(0, 100) * n + 50) / 100

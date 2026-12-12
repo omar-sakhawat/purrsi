@@ -40,6 +40,13 @@ fun DexFitBox(
     minScale: Float = 0.86f,
     maxContentWidth: Dp = 620.dp,
     /**
+     * 2.1.0 — when a theme is shorter than the screen it used to be pinned to the top, which left one
+     * big empty band at the bottom of six themes (the "extra space" in the screenshots) while tall ones
+     * looked full. Centring splits the leftover equally above and below, so every theme reads as one
+     * composed screen regardless of how much content it happens to have.
+     */
+    centerVertically: Boolean = true,
+    /**
      * Reports the content's natural height in pixels once it has been measured, so a *container* can
      * resize itself to its content instead of guessing (the island does this: it used an estimated
      * height and left an empty band under the controls).
@@ -82,9 +89,11 @@ fun DexFitBox(
         // ended up shifted right by half the amount it had shrunk (the whole home screen read ~10dp off).
         // Place at the same origin in both branches and let the origin carry the scale.
         val originX = if (scale == 1f) centreX.toFloat() else (layoutW - naturalW * scale) / 2f
+        val originY = if (centerVertically && bounded && naturalH > 0)
+            ((layoutH - naturalH * scale) / 2f).coerceAtLeast(0f) else 0f
         layout(layoutW, layoutH) {
             measured.forEach { placeable ->
-                placeable.placeRelativeWithLayer(originX.toInt(), 0) {
+                placeable.placeRelativeWithLayer(originX.toInt(), originY.toInt()) {
                     scaleX = scale
                     scaleY = scale
                     transformOrigin = TransformOrigin(0f, 0f)
