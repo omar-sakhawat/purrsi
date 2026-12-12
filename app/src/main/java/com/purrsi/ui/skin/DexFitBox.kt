@@ -93,7 +93,15 @@ fun DexFitBox(
             ((layoutH - naturalH * scale) / 2f).coerceAtLeast(0f) else 0f
         layout(layoutW, layoutH) {
             measured.forEach { placeable ->
-                placeable.placeRelativeWithLayer(originX.toInt(), originY.toInt()) {
+                // 2.1.1 — `placeRelativeWithLayer` was the wrong call here.
+                //
+                // In a right-to-left layout (this app is Persian by default) `placeRelative` mirrors the
+                // x it is given: a block whose natural width equals the stage was placed at
+                // `layoutW - originX - naturalW` ≈ -originX, i.e. shifted *left* by exactly the margin it
+                // was supposed to be centred in, and clipped at the left edge. It went unnoticed while
+                // nothing was scaled (originX was 0 in that case); the moment a theme scaled at all, the
+                // whole screen slid left — the "کجی" on GLASS. Absolute placement cannot be mirrored.
+                placeable.placeWithLayer(originX.toInt(), originY.toInt()) {
                     scaleX = scale
                     scaleY = scale
                     transformOrigin = TransformOrigin(0f, 0f)
