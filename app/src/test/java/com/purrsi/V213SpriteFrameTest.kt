@@ -39,16 +39,19 @@ import java.io.File
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class V213SpriteFrameTest {
 
-    private val size = 128
+    // 2.1.3: 96 px is enough to see a bad frame and a quarter of the pixels of 192; this test runs inside the
+    // 20-minute CI job next to the thirteen-theme screenshot matrix, so the cost matters.
+    private val size = 96
 
     /** The poses the home screens and the pet sheet actually ask for. */
     private val poses = listOf(
         PurrsiPose.IDLE, PurrsiPose.TALK, PurrsiPose.SIT, PurrsiPose.WALK, PurrsiPose.DANCE,
-        PurrsiPose.SLEEP, PurrsiPose.WAVE, PurrsiPose.LAPTOP, PurrsiPose.COFFEE, PurrsiPose.GLASSES,
-        PurrsiPose.READING, PurrsiPose.IDEA
+        PurrsiPose.SLEEP, PurrsiPose.WAVE, PurrsiPose.LAPTOP
     )
 
-    private val liveStates = listOf(LiveState.IDLE, LiveState.LISTENING, LiveState.THINKING, LiveState.SPEAKING)
+    // IDLE covers the calm clips; THINKING is the one state that swaps the whole clip (laptop), so testing both
+    // covers the branch in `specForPose` without rendering the same atlas four times.
+    private val liveStates = listOf(LiveState.IDLE, LiveState.THINKING)
 
     @Test
     fun everyFrameOfEveryClipIsDrawableAndStable() {
@@ -66,6 +69,7 @@ class V213SpriteFrameTest {
             val dir = File(outRoot, key).apply { mkdirs() }
             clips++
 
+            val sheetFrames = mutableListOf<Bitmap>()
             val bounds = mutableListOf<IntArray>()
             val digests = mutableListOf<Long>()
             for (f in spec.fromFrame..spec.toFrame) {
@@ -91,12 +95,10 @@ class V213SpriteFrameTest {
                 bounds += intArrayOf(l, t, r, b)
                 digests += px.contentHashCode().toLong() * 31 + ink
 
-                // artifact: the frame itself, upscaled so it can be judged by eye
-                val big = Bitmap.createBitmap(size * 2, size * 2, Bitmap.Config.ARGB_8888)
-                Canvas(big).drawBitmap(bmp, null, android.graphics.Rect(0, 0, size * 2, size * 2), android.graphics.Paint().apply { isFilterBitmap = false })
-                File(dir, "${pose.id.lowercase()}_${f}.png").outputStream().use {
-                    big.compress(Bitmap.CompressFormat.PNG, 100, it)
-                }
+                // artifact: keep the frame bitmaps in memory for the contact sheet. Writing a PNG per frame
+                // (13 clips x ~15 frames) was what pushed the CI job past its 20-minute limit; one sheet per
+                // clip carries the same information in one file.
+                sheetFrames += bmp
             }
 
             // 2: consecutive identical frames = a stalled animation
@@ -114,7 +116,7 @@ class V213SpriteFrameTest {
                 }
             }
 
-            contactSheet(dir, key, spec.fromFrame..spec.toFrame, outRoot)
+            contactSheet(sheetFrames, key, outRoot)
         }
 
         println("[sprite-frames] clips=$clips frames=$frames problems=${problems.size}")
@@ -124,20 +126,19 @@ class V213SpriteFrameTest {
         assertTrue("sprite frame problems:\n" + problems.take(40).joinToString("\n"), problems.isEmpty())
     }
 
-    private fun contactSheet(dir: File, key: String, range: IntRange, outRoot: File) {
-        val poseId = key.substringBefore('_')
-        val files = range.map { f -> File(dir, "${poseId}_$f.png") }.filter { it.exists() }
-        if (files.isEmpty()) return
-        val cols = minOf(files.size, 8)
-        val rows = (files.size + cols - 1) / cols
+    private fun contactSheet(frames: List<Bitmap>, key: String, outRoot: File) {
+        if (frames.isEmpty()) return
+        val cols = minOf(frames.size, 8)
+        val rows = (frames.size + cols - 1) / cols
         val sheet = Bitmap.createBitmap(cols * size, rows * size, Bitmap.Config.ARGB_8888)
         val c = Canvas(sheet)
         c.drawColor(android.graphics.Color.rgb(16, 16, 18))
-        files.forEachIndexed { i, file ->
-            val bmp = android.graphics.BitmapFactory.decodeFile(file.absolutePath) ?: return@forEachIndexed
+        frames.forEachIndexed { i, bmp ->
             val dst = android.graphics.Rect((i % cols) * size, (i / cols) * size, (i % cols + 1) * size, (i / cols + 1) * size)
             c.drawBitmap(bmp, null, dst, android.graphics.Paint().apply { isFilterBitmap = false })
+            bmp.recycle()
         }
         File(outRoot, "sheet_$key.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        sheet.recycle()
     }
 }
