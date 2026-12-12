@@ -3,6 +3,34 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.1.0 (`versionCode 30`)
+
+The "same size, same centre" release. All thirteen themes were measured against each other rather than
+looked at one by one, and the differences the screenshots exposed were treated as bugs.
+
+### One size, one axis
+Every theme's home column is laid out the same way: `DexSkinPetCard` first, then the theme's blocks, in a
+single centred `Column`. Two things still broke the promise. The column was top-aligned, so a theme that
+came out ~40dp short of the screen pooled all of that space at the bottom and read as "the layout sits
+too high" — `DexFitBox` gained `centerVertically` and now splits the leftover space above and below. And
+`DexFitBox` measured its content **once**, on the frame where `DexSkinPetCard`'s `produceState` still
+held `null`; the scale it picked was computed from a screen missing a whole card, and the bottom block
+was clipped by exactly that much (EMBER's heat log was cut in half above the dock). The card now reads
+its three `SharedPreferences` values synchronously for the first frame, so the measured height is the
+real height. The fit floor also moved from `0.86` to `0.92`: a theme that needed to shrink past 8% was
+carrying a duplicate block, not earning a smaller scale.
+
+### The panels that were empty
+EMBER, OCEAN and GOLD used the 272dp hero and filled it with a percentage and a ladder. The sprite, the
+spoken line, the level and the meters now live inside the hero, and the duplicate sprite row (and
+EMBER's duplicate heat log) is gone. EMBER drops to the 256dp band, which is what its content needs.
+
+### ARCADE's three bars
+HP / JOY / XP were drawn with a 44dp `Text` whose size changed per row (`9.sp` for "XP", `12.sp`
+otherwise), so the three bars began at three different x. The label is one 46dp column at `11.sp` and
+`maxLines = 1`. JOY and XP also stopped being `40 + bond % 60` and `bond * 7 % 100` — plausible-looking
+numbers invented from the bond count — and are derived from the same state the rest of the header uses.
+
 ## 2.0.0 (`versionCode 29`)
 
 The UI release. Nothing new to configure — every screen was opened, measured and rebuilt.
