@@ -62,6 +62,17 @@ private fun TilePair(skin: DexSkin, left: TileInfo, right: TileInfo) {
  * MATRIX — everything is one stream: no cards for the state line, the tiles sit in a single row like
  * shell flags, and the focus timer is the only thing that is allowed to be big.
  */
+
+/**
+ * 2.1.0 — the layout heroes share one height.
+ *
+ * EMBER, OCEAN and GOLD each opened with a hero panel of a different size (84 / 168 / 150dp), so the
+ * sprites inside them were drawn at three different sizes and the three themes looked like three apps.
+ * The whole point of the redesign is that every theme is *equally* composed: same hero band, same
+ * spacing, same hierarchy, different art.
+ */
+private val EM_HERO = HeroHT
+
 @Composable
 fun ColumnScope.MatrixLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composable (androidx.compose.ui.unit.Dp) -> Unit) {
     val p = DexSkin.MATRIX.palette
@@ -118,12 +129,12 @@ fun ColumnScope.MatrixLayout(s: DexHomeState, a: DexHomeActions, sprite: @Compos
 @Composable
 fun ColumnScope.SynthwaveLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composable (androidx.compose.ui.unit.Dp) -> Unit) {
     val p = DexSkin.SYNTHWAVE.palette
-    Box(Modifier.fillMaxWidth().height(190.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxWidth().height(heroHeightFor(DexSkin.SYNTHWAVE)), contentAlignment = Alignment.Center) {
         Box(
-            Modifier.size(150.dp).clip(RoundedCornerShape(50))
+            Modifier.size(196.dp).clip(RoundedCornerShape(50))
                 .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(p.accent2, p.primary, p.bg)))
         )
-        sprite(96.dp)
+        sprite(132.dp)
     }
     Text(
         s.line(), color = p.text, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -158,9 +169,9 @@ fun ColumnScope.SynthwaveLayout(s: DexHomeState, a: DexHomeActions, sprite: @Com
 @Composable
 fun ColumnScope.SakuraLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composable (androidx.compose.ui.unit.Dp) -> Unit) {
     val p = DexSkin.SAKURA.palette
-    Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxWidth().height(heroHeightFor(DexSkin.SAKURA)), contentAlignment = Alignment.Center) {
         Box(
-            Modifier.size(146.dp).clip(RoundedCornerShape(50))
+            Modifier.size(192.dp).clip(RoundedCornerShape(50))
                 .background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(p.accent.copy(alpha = 0.22f), p.bg)))
         )
         // five petals, placed on the ring; the signature element of this skin
@@ -171,10 +182,10 @@ fun ColumnScope.SakuraLayout(s: DexHomeState, a: DexHomeActions, sprite: @Compos
                     .size(14.dp)
                     .clip(RoundedCornerShape(50))
                     .background(p.accent.copy(alpha = 0.45f))
-                    .offset(x = (Math.cos(angle) * 82).toFloat().dp, y = (Math.sin(angle) * 82).toFloat().dp)
+                    .offset(x = (Math.cos(angle) * 104).toFloat().dp, y = (Math.sin(angle) * 104).toFloat().dp)
             )
         }
-        sprite(112.dp)
+        sprite(146.dp)
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         WideStat("خلق", s.mood, p, Modifier.weight(1f), DexSkin.SAKURA)
@@ -210,8 +221,9 @@ fun ColumnScope.SakuraLayout(s: DexHomeState, a: DexHomeActions, sprite: @Compos
 fun ColumnScope.EmberLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composable (androidx.compose.ui.unit.Dp) -> Unit) {
     val p = DexSkin.EMBER.palette
     Column(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = 84.dp).skinSurface(DexSkin.EMBER, SkinRole.TILE)
-            .padding(horizontal = 14.dp, vertical = 12.dp)
+        Modifier.fillMaxWidth().height(EM_HERO).skinSurface(DexSkin.EMBER, SkinRole.TILE)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.Center
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("حرارت", color = p.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp,
@@ -234,7 +246,7 @@ fun ColumnScope.EmberLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composa
         }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) { sprite(104.dp) }
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { sprite(140.dp) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val focus = tileInfo(HomeTile.FOCUS, s, a)
             DexSkinTile(DexSkin.EMBER, 0, focus.label, focus.active, Modifier.fillMaxWidth(), focus.onClick) { c -> focus.icon(c, 18.dp) }
@@ -254,7 +266,7 @@ fun ColumnScope.EmberLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composa
 fun ColumnScope.OceanLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composable (androidx.compose.ui.unit.Dp) -> Unit) {
     val p = DexSkin.OCEAN.palette
     Row(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = 168.dp).skinSurface(DexSkin.OCEAN, SkinRole.TILE)
+        Modifier.fillMaxWidth().height(EM_HERO).skinSurface(DexSkin.OCEAN, SkinRole.TILE)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -263,7 +275,7 @@ fun ColumnScope.OceanLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composa
             Text(s.mood, color = p.text, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(s.line(), color = p.text.copy(alpha = 0.7f), fontSize = 11.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
-        sprite(110.dp)
+        sprite(140.dp)
     }
     // tide line: the signature element, a thin gradient that reads as water level
     Box(
@@ -296,7 +308,7 @@ fun ColumnScope.OceanLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composa
 fun ColumnScope.GoldLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composable (androidx.compose.ui.unit.Dp) -> Unit) {
     val p = DexSkin.GOLD.palette
     Row(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = 150.dp).skinSurface(DexSkin.GOLD, SkinRole.TILE)
+        Modifier.fillMaxWidth().height(EM_HERO).skinSurface(DexSkin.GOLD, SkinRole.TILE)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -305,7 +317,7 @@ fun ColumnScope.GoldLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composab
             LedgerRow("پیوند", "${s.bondPoints}", p)
             LedgerRow("انرژی", "${s.energy}%", p)
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) { sprite(92.dp) }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) { sprite(132.dp) }
     }
     Column(
         Modifier.fillMaxWidth().skinSurface(DexSkin.GOLD, SkinRole.TILE).padding(4.dp),
@@ -414,7 +426,16 @@ private fun ColumnScope.SkinFiller(skin: DexSkin, s: DexHomeState) {
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(if (s.isFa) "دفتر گرما" else "HEAT LOG", color = p.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold,
                     letterSpacing = 1.4.sp, fontFamily = skinMono(DexSkin.EMBER))
-                listOf<Pair<String, Int>>(Pair("06:00", 40), Pair("12:00", 72), Pair("18:00", s.energy)).forEach { entry ->
+                // 2.1.0 — these were invented numbers ("06:00 40%", "12:00 72%") printed in a log that
+                // looks like history, i.e. a lie the user can catch in a second, and the same one on every
+                // launch. The panel now shows what the app actually owns: today's care, energy and bond.
+                val emberCtx = androidx.compose.ui.platform.LocalContext.current
+                val emberDay = androidx.compose.runtime.remember(emberCtx) { com.purrsi.feature.pet.DexPetDay.today(emberCtx) }
+                listOf<Pair<String, Int>>(
+                    Pair(if (s.isFa) "امروز" else "today", (emberDay.petsToday * 10).coerceIn(0, 100)),
+                    Pair(if (s.isFa) "انرژی" else "energy", s.energy),
+                    Pair(if (s.isFa) "پیوند" else "bond", (s.bondPoints % 100))
+                ).forEach { entry ->
                     val t = entry.first
                     val v = entry.second
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -435,10 +456,22 @@ private fun ColumnScope.SkinFiller(skin: DexSkin, s: DexHomeState) {
             Column(Modifier.fillMaxWidth().defaultMinSize(minHeight = 96.dp).skinSurface(DexSkin.OCEAN, SkinRole.TILE).padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(if (s.isFa) "جزر و مد هفته" else "WEEKLY TIDE", color = p.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp, fontFamily = skinMono(DexSkin.OCEAN))
+                // 2.1.0 — the seven bars were a fixed decorative shape (0.35, 0.6, 0.45 …), so the "weekly
+                // tide" was the same picture every day. They are the real last seven days now, and the
+                // tallest real day is marked instead of "the last one".
+                val oceanCtx = androidx.compose.ui.platform.LocalContext.current
+                val oceanWeek = androidx.compose.runtime.remember(oceanCtx) {
+                    runCatching { com.purrsi.feature.focus.DexAppLimits.history(oceanCtx, 7) }.getOrDefault(emptyList())
+                }
+                val oceanVals = oceanWeek.map { it.second.toFloat() }
+                val oceanMax = (oceanVals.maxOrNull() ?: 0f).coerceAtLeast(1f)
+                // With no usage access every day is 0: draw flat stubs rather than pretending.
+                val bars = if (oceanVals.any { it > 0f }) oceanVals.map { (it / oceanMax).coerceIn(0.08f, 1f) }
+                else List(7) { 0.10f }
                 Row(Modifier.fillMaxWidth().height(40.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
-                    listOf(0.35f, 0.6f, 0.45f, 0.8f, 0.55f, 0.7f, 0.9f).forEachIndexed { i, v ->
+                    bars.forEachIndexed { i, v ->
                         Box(Modifier.weight(1f).height((40 * v).dp).clip(RoundedCornerShape(3.dp))
-                            .background(if (i == 6) p.accent else p.primary.copy(alpha = 0.45f)))
+                            .background(if (oceanVals.isNotEmpty() && i == oceanVals.indexOf(oceanVals.max())) p.accent else p.primary.copy(alpha = 0.45f)))
                     }
                 }
             }

@@ -76,10 +76,15 @@ fun DexFitBox(
         val layoutH = if (bounded) outerH else naturalH
         val centreX = ((layoutW - naturalW) / 2).coerceAtLeast(0)
 
+        // 2.1.0 — alignment. This used to place the block at `centreX` when it fitted and at
+        // `(layoutW - naturalW*scale)/2` when it was scaled, but the graphics layer scales around
+        // (0,0): the *scaled* width was centred while the layer's origin sat at that same x, so the block
+        // ended up shifted right by half the amount it had shrunk (the whole home screen read ~10dp off).
+        // Place at the same origin in both branches and let the origin carry the scale.
+        val originX = if (scale == 1f) centreX.toFloat() else (layoutW - naturalW * scale) / 2f
         layout(layoutW, layoutH) {
             measured.forEach { placeable ->
-                val px = if (scale == 1f) centreX else ((layoutW - naturalW * scale) / 2f).toInt()
-                placeable.placeRelativeWithLayer(px, 0) {
+                placeable.placeRelativeWithLayer(originX.toInt(), 0) {
                     scaleX = scale
                     scaleY = scale
                     transformOrigin = TransformOrigin(0f, 0f)

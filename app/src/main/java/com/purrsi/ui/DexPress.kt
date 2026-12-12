@@ -41,8 +41,22 @@ import com.purrsi.data.PurrsiPreferences
  *  - a soft accent glow that fades in only while pressed.
  */
 @OptIn(ExperimentalFoundationApi::class)
+/**
+ * Set to true by the themed home: its whole column is already scaled by `DexFitBox`, and a child scale on
+ * top of a parent scale moved the label against its own background.
+ */
+val LocalDexHomeScaled = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 fun Modifier.dexPress(
     enabled: Boolean = true,
+    /**
+     * 2.0.1: inside the themed home the whole screen is already scaled by `DexFitBox`. Scaling a child on
+     * top of that parent scale multiplied the two, so a pressed tile moved but its label swayed and, on
+     * the pixel themes, the block's offset shadow (drawn by a sibling `Canvas`) did not move with it —
+     * which reads as a crooked rectangle rather than a press. The home passes `scale = false` and keeps
+     * the glow + haptic, so nothing in a scaled screen shifts under the finger.
+     */
+    pressScale: Boolean = true,
     accent: Color? = null,
     role: Role = Role.Button,
     haptics: Boolean = true,
@@ -55,14 +69,14 @@ fun Modifier.dexPress(
     val hapticsOn = remember { PurrsiPreferences.isHapticsEnabled(ctx) }
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val scale = remember { Animatable(1f) }
+    val press = remember { Animatable(1f) }
 
     LaunchedEffect(pressed, reduced) {
         val target = if (pressed && enabled && !reduced) DexMotion.pressScale else 1f
         if (reduced) {
-            scale.snapTo(1f)
+            press.snapTo(1f)
         } else {
-            scale.animateTo(
+            press.animateTo(
                 target,
                 spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 900f)
             )
@@ -77,9 +91,12 @@ fun Modifier.dexPress(
     // Built step by step: a chained `.then(if …)` here gave Kotlin two candidate overloads and no way to
     // pick one (CI: "None of the following candidates is applicable").
     var m: Modifier = this
-    m = m.graphicsLayer {
-        scaleX = DexMotionTileScale(scale.value)
-        scaleY = DexMotionTileScale(scale.value)
+    val parentScaled = LocalDexHomeScaled.current
+    if (pressScale && !parentScaled) {
+        m = m.graphicsLayer {
+            scaleX = DexMotionTileScale(press.value)
+            scaleY = DexMotionTileScale(press.value)
+        }
     }
     if (accent != null) {
         m = m.drawWithContent {

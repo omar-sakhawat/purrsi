@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -858,6 +859,11 @@ fun DexSkinHome(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Top),
             modifier = Modifier.fillMaxWidth()
+                // 2.1.0 — alignment. Every theme piece is laid out in this ONE centred column now, and the
+                // column is clipped to its own width, so a block that paints past the right edge (the
+                // BRUTAL hero's offset shadow, the CYBER ticker) is cut at the same x as everything else
+                // instead of making the screen look 20dp off-centre.
+                .clipToBounds()
                 .graphicsLayer {
                     alpha = f
                     translationY = (1f - f) * 18.dp.toPx()
@@ -874,7 +880,8 @@ fun DexSkinHome(
             DexSkinPetCard(
                 skin = skin,
                 isFa = s.isFa,
-                modifier = Modifier.padding(bottom = 2.dp),
+                // 2.1.0: no extra 2dp here — every block in the column is separated by the same 12dp, so
+                // the gap above and below the day card is identical to every other gap on the screen.
                 onClick = onOpenPetCard
             )
             when (skin) {
@@ -896,6 +903,11 @@ fun DexSkinHome(
             }
         }
         }
+        // 2.1.0: the column above is the only place that lays the screen out. Because that column is
+        // scaled as a whole, `Modifier.dexPress` must not add its own child scale on top of it (the
+        // parent scale multiplied the press and the label slid off its own tile). The local says so once,
+        // so every tile, tab and header button in every theme obeys it.
+        androidx.compose.runtime.CompositionLocalProvider(com.purrsi.ui.LocalDexHomeScaled provides true) {
         if (tooTall) {
             Column(
                 modifier = Modifier
@@ -908,6 +920,7 @@ fun DexSkinHome(
                 minScale = 0.86f,
                 onOverflow = { over -> if (over != tooTall) tooTall = over }
             ) { themeContent() }
+        }
         }
     }
 }
@@ -1271,7 +1284,7 @@ private fun NothingStat(modifier: Modifier, value: String, label: String, color:
 private fun ColumnScope.ArcadeHome(s: DexHomeState, a: DexHomeActions) {
     val twinkle = rememberPulse(DexSkinState.animatedEffects, 900, 0.2f, 1f)
     Box(
-        modifier = Modifier.fillMaxWidth().height(236.dp).pixelBox(Color(0xFF2B2A6B)).padding(3.dp).clickable(onClick = a.onStudio)
+        modifier = Modifier.fillMaxWidth().height(heroHeightFor(DexSkin.ARCADE)).pixelBox(Color(0xFF2B2A6B)).padding(3.dp).clickable(onClick = a.onStudio)
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val groundTop = size.height * 0.70f
@@ -1363,7 +1376,10 @@ private fun ArcadeBar(label: String, value: Int, color: Color) {
 private fun ColumnScope.BrutalHome(s: DexHomeState, a: DexHomeActions, sprite: @Composable (Dp) -> Unit) {
     val wob = rememberPulse(DexSkinState.animatedEffects, 1200, -3f, 3f)
     Box(
-        modifier = Modifier.fillMaxWidth().padding(end = 6.dp, bottom = 6.dp).height(268.dp)
+        // 2.1.0: the hero height comes from the theme family (BrutalHome and BrutalHero used to disagree:
+        // 268dp here, 244dp there), and the end padding equals the offset shadow exactly, so the shadow
+        // never runs past the screen edge or leaves one side of the card narrower than the other.
+        modifier = Modifier.fillMaxWidth().padding(end = 6.dp, bottom = 6.dp).height(heroHeightFor(DexSkin.BRUTAL))
             .brutalBox(Color(0xFF4D7CFE), radius = 28.dp, offset = 6.dp).clip(RoundedCornerShape(28.dp)).clickable(onClick = a.onStudio)
     ) {
         Canvas(Modifier.size(210.dp).align(Alignment.BottomCenter).offset(y = 36.dp)) {

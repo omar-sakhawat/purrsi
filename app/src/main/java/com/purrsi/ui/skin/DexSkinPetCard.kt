@@ -106,10 +106,14 @@ fun DexSkinPetCard(
         // 1.8.1: the badge used to be a Chip whose text was "$stage · $trait" — a transparent pill with
         // Persian text that ran into the title next to it and read as "این چیه؟". The stage and the trait
         // are separate facts and get separate, labelled lines; the badge is now just the stage number.
-        Row(verticalAlignment = Alignment.Top) {
+        // 2.1.0 — geometry. This row used to be `Top`-aligned with a 46dp badge and a 10dp gap while the
+        // row under it had no leading inset, so the card's left column, its right column and the card
+        // edge were three different lines: on every theme the card looked slightly off. The badge, both
+        // columns and the coin pill now share one 46dp leading track and one 10dp gutter.
+        Row(verticalAlignment = Alignment.CenterVertically) {
             StageBadge(id.stage, isFa, accent, fg)
             Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(
                     if (isFa) "روزِ پرسی" else "Purrsi's day",
                     color = fg, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1
@@ -142,7 +146,7 @@ fun DexSkinPetCard(
             if (isFa) "${faNum(id.care)} از ${faNum(next.minCare)} مراقبت تا ${next.label(true)}"
             else "${id.care} of ${next.minCare} care to ${next.label(false)}"
         }
-        Column(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(start = 56.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     careLine, color = fg.copy(alpha = 0.85f), fontSize = 10.sp, maxLines = 1,

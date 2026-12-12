@@ -389,6 +389,30 @@ internal fun SkinSegments(skin: DexSkin, energy: Int) {
 // Hero
 // ------------------------------------------------------------------------------------------------
 @Composable
+/**
+ * 2.1.0 — one hero height per theme family.
+ *
+ * Every themed home put a hero of its own height on screen (236, 250, 268, 270dp). Because each screen
+ * scales to fit, a taller hero made its theme shrink more than its neighbour, so switching themes moved
+ * every other block up or down: the screens were individually fine and collectively inconsistent — the
+ * "some are bigger, some are smaller, the spacing is not equal" complaint. The heights are now three
+ * families (short / standard / tall) and the *same* value is used by the stage, the hero chrome and the
+ * home layout, so a theme cannot drift from its neighbour by more than one step.
+ */
+internal val HeroHS = 238.dp   // dense themes: pixel, flat, brutal
+internal val HeroHM = 256.dp   // standard
+internal val HeroHT = 272.dp   // cinematic
+
+private val HeroH: Dp = HeroHM
+
+/** 2.1.0: the hero band height for a theme — one of the three families above. */
+internal fun heroHeightFor(skin: DexSkin): Dp = when (skin) {
+    DexSkin.ARCADE, DexSkin.BRUTAL, DexSkin.MATRIX, DexSkin.NOTHING -> HeroHS
+    DexSkin.CYBER, DexSkin.GLASS, DexSkin.HOLO, DexSkin.SYNTHWAVE -> HeroHM
+    DexSkin.SAKURA, DexSkin.EMBER, DexSkin.OCEAN, DexSkin.GOLD -> HeroHT
+    else -> HeroHM
+}
+
 fun DexSkinHero(
     skin: DexSkin,
     liveState: LiveState,
@@ -407,7 +431,10 @@ fun DexSkinHero(
     // v1.7.0 fix: the FX layer used `matchParentSize()`, which only works on a direct child of a Box
     // that already has its own size. On the adaptive home column it could resolve to zero height, so
     // the whole layer was drawn into nothing. The Box now owns a fixed, readable height.
-    Box(Modifier.fillMaxWidth().height(262.dp)) {
+    // 2.1.0: the outer band is the theme's hero height, not a fourth hard-coded number (it used to be
+    // 262dp while the heroes inside drew 236–270dp, so every screen had an invisible band that made the
+    // hero look vertically off-centre).
+    Box(Modifier.fillMaxWidth().height(heroHeightFor(skin))) {
         when (skin) {
             DexSkin.CYBER, DexSkin.MATRIX -> DexFxScanLine(
                 if (skin == DexSkin.MATRIX) p.primaryGlow else p.accent2, fx, Modifier.matchParentSize()
@@ -469,7 +496,7 @@ private fun EmberHero(fx: Boolean, energy: Int, level: Int, isFa: Boolean, sprit
     val p = DexSkin.EMBER.palette
     val shimmer = rememberSpin(fx, 7000)
     val heat = rememberPulse(fx, 2200, 0.55f, 1f)
-    HeroBox(height = 258.dp) {
+    HeroBox(height = heroHeightFor(DexSkin.EMBER)) {
         // heat bed
         Canvas(Modifier.fillMaxWidth().height(70.dp).align(Alignment.BottomCenter).graphicsLayer { alpha = heat() }) {
             drawRect(
@@ -507,7 +534,7 @@ private fun EmberHero(fx: Boolean, energy: Int, level: Int, isFa: Boolean, sprit
 private fun OceanHero(fx: Boolean, energy: Int, level: Int, isFa: Boolean, sprite: @Composable () -> Unit) {
     val p = DexSkin.OCEAN.palette
     val tide = rememberSpin(fx, 14000)
-    HeroBox(height = 258.dp) {
+    HeroBox(height = heroHeightFor(DexSkin.OCEAN)) {
         // caustic bands
         Canvas(Modifier.fillMaxSize()) {
             repeat(4) { i ->
@@ -542,7 +569,7 @@ private fun OceanHero(fx: Boolean, energy: Int, level: Int, isFa: Boolean, sprit
 private fun GoldHero(fx: Boolean, energy: Int, level: Int, isFa: Boolean, sprite: @Composable () -> Unit) {
     val p = DexSkin.GOLD.palette
     val guilloche = rememberSpin(fx, 20000)
-    HeroBox(height = 258.dp) {
+    HeroBox(height = heroHeightFor(DexSkin.GOLD)) {
         // engraved plates
         Canvas(Modifier.size(224.dp)) {
             repeat(3) { i ->
@@ -581,7 +608,7 @@ private fun GlowHero(skin: DexSkin, fx: Boolean, sprite: @Composable () -> Unit)
     val p = skin.palette
     val ring = rememberSpin(fx, 22000, reverse = true)
     val pulse = rememberPulse(fx, 3200, 0.72f, 1f)
-    HeroBox(height = 256.dp) {
+    HeroBox(height = heroHeightFor(DexSkin.GLASS)) {
         Canvas(Modifier.size(228.dp).graphicsLayer { alpha = pulse() }) {
             drawCircle(Brush.radialGradient(listOf(p.primaryBright.copy(alpha = 0.30f), Color.Transparent)))
         }
@@ -594,7 +621,7 @@ private fun GlowHero(skin: DexSkin, fx: Boolean, sprite: @Composable () -> Unit)
 }
 
 @Composable
-private fun HeroBox(height: Dp = 250.dp, content: @Composable BoxScope.() -> Unit) {
+private fun HeroBox(height: Dp = HeroH, content: @Composable BoxScope.() -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier.fillMaxWidth().height(height),
@@ -615,7 +642,7 @@ private fun CyberHero(fx: Boolean, live: Boolean, mood: String, energy: Int, lev
     val p = DexSkin.CYBER.palette
     val slow = rememberSpin(fx, if (live) 6000 else 18000)
     val fast = rememberSpin(fx, if (live) 1400 else 3200, reverse = true)
-    HeroBox {
+    HeroBox(height = heroHeightFor(DexSkin.CYBER)) {
         // corner brackets
         Canvas(Modifier.fillMaxSize().padding(horizontal = 26.dp, vertical = 4.dp)) {
             val l = 26.dp.toPx()
@@ -647,7 +674,7 @@ private fun GlassHero(mood: String, energy: Int, isFa: Boolean, focusActive: Boo
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .height(214.dp)
+            .height(heroHeightFor(DexSkin.GLASS))
             .glassBox(RoundedCornerShape(30.dp), strong = true)
             .padding(horizontal = 14.dp)
     ) {
@@ -734,7 +761,7 @@ private fun NothingHero(fx: Boolean, sprite: @Composable () -> Unit) {
             Box(Modifier.size(8.dp).graphicsLayer { alpha = blink() }.clip(CircleShape).background(Color(0xFFD71921)))
         }
         Spacer(Modifier.height(6.dp))
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.height(190.dp)) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.height(heroHeightFor(DexSkin.NOTHING))) {
             Canvas(Modifier.size(180.dp)) {
                 // dotted halo
                 val step = 9.dp.toPx()
@@ -760,7 +787,7 @@ private fun ArcadeHero(fx: Boolean, energy: Int, level: Int, isFa: Boolean, spri
     val p = DexSkin.ARCADE.palette
     val twinkle = rememberPulse(fx, 900, 0.2f, 1f)
     Box(
-        modifier = Modifier.fillMaxWidth().height(232.dp).pixelBox(Color(0xFF2B2A6B)).padding(3.dp)
+        modifier = Modifier.fillMaxWidth().height(heroHeightFor(DexSkin.ARCADE)).pixelBox(Color(0xFF2B2A6B)).padding(3.dp)
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val groundTop = size.height * 0.72f
@@ -797,7 +824,9 @@ private fun ArcadeHero(fx: Boolean, energy: Int, level: Int, isFa: Boolean, spri
 private fun BrutalHero(fx: Boolean, energy: Int, level: Int, isFa: Boolean, sprite: @Composable () -> Unit) {
     val wob = rememberPulse(fx, 1200, -3f, 3f)
     Box(
-        modifier = Modifier.fillMaxWidth().padding(end = 5.dp, bottom = 5.dp).height(250.dp)
+        // The offset shadow needs its 6dp back on the end, otherwise the block is 6dp narrower than every
+        // other card in the column on that edge only (the "slightly crooked" look in the screenshots).
+        modifier = Modifier.fillMaxWidth().padding(end = 6.dp, bottom = 6.dp).height(heroHeightFor(DexSkin.BRUTAL))
             .brutalBox(Color(0xFF4D7CFE), radius = 28.dp, offset = 6.dp).clip(RoundedCornerShape(28.dp))
     ) {
         Canvas(Modifier.size(200.dp).align(Alignment.BottomCenter).offset(y = 40.dp)) {
@@ -846,7 +875,7 @@ private fun HoloHero(
     val r1 = rememberSpin(fx, if (live) 5000 else 14000)
     val r2 = rememberSpin(fx, 30000, reverse = true)
     val r3 = rememberSpin(fx, if (live) 1600 else 5000)
-    HeroBox(height = 270.dp) {
+    HeroBox(height = heroHeightFor(DexSkin.HOLO)) {
         Canvas(Modifier.size(250.dp).graphicsLayer { rotationZ = r1() }) {
             drawCircle(p.primaryBright.copy(alpha = 0.18f), style = Stroke(1.dp.toPx()))
             drawArc(p.primaryBright, -60f, 70f, false, style = Stroke(1.6.dp.toPx()))
@@ -888,7 +917,7 @@ private fun HoloHero(
 @Composable
 private fun SynthHero(fx: Boolean, sprite: @Composable () -> Unit) {
     val glow = rememberPulse(fx, 2400, 0.55f, 1f)
-    HeroBox(height = 250.dp) {
+    HeroBox(height = heroHeightFor(DexSkin.SYNTHWAVE)) {
         Canvas(Modifier.size(230.dp).graphicsLayer { alpha = glow() }) {
             drawCircle(Brush.radialGradient(listOf(Color(0xFFF472B6).copy(alpha = 0.45f), Color.Transparent)))
         }
@@ -941,7 +970,7 @@ private fun MatrixHero(fx: Boolean, mood: String, energy: Int, level: Int, isFa:
 @Composable
 private fun SakuraHero(fx: Boolean, sprite: @Composable () -> Unit) {
     val sway = rememberPulse(fx, 3000, -4f, 4f)
-    HeroBox(height = 250.dp) {
+    HeroBox(height = heroHeightFor(DexSkin.SAKURA)) {
         Canvas(Modifier.size(210.dp)) {
             drawCircle(Brush.radialGradient(listOf(Color(0xFFFBCFE8).copy(alpha = 0.35f), Color.Transparent)))
             drawCircle(Color(0xFFFCE7F3).copy(alpha = 0.90f), radius = size.minDimension * 0.33f)
