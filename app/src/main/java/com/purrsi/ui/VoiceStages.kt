@@ -99,7 +99,7 @@ internal fun CompanionVoiceStage(
     onOpenSee: () -> Unit = {}
 ) {
     val stageSkin = com.purrsi.ui.skin.DexSkinState.skin
-    if (stageSkin != com.purrsi.ui.skin.DexSkin.CLASSIC) {
+    if (stageSkin != com.purrsi.ui.skin.DexSkin.NOIR) {
         SkinnedVoiceStage(
             skin = stageSkin, liveState = liveState, amplitudeState = amplitudeState, isSpeechDetected = isSpeechDetected,
             liveError = liveError, liveAction = liveAction, activePose = activePose, stageSoftBodyState = stageSoftBodyState,

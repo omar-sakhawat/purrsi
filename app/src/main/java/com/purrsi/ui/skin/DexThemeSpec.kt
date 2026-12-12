@@ -62,11 +62,11 @@ enum class ThemeShape {
  * breaks compilation here until the theme is actually designed.
  */
 fun themeSpecFor(skin: DexSkin): ThemeSpec = when (skin) {
-    DexSkin.CLASSIC -> ThemeSpec(
-        "شفق بنفش", "Violet Aurora",
-        "ستاره و مدار؛ آرام و همیشه زنده",
-        ThemeShape.ROUND, SkinSurface.FLAT, IslandTexture.AURA,
-        IslandShapeStyle.ROUND, IslandBorderStyle.ACCENT, mono = false
+    DexSkin.NOIR -> ThemeSpec(
+        "کاغذ سیاه", "Black Paper",
+        "کاغذ سیاه، قاعدهٔ طلایی و سکوت؛ آرام‌ترین تم مجموعه",
+        ThemeShape.TIGHT, SkinSurface.HAIRLINE, IslandTexture.HAIRLINE,
+        IslandShapeStyle.ROUND, IslandBorderStyle.GOLD, mono = false
     )
     DexSkin.CYBER -> ThemeSpec(
         "شهر شب", "Night City HUD",

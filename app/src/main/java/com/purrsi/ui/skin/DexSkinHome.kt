@@ -81,6 +81,7 @@ import androidx.compose.ui.unit.sp
 import com.purrsi.R
 import com.purrsi.live.LiveState
 import com.purrsi.ui.DexBidi
+import com.purrsi.ui.rememberStagger
 import com.purrsi.ui.DexMetrics
 import com.purrsi.ui.LocalDexWindow
 import com.purrsi.ui.DexIconBolt
@@ -243,13 +244,26 @@ private fun tagged(t: HomeTile, info: TileInfo): TileInfo =
  */
 fun panelTiles(skin: DexSkin): List<HomeTile> = listOf(HomeTile.ISLAND, HomeTile.HIDE, HomeTile.MOTION, HomeTile.DANCE)
 
-fun skinTiles(skin: DexSkin): List<HomeTile> = when (skin) {
-    DexSkin.GLASS -> listOf(HomeTile.VOICE, HomeTile.CHAT, HomeTile.SEE, HomeTile.CLIPBOARD)
-    DexSkin.HOLO, DexSkin.SYNTHWAVE, DexSkin.MATRIX, DexSkin.SAKURA -> listOf(HomeTile.CHAT, HomeTile.FOCUS, HomeTile.SEE, HomeTile.ISLAND)
-    // v1.8.0: «ببین» replaces the clipboard tile in the generic row — it is the same intent ("look at
-    // what I am looking at") but covers pictures and questions, not only pasted text.
-    else -> listOf(HomeTile.VOICE, HomeTile.CHAT, HomeTile.FOCUS, HomeTile.SEE)
-}
+/**
+ * The four controls under the hero — **one set, on all thirteen themes** (2.1.3).
+ *
+ * The set used to change per theme, and every variant repeated something the dock already does: `VOICE` is
+ * the dock's microphone, `ISLAND` is the dock's «نمایش روی صفحه» button, and on GLASS the clipboard tile sat
+ * next to a `SEE` tile that opens the same screen. So the block offered four buttons of which one or two did
+ * nothing new. The rule now: a tile must be an action the dock does **not** have.
+ *
+ *   CHAT      — the command/chat screen (dock: chat icon *is* on some themes, but it is the destination of
+ *               the tab bar, not of the dock; kept because it is the primary text entry).
+ *   FOCUS     — start the focus timer.
+ *   SEE       — «ببین و بپرس» on the current screen.
+ *   CLIPBOARD — the clipboard panel (the only action that had no other entry point).
+ *
+ * `skin` is a parameter only so call sites keep passing the theme; if a theme ever needs a different *order*
+ * that is a design change to argue for, not a per-theme list to quietly add.
+ */
+@Suppress("UNUSED_PARAMETER")
+fun skinTiles(skin: DexSkin): List<HomeTile> =
+    listOf(HomeTile.CHAT, HomeTile.FOCUS, HomeTile.SEE, HomeTile.CLIPBOARD)
 
 @Composable
 private fun PillIcon(c: Color, d: Dp) {
@@ -516,7 +530,47 @@ fun DexSkinHeader(
         DexSkin.EMBER -> WarmSkinHeader(skin, isFa, onSettings, onStudio)
         DexSkin.OCEAN -> OceanSkinHeader(skin, isFa, onSettings, onStudio)
         DexSkin.GOLD -> GoldSkinHeader(skin, isFa, onSettings, onStudio)
-        DexSkin.CLASSIC -> Unit
+        DexSkin.NOIR -> NoirHeader(isFa, level, hasKey, onSettings, onStudio)
+    }
+}
+
+/**
+ * NOIR — 2.1.3. Editorial masthead: the name set small and wide with a gold rule above and below it, the
+ * level as a serif numeral on the left, two hairline actions on the right. No glow, no icon in the middle.
+ */
+@Composable
+private fun NoirHeader(isFa: Boolean, level: Int, hasKey: Boolean, onSettings: () -> Unit, onStudio: () -> Unit) {
+    val p = DexSkin.NOIR.palette
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(p.primary.copy(alpha = 0.55f)))
+        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.size(44.dp).clip(CircleShape).border(1.dp, p.border, CircleShape)
+                    .semantics { contentDescription = if (isFa) "تنظیمات" else "Settings"; role = Role.Button }
+                    .clickable(role = Role.Button, onClick = onSettings)
+            ) { DexIconSettings(size = 17.dp, tint = p.muted) }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    if (isFa) "پرسی" else "PURRSI",
+                    color = p.text, fontSize = 20.sp, fontWeight = FontWeight.Medium,
+                    letterSpacing = if (isFa) 1.sp else 7.sp, maxLines = 1
+                )
+                Text(
+                    (if (isFa) "شمارهٔ " else "EDITION ") + String.format(java.util.Locale.US, "%02d", level) +
+                        (if (hasKey) " · " + (if (isFa) "کلید فعال" else "KEY ON") else ""),
+                    color = p.muted, fontSize = 8.5.sp, letterSpacing = 2.sp, maxLines = 1
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Box(Modifier.size(44.dp).clip(CircleShape).border(1.dp, p.border, CircleShape).clickable(role = Role.Button, onClick = onStudio)
+                .semantics { contentDescription = if (isFa) "استودیو" else "Studio"; role = Role.Button },
+                contentAlignment = Alignment.Center) { DexIconGrid(size = 17.dp, tint = p.muted) }
+        }
+        Spacer(Modifier.height(10.dp))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(p.primary.copy(alpha = 0.22f)))
     }
 }
 
@@ -869,6 +923,17 @@ fun DexSkinHome(
         // now distributes the leftover *between* the blocks (`SpaceBetween`), evenly, whatever their count; the
         // gap still never shrinks below 12dp, and on a screen that is full it is exactly 12dp.
         val themeContent: @Composable () -> Unit = @Composable {
+        // 2.1.3 — the blocks of the theme arrive one after another instead of appearing all at once. This is
+        // the "more animation" the user asked for, and it is done at ONE place (here) rather than in thirteen
+        // themes: each block is wrapped in the same stagger modifier, so the order is the reading order, the
+        // step is `DexMotion.STAGGER_STEP_MS`, and reduce-motion / animated-off snap everything to its final
+        // state instantly (see rememberStagger).
+        var blockIndex = 0
+        val stagger: () -> Modifier = {
+            val m = rememberStagger(blockIndex, enabled = DexSkinState.animatedEffects)
+            blockIndex++
+            m
+        }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
@@ -891,6 +956,8 @@ fun DexSkinHome(
             // v1.8.0: the strip grew into the «روزِ پرسی» card — identity, care progress, coins and
             // the real week. It stays the first block under the header in every theme, and it is now
             // also the entry point to the new pet sheet.
+            // `stagger()` is the block's entrance; index 0 is the day card, so the screen reads top-down.
+            Box(Modifier.fillMaxWidth().then(stagger())) {
             DexSkinPetCard(
                 skin = skin,
                 isFa = s.isFa,
@@ -898,6 +965,9 @@ fun DexSkinHome(
                 // the gap above and below the day card is identical to every other gap on the screen.
                 onClick = onOpenPetCard
             )
+            }
+            val themeBlocks = stagger()
+            Box(Modifier.fillMaxWidth().then(themeBlocks)) {
             when (skin) {
                 DexSkin.CYBER -> CyberHome(s, a, sprite)
                 DexSkin.GLASS -> GlassHome(s, a, sprite)
@@ -914,6 +984,7 @@ fun DexSkinHome(
                 DexSkin.OCEAN -> OceanLayout(s, a, sprite)
                 DexSkin.GOLD -> GoldLayout(s, a, sprite)
                 else -> GenericHome(skin, s, a, sprite)
+            }
             }
         }
         }
@@ -1147,7 +1218,23 @@ private fun ColumnScope.GlassHome(s: DexHomeState, a: DexHomeActions, sprite: @C
             GlassPill(if (s.live) s.statusLabel else if (s.isFa) "گوش به زنگ" else "On call")
             GlassPill(if (s.focusActive) (if (s.isFa) "حالت تمرکز" else "Focus mode") else (if (s.isFa) "حالت شاد" else "Happy mode"))
         }
-        Box(contentAlignment = Alignment.Center) { sprite(150.dp) }
+        // 2.1.3 — the sprite sits in a soft halo with a slow rotating ring, so the right half of the card is
+        // composed instead of "a small cat in a big box". The rotation is driven by the shared pulse clock and
+        // stops dead when animated effects are off.
+        Box(contentAlignment = Alignment.Center) {
+            val spin = rememberSpin(DexSkinState.animatedEffects, 14000)
+            Canvas(Modifier.size(156.dp).graphicsLayer { rotationZ = spin() }) {
+                val st = 2.dp.toPx()
+                drawArc(Color.White.copy(alpha = 0.35f), 0f, 120f, false,
+                    style = Stroke(st, cap = StrokeCap.Round),
+                    topLeft = Offset(st, st), size = Size(size.width - 2 * st, size.height - 2 * st))
+                drawArc(Color(0xFFF9A8D4).copy(alpha = 0.55f), 180f, 60f, false,
+                    style = Stroke(st, cap = StrokeCap.Round),
+                    topLeft = Offset(st, st), size = Size(size.width - 2 * st, size.height - 2 * st))
+            }
+            Box(Modifier.size(132.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.20f), Color.Transparent))))
+            sprite(150.dp)
+        }
     }
     // widgets
     val battery = rememberBatteryPercent()
@@ -1559,7 +1646,7 @@ fun DexSkinDock(
     // pad is 104dp tall and HOLO's ring is 104dp, while the default row is 54dp. Measured against the stage,
     // that moved the whole screen up or down by up to 50dp depending on the theme — "the blocks are not the
     // same size". Tall themes keep their own art inside the band instead of growing past it.
-    val dockHeight = 84.dp
+    val dockHeight = DexMetrics.Tile.dock
     // 1.9.2: the glass/crystal group paints white icons on a light chip on light themes (the HOLO
     // screenshot had a near-invisible mic). Where the theme is light, icons use the theme's own
     // content colour, which is contrast-checked per skin.
@@ -1723,7 +1810,7 @@ private fun ArcadePad(
         // 2.1.1 — 84dp, the dock band height, so ARCADE's pad ends where every other theme's dock ends.
         // The A/B buttons were drawn 12dp above the row's centre line, which pushed the pad past the band
         // (and, with the pad's own dpad, made the dock 96dp instead of 84). They sit on the centre line now.
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().height(84.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().height(DexMetrics.Tile.dock)) {
             // D-pad → studio
             Canvas(Modifier.size(78.dp).semantics { contentDescription = if (isFa) "استودیو" else "Studio"; role = Role.Button }
                 .dexPress(accent = DexSkin.ARCADE.palette.accent2, role = Role.Button, onClick = onStudio)) {

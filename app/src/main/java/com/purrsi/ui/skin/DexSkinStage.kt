@@ -241,7 +241,7 @@ fun Modifier.skinSurface(skin: DexSkin, role: SkinRole, active: Boolean = false)
                 .background(Brush.verticalGradient(listOf(p.primaryBright.copy(alpha = if (active) 0.26f else 0.10f), Color.Transparent)))
                 .border(1.dp, p.primaryBright.copy(alpha = if (active) 0.9f else 0.4f), RoundedCornerShape(14.dp))
         }
-        DexSkin.CLASSIC -> this.clip(RoundedCornerShape(16.dp)).background(p.card).border(1.dp, p.border, RoundedCornerShape(16.dp))
+        DexSkin.NOIR -> this.clip(RoundedCornerShape(16.dp)).background(p.card).border(1.dp, p.border, RoundedCornerShape(16.dp))
     }
 }
 
@@ -288,7 +288,7 @@ fun skinIconTint(skin: DexSkin, index: Int, active: Boolean): Color {
         DexSkin.EMBER -> listOf(p.primaryBright, p.accent, p.accent2, p.primaryGlow)[index % 4]
         DexSkin.OCEAN -> listOf(p.accent, p.primaryBright, p.primaryGlow, p.accent2)[index % 4]
         DexSkin.GOLD -> listOf(p.primaryBright, p.primaryGlow, p.accent, p.primaryBright)[index % 4]
-        DexSkin.CLASSIC -> p.primaryBright
+        DexSkin.NOIR -> p.primaryBright
     }
 }
 
@@ -479,7 +479,7 @@ private fun HeroForSkin(
         DexSkin.EMBER -> EmberHero(fx, energy, level, isFa, sprite)
         DexSkin.OCEAN -> OceanHero(fx, energy, level, isFa, sprite)
         DexSkin.GOLD -> GoldHero(fx, energy, level, isFa, sprite)
-        DexSkin.CLASSIC -> Box(contentAlignment = Alignment.Center) { sprite() }
+        DexSkin.NOIR -> Box(contentAlignment = Alignment.Center) { sprite() }
     }
 }
 
@@ -1033,12 +1033,24 @@ fun DexSkinTile(
     ) {
         icon(tint)
         Spacer(Modifier.height(6.dp))
-        Text(label, color = fg, fontSize = 11.5.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // 2.1.3 — the tile's type and icon sizes come from the scale (DexMetrics) instead of a literal that
+        // happened to be 11.5sp here and 10sp in four other files. A tile must look identical on every theme.
+        Text(
+            label, color = fg, fontSize = DexMetrics.Type.label, fontWeight = FontWeight.Medium,
+            maxLines = 1, overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
 @Composable
-fun DexSkinTileRow(skin: DexSkin, content: @Composable RowScope.() -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(if (skin == DexSkin.BRUTAL) 12.dp else 8.dp), modifier = Modifier.fillMaxWidth(), content = content)
+fun DexSkinTileRow(@Suppress("UNUSED_PARAMETER") skin: DexSkin, content: @Composable RowScope.() -> Unit) {
+    // 2.1.3 — one gap between tiles on every theme (it was 12dp on BRUTAL and 8dp on the other twelve, which
+    // is a 4dp difference in the width of every tile on that screen). `skin` stays in the signature so call
+    // sites keep reading as theme-aware.
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(DexMetrics.Space.s),
+        modifier = Modifier.fillMaxWidth(),
+        content = content
+    )
 }
 

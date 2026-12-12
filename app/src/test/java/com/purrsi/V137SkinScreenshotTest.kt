@@ -89,7 +89,7 @@ class V137SkinScreenshotTest {
         PurrsiPreferences.setUiLanguage(app, UiLanguage.FA)
         PurrsiPreferences.setApiKey(app, "AIzaTEST_screenshot_only_000000000000000")
         DexSkinState.setEffects(app, true)
-        DexSkinState.apply(app, DexSkin.CLASSIC)
+        DexSkinState.apply(app, DexSkin.DEFAULT)
 
         val outDir = File(System.getProperty("user.dir") ?: ".", "build/skin-shots").apply { mkdirs() }
         compose.mainClock.autoAdvance = false
@@ -132,11 +132,9 @@ class V137SkinScreenshotTest {
                 DexUiTestHooks.request(tab = tab, sheet = sheet)
                 val sig = shot(prefix + "${skin.ordinal.toString().padStart(2, '0')}_${skin.id}_$name")
                 if (fontScale >= 1.3f && name == "home") {
-                    val descriptions = if (skin == DexSkin.CLASSIC) {
-                        listOf("جستجو", "کپی هوشمند", "تنظیمات")
-                    } else {
-                        listOf("تنظیمات", "استودیو", "جستجو", "کلیپ‌بورد")
-                    }
+                    // 2.1.3: CLASSIC's bare header (and the branch that asserted it) is gone; NOIR has the
+                    // same settings/studio/search/clipboard actions as the rest of the themes.
+                    val descriptions = listOf("تنظیمات", "استودیو", "جستجو", "کلیپ‌بورد")
                     val root = compose.onRoot().fetchSemanticsNode().boundsInRoot
                     for (description in descriptions) {
                         val matchingNodes = compose.onAllNodesWithContentDescription(description).fetchSemanticsNodes()
@@ -165,7 +163,7 @@ class V137SkinScreenshotTest {
             DexUiTestHooks.request(tab = 0, sheet = "")
             settle(400)
         }
-        DexSkinState.apply(app, DexSkin.CLASSIC)
+        DexSkinState.apply(app, DexSkin.DEFAULT)
         scenario.close()
         println("[SHOTS] wrote ${outDir.listFiles()?.size} files to $outDir; home=${homeSigs.size} all=${allSigs.size}")
         assertTrue("skins must look different (${homeSigs.size})", homeSigs.size >= DexSkin.entries.size - 1)

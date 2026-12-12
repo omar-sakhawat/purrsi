@@ -5,6 +5,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.purrsi.data.PurrsiPreferences
 import com.purrsi.ui.skin.DexContrast
 import com.purrsi.ui.skin.DexSkin
+import com.purrsi.ui.skin.HomeTile
+import com.purrsi.ui.skin.skinTiles
 import com.purrsi.ui.skin.DexSkinState
 import com.purrsi.ui.skin.IslandSkin
 import androidx.compose.ui.graphics.Color
@@ -26,14 +28,35 @@ class V137SkinTest {
     fun ids_areUnique_andFromIdFallsBack() {
         assertEquals(DexSkin.entries.size, DexSkin.entries.map { it.id }.toSet().size)
         assertEquals(IslandSkin.entries.size, IslandSkin.entries.map { it.id }.toSet().size)
-        assertEquals(DexSkin.CLASSIC, DexSkin.fromId(null))
-        assertEquals(DexSkin.CLASSIC, DexSkin.fromId("does-not-exist"))
+        assertEquals(DexSkin.DEFAULT, DexSkin.fromId(null))
+        // 2.1.3 — "classic" is retired; it must migrate, not fall through to the DEFAULT by accident.
+        assertEquals(DexSkin.OCEAN, DexSkin.fromId("classic"))
+        assertEquals(DexSkin.DEFAULT, DexSkin.fromId("does-not-exist"))
         assertEquals(IslandSkin.MATCH_APP, IslandSkin.fromId(null))
         assertEquals(IslandSkin.MATCH_APP, IslandSkin.fromId("nope"))
         DexSkin.entries.forEach { assertEquals(it, DexSkin.fromId(it.id)) }
         IslandSkin.entries.forEach { assertEquals(it, IslandSkin.fromId(it.id)) }
         assertTrue("at least 10 app skins", DexSkin.entries.size >= 10)
         assertTrue("at least 12 island skins", IslandSkin.entries.size >= 12)
+    }
+
+    /**
+     * 2.1.3 — the home screen's control block must not contain an action the dock already offers, must not
+     * contain the same tile twice, and must be the same list whichever theme is on. This is the invariant the
+     * "دکمه‌های اضافی" complaint was about, and it is cheaper to keep as a test than as a paragraph.
+     */
+    @Test
+    fun tileSet_isTheSameForEveryTheme_andHasNoDockDuplicates() {
+        val dockActions = setOf(HomeTile.VOICE, HomeTile.ISLAND)
+        val perSkin = DexSkin.entries.map { it to skinTiles(it) }
+        perSkin.forEach { (skin, tiles) ->
+            assertEquals("$skin has a duplicate tile", tiles.size, tiles.toSet().size)
+            tiles.forEach { t ->
+                assertFalse("$skin offers $t, which the dock already does", t in dockActions)
+            }
+        }
+        val first = perSkin.first().second
+        perSkin.forEach { (skin, tiles) -> assertEquals("$skin has a different tile set", first, tiles) }
     }
 
     @Test
@@ -83,7 +106,7 @@ class V137SkinTest {
         assertFalse(PurrsiPreferences.isSkinEffectsEnabled(app))
 
         // reset in-memory state, reload from prefs
-        DexSkinState.skin = DexSkin.CLASSIC
+        DexSkinState.skin = DexSkin.DEFAULT
         DexSkinState.islandSkin = IslandSkin.MATCH_APP
         DexSkinState.userEffects = true
         DexSkinState.load(app)
@@ -93,7 +116,7 @@ class V137SkinTest {
         assertEquals(DexSkin.SYNTHWAVE.palette, DexSkinState.palette)
 
         // restore defaults for other tests in the same JVM
-        DexSkinState.apply(app, DexSkin.CLASSIC)
+        DexSkinState.apply(app, DexSkin.DEFAULT)
         DexSkinState.applyIsland(app, IslandSkin.MATCH_APP)
         DexSkinState.setEffects(app, true)
     }

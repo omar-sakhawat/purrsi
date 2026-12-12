@@ -68,7 +68,7 @@ fun DexSkinBackdrop(
             DexSkin.GOLD -> GoldBackdrop(fx)
             // Purrsi 1.5: CLASSIC is no longer handled by a special case in MainActivity; it draws the
             // obsidian/aurora canvas here with the rest of the themes.
-            DexSkin.CLASSIC -> ClassicBackdrop(animate, liveState, focusActive)
+            DexSkin.NOIR -> NoirBackdrop(animate, liveState, focusActive)
         }
     }
 }
@@ -447,43 +447,41 @@ private fun SakuraBackdrop(fx: Boolean) {
 
 
 /**
- * Purrsi 1.5: the obsidian + aurora canvas, moved here from PurrsiGridBackground so that CLASSIC goes through
- * the same [DexSkinBackdrop] entry point as the other twelve themes.
- *
- * The aurora is state-reactive but *static per state* (it animates on state change, not per frame) — the v13.4
- * measurement showed a drifting version cost ~2x slow frames at idle, so that lesson is preserved here.
+ * NOIR — 2.1.3. Black paper with a warm hairline grid and one slow gold halo; the only motion is the halo
+ * breathing with the assistant state. Deliberately the quietest backdrop of the thirteen: no stars, no
+ * scanlines, no neon. (It grew out of the old CLASSIC obsidian+aurora canvas, which is why the state-driven
+ * glow is still here — that part was the best of the old theme.)
  */
 @Composable
-private fun ClassicBackdrop(fx: Boolean, liveState: LiveState, focusActive: Boolean) {
-    val p = DexSkin.CLASSIC.palette
+private fun NoirBackdrop(fx: Boolean, liveState: LiveState, focusActive: Boolean) {
+    val p = DexSkin.NOIR.palette
     val glowTarget = when {
-        liveState == LiveState.ERROR -> Color(0xFFEF4444).copy(alpha = 0.13f)
-        liveState == LiveState.LISTENING -> Color(0xFF10B981).copy(alpha = 0.15f)
-        liveState == LiveState.SPEAKING -> Color(0xFFA855F7).copy(alpha = 0.18f)
-        focusActive -> Color(0xFFF59E0B).copy(alpha = 0.13f)
-        else -> p.primaryBright.copy(alpha = 0.12f)
+        liveState == LiveState.ERROR -> Color(0xFF8E2F2F).copy(alpha = 0.18f)
+        liveState == LiveState.LISTENING -> Color(0xFF2F6E52).copy(alpha = 0.16f)
+        liveState == LiveState.SPEAKING -> p.primaryBright.copy(alpha = 0.17f)
+        focusActive -> p.primaryGlow.copy(alpha = 0.14f)
+        else -> p.primary.copy(alpha = 0.10f)
     }
-    val glow by androidx.compose.animation.animateColorAsState(glowTarget, tween(700), label = "auroraGlow")
+    val glow by androidx.compose.animation.animateColorAsState(glowTarget, tween(900), label = "noirGlow")
     Spacer(
         Modifier.fillMaxSize().drawWithCache {
-            val step = 46.dp.toPx()
-            val c1 = Offset(size.width * 0.30f, size.height * 0.20f)
-            val c2 = Offset(size.width * 0.80f, size.height * 0.48f)
-            val r1 = size.width * 0.78f
-            val r2 = size.width * 0.72f
+            val step = 32.dp.toPx()
+            val halo = Offset(size.width * 0.5f, size.height * 0.32f)
+            val hr = size.width * 0.95f
             onDrawBehind {
                 drawRect(p.bg)
-                drawCircle(Brush.radialGradient(listOf(p.primary.copy(alpha = 0.16f), Color.Transparent), center = c1, radius = r1), radius = r1, center = c1)
-                drawCircle(Brush.radialGradient(listOf(p.accent.copy(alpha = 0.085f), Color.Transparent), center = c2, radius = r2), radius = r2, center = c2)
+                // one vertical gold seam down the middle, a hair lighter than the paper
+                drawRect(p.primary.copy(alpha = 0.05f), topLeft = Offset(size.width / 2 - 1f, 0f), size = androidx.compose.ui.geometry.Size(2f, size.height))
+                // hairline grid — 1px, very low contrast, the "engraving" feel
                 var x = step * 0.5f
                 while (x < size.width) { drawLine(p.grid, Offset(x, 0f), Offset(x, size.height), 1f); x += step }
                 var y = step * 0.5f
                 while (y < size.height) { drawLine(p.grid, Offset(0f, y), Offset(size.width, y), 1f); y += step }
-                val top = Offset(size.width * 0.5f, size.height * 0.30f)
-                val tr = size.width * 0.85f
-                drawCircle(Brush.radialGradient(listOf(glow, Color.Transparent), center = top, radius = tr), radius = tr, center = top)
+                drawCircle(Brush.radialGradient(listOf(glow, Color.Transparent), center = halo, radius = hr), radius = hr, center = halo)
+                // a single gold rule behind the header, the theme's signature
+                drawLine(p.primary.copy(alpha = 0.35f), Offset(size.width * 0.18f, size.height * 0.055f), Offset(size.width * 0.82f, size.height * 0.055f), 1.5.dp.toPx())
             }
         }
     )
-    if (fx) com.purrsi.ui.DexStarfieldLayer()
+    if (fx) com.purrsi.ui.DexStarfieldLayer(accent = DexSkin.NOIR.palette.primaryGlow.copy(alpha = 0.35f))
 }

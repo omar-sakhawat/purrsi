@@ -28,6 +28,35 @@ object DexMotion {
     /** Idle breathing cycle, slow enough to read as life and not as animation. */
     const val BREATH_MS = 4200
 
+    // ── 2.1.3: the sheet / block ladder ───────────────────────────────────────────────────────────────
+    // "More animation" cannot mean "every block animates on its own schedule": that is how a screen starts
+    // feeling like a slideshow. The extra motion is defined here as one ladder, so a card, a hero, a tab and
+    // the dock all speak the same language, and every one of them reads `animatedEffects` + reduce-motion.
+
+    /** Stagger per block in a column. 40 ms keeps 5 blocks under 200 ms total. */
+    const val STAGGER_STEP_MS = 40
+
+    /** A block that enters: rise + fade, no scale (scale on text reflows it and shimmers). */
+    const val BLOCK_RISE_DP = 12f
+
+    /** Hero entrance: a slightly longer, softer settle than a card's. */
+    const val HERO_ENTER_MS = 320
+
+    /** Media / music card breathing when it is playing. */
+    const val PULSE_MS = 1800
+
+    /** The dock's selected pill travelling from one tab to the next. */
+    const val DOCK_TRAVEL_MS = 260
+
+    /** How far a card compresses under the finger (1 = untouched). Mirrors the existing [pressScale]. */
+    const val PRESS_SCALE = 0.94f
+
+    /**
+     * The four easing curves the whole app is allowed to use. They are returned by name so the motion
+     * system stays assertable and a screen cannot quietly invent a fifth curve.
+     */
+    enum class Ease { STANDARD, DECELERATE, ACCELERATE, OVERSHOOT_BACK }
+
     val tapScale: Float = 0.97f
     val pressScale: Float = 0.94f
 

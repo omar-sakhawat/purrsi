@@ -93,9 +93,20 @@ object DexMetrics {
     }
 
     object Tile {
-        /** A four-across tile and a two-across tile do not have the same comfortable height. */
+        /**
+         * The control tile. One value for all thirteen themes since 2.1.3: the home screen's control block is
+         * the same height whichever theme is on, which is what "هم‌سایز" means at the block level.
+         * 72dp holds a 20dp icon, a 4dp gap and an 11sp label with the 6dp vertical padding on both sides, and
+         * it is above the 48dp touch minimum even after `DexFitBox` scales the screen to 0.72.
+         */
         val stacked: Dp = 72.dp
+
+        /** Single-line tile (large-text fallback / dense lists). */
         val row: Dp = 50.dp
+
+        /** The dock band. One value for all thirteen themes (ARCADE's pad and HOLO's ring included). */
+        val dock: Dp = 84.dp
+
         val gridLarge: Dp = 120.dp
     }
 

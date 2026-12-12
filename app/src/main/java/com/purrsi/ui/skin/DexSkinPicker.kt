@@ -261,7 +261,7 @@ fun SkinMiniPreview(skin: DexSkin, modifier: Modifier, animate: Boolean = false)
     val context = LocalContext.current
     val p = skin.palette
     Box(modifier.clip(RoundedCornerShape(14.dp))) {
-        if (skin == DexSkin.CLASSIC) {
+        if (skin == DexSkin.NOIR) {
             Canvas(Modifier.fillMaxSize()) {
                 drawRect(Color(0xFF0A0A0F))
                 drawCircle(Brush.radialGradient(listOf(Color(0xFF7C3AED).copy(alpha = 0.35f), Color.Transparent),

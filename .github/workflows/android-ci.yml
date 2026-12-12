@@ -142,7 +142,7 @@ jobs:
       - name: Validate OTA worker and publisher
         run: |
           python3 -m py_compile tools/update-server/publish.py tools/update-server/deploy.py tools/audit_signed_apk.py
-          python3 -c 'import runpy; v=runpy.run_path("tools/update-server/publish.py")["gradle_versions"](); assert v == (32, "2.1.2"), v'
+          python3 -c 'import runpy; v=runpy.run_path("tools/update-server/publish.py")["gradle_versions"](); assert v == (33, "2.1.3"), v'
           node --input-type=module --check < tools/update-server/worker.js
       - name: Build Signed Release APK & Run Robolectric Runtime Tests
         # Public repo: the private relay URL is NEVER baked into a build (anyone can download releases).
@@ -203,6 +203,18 @@ jobs:
           path: |
             app/build/skin-shots/
             app/build/reports/tests/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # 2.1.3 — «گربه فریم به فریم»: V213SpriteFrameTest writes every frame of every home clip, plus one
+      # contact sheet per clip. The test fails on an empty/stalled/jumping frame; this artifact is how a human
+      # checks the frames the test cannot judge (does the cat look wrong, not just "different").
+      - name: Upload sprite frames (cat, frame by frame)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sprite-frames
+          path: app/build/sprite-frames/
           if-no-files-found: ignore
           retention-days: 14
 

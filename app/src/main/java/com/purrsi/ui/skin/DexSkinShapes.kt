@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 
 /** Skin-aware replacement for RoundedCornerShape(r). */
 fun dexShape(r: Dp): Shape = when (DexSkinState.skin) {
-    DexSkin.CLASSIC, DexSkin.SYNTHWAVE -> RoundedCornerShape(r)
+    DexSkin.NOIR, DexSkin.SYNTHWAVE -> RoundedCornerShape(r)
     DexSkin.CYBER -> (r * 0.7f).coerceIn(4.dp, 14.dp).let { c -> CutCornerShape(topEnd = c, bottomStart = c) }
     DexSkin.GLASS -> RoundedCornerShape(r * 1.4f)
     DexSkin.NOTHING -> RoundedCornerShape(r * 1.35f)

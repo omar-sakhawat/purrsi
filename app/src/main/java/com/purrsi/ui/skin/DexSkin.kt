@@ -41,15 +41,20 @@ enum class DexSkin(
     val taglineEn: String,
     val palette: DexPalette
 ) {
-    CLASSIC(
-        "classic", "کلاسیک پرسی", "Purrsi Classic",
-        "بنفش نئونی و ستاره‌ها — همون ظاهر همیشگی", "The original neon violet HUD",
+    // 2.1.3 — CLASSIC is gone. It was the app's original violet HUD and, thirteen themes later, the only
+    // theme that was not *designed*: it was the default everything else was compared against. The slot is
+    // taken by NOIR, an editorial black-and-gold theme that is deliberately the quiet one in the set —
+    // near-black paper, warm hairlines, serif-weight numerals, no neon. Old installs that stored
+    // "classic" are migrated to OCEAN (see DexSkin.fromId) rather than dumped on whatever is first.
+    NOIR(
+        "noir", "نویر", "Noir",
+        "کاغذ سیاه، خط طلایی و سکوت — تم آرام مجموعه", "Black paper, gold hairlines, quiet",
         DexPalette(
-            bg = Color(0xFF0E0E0E), surface = Color(0xFF151519), card = Color(0xFF1A1A20),
-            border = Color(0xFF282832), grid = Color(0xFF17171C),
-            primary = Color(0xFF9850C2), primaryBright = Color(0xFFB469E6), primaryGlow = Color(0xFFCF8BFF),
-            accent = Color(0xFF2DD4BF), accent2 = Color(0xFFF59E0B),
-            text = Color(0xFFF5F5F7), muted = Color(0xFF8E8E9A)
+            bg = Color(0xFF0B0B0C), surface = Color(0xFF121213), card = Color(0xFF17171A),
+            border = Color(0xFF3A3428), grid = Color(0xFF141414),
+            primary = Color(0xFFC8A24C), primaryBright = Color(0xFFE6C77A), primaryGlow = Color(0xFFF3DFA8),
+            accent = Color(0xFF8C7A55), accent2 = Color(0xFFD9D2C5),
+            text = Color(0xFFF2EFE9), muted = Color(0xFF9A9385)
         )
     ),
     CYBER(
@@ -186,7 +191,21 @@ enum class DexSkin(
     );
 
     companion object {
-        fun fromId(id: String?): DexSkin = entries.firstOrNull { it.id == id } ?: CLASSIC
+        /** The theme a fresh install starts on. */
+        val DEFAULT: DexSkin = CYBER
+
+        /**
+         * 2.1.3 — `"classic"` is no longer a theme, but it is still in every existing user's prefs. It maps to
+         * OCEAN (the calm dark blue that is closest in mood to what CLASSIC was) instead of silently falling
+         * back to index 0, which would have changed the look of every upgrading user.
+         */
+        private val RETIRED: Map<String, DexSkin> = mapOf("classic" to OCEAN)
+
+        /** The island look the app's own theme produces (used when an island skin has no explicit spec). */
+        fun matchAppSpec(): IslandSkinSpec = derived(DexSkinState.skin)
+
+        fun fromId(id: String?): DexSkin =
+            entries.firstOrNull { it.id == id } ?: RETIRED[id] ?: DEFAULT
     }
 }
 
@@ -230,10 +249,10 @@ data class IslandSkinSpec(
 
 enum class IslandSkin(val id: String, val labelFa: String, val labelEn: String, val spec: IslandSkinSpec?) {
     MATCH_APP("match", "هماهنگ با تم اپ", "Match app theme", null),
-    CLASSIC(
-        "classic", "کلاسیک", "Classic",
+    NOIR(
+        "noir", "نویر", "Noir",
         IslandSkinSpec(
-            body = Color(0xFF020205), accent = DexSkin.CLASSIC.palette.accent,
+            body = Color(0xFF0B0B0C), accent = DexSkin.NOIR.palette.accent,
             green = Color(0xFF34D399), purple = Color(0xFFA78BFA), violet = Color(0xFF8B5CF6),
             amber = Color(0xFFFBBF24), blue = Color(0xFF38BDF8), red = Color(0xFFF87171), muted = Color(0xFF9CA3AF)
         )
@@ -372,7 +391,7 @@ enum class IslandSkin(val id: String, val labelFa: String, val labelEn: String, 
 
         /** The island look used for "match app theme". */
         fun forApp(skin: DexSkin): IslandSkin = when (skin) {
-            DexSkin.CLASSIC -> CLASSIC
+            DexSkin.NOIR -> NOIR
             DexSkin.CYBER -> CYBER
             DexSkin.GLASS -> GLASS
             DexSkin.NOTHING -> NOTHING
@@ -388,7 +407,7 @@ enum class IslandSkin(val id: String, val labelFa: String, val labelEn: String, 
         }
 
         fun resolve(island: IslandSkin, app: DexSkin): IslandSkinSpec =
-            if (island == MATCH_APP) derived(app) else (island.spec ?: CLASSIC.spec!!)
+            if (island == MATCH_APP) derived(app) else (island.spec ?: DexSkinState.matchAppSpec())
 
         /**
          * Purrsi 1.5: "match app theme" used to pick a *different, hand-written* island skin that merely
@@ -432,7 +451,7 @@ enum class IslandSkin(val id: String, val labelFa: String, val labelEn: String, 
 
 /** Process-wide skin state. Snapshot-backed, so every composable reading a Dex* colour recomposes on change. */
 object DexSkinState {
-    var skin: DexSkin by mutableStateOf(DexSkin.CLASSIC)
+    var skin: DexSkin by mutableStateOf(DexSkin.DEFAULT)
     var islandSkin: IslandSkin by mutableStateOf(IslandSkin.MATCH_APP)
     /** The user's «animated effects» switch. */
     var userEffects: Boolean by mutableStateOf(true)
@@ -550,7 +569,7 @@ enum class SkinSurface { FLAT, DOTS, GRID, SCANLINES, SHEEN, HAIRLINE, STRIPES }
 /** Which surface texture each skin wears on its tinted surfaces. */
 val DexSkin.surfaceTexture: SkinSurface
     get() = when (this) {
-        DexSkin.CLASSIC -> SkinSurface.FLAT
+        DexSkin.NOIR -> SkinSurface.HAIRLINE
         DexSkin.CYBER -> SkinSurface.SCANLINES
         DexSkin.GLASS -> SkinSurface.SHEEN
         DexSkin.NOTHING -> SkinSurface.DOTS
@@ -568,7 +587,7 @@ val DexSkin.surfaceTexture: SkinSurface
 /** The island texture each skin wears when the island is set to "match app theme". */
 val DexSkin.islandTexture: IslandTexture
     get() = when (this) {
-        DexSkin.CLASSIC -> IslandTexture.AURA
+        DexSkin.NOIR -> IslandTexture.HAIRLINE
         DexSkin.CYBER -> IslandTexture.SCANLINES
         DexSkin.GLASS -> IslandTexture.SHEEN
         DexSkin.NOTHING -> IslandTexture.DOTS

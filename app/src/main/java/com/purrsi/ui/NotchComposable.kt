@@ -89,11 +89,11 @@ val DexTextMuted: Color get() = com.purrsi.ui.skin.DexSkinState.palette.muted
 
 /** v13.7: a legacy hard-coded dark surface. CLASSIC keeps the exact original colour; other skins use their card colour. */
 fun dexSurf(classic: Color): Color =
-    if (com.purrsi.ui.skin.DexSkinState.skin == com.purrsi.ui.skin.DexSkin.CLASSIC) classic else DexCard
+    if (com.purrsi.ui.skin.DexSkinState.skin == com.purrsi.ui.skin.DexSkin.NOIR) classic else DexCard
 
 /** v13.7: legacy hard-coded white ink. CLASSIC keeps pure white; other skins use their text colour (dark on light skins). */
 fun dexInk(): Color =
-    if (com.purrsi.ui.skin.DexSkinState.skin == com.purrsi.ui.skin.DexSkin.CLASSIC) Color.White else DexTextPrimary
+    if (com.purrsi.ui.skin.DexSkinState.skin == com.purrsi.ui.skin.DexSkin.NOIR) Color.White else DexTextPrimary
 
 private val StaticArrowCells = setOf(
     5 to 1, 5 to 2, 5 to 3, 5 to 4, 5 to 5, 5 to 6, 5 to 7, 5 to 9, 5 to 8,

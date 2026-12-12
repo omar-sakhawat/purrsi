@@ -51,7 +51,7 @@ val GlassBase = Color(0xFF0A0A0F)
 val GlassFill: Color get() = com.purrsi.ui.skin.DexSkinState.let { st ->
     when {
         st.palette.isLight -> Color.White.copy(alpha = 0.88f)
-        st.skin == com.purrsi.ui.skin.DexSkin.CLASSIC -> Color(0xFF1A1A2E).copy(alpha = 0.55f)
+        st.skin == com.purrsi.ui.skin.DexSkin.NOIR -> Color(0xFF1A1A2E).copy(alpha = 0.55f)
         else -> st.palette.card.copy(alpha = 0.62f)
     }
 }
@@ -60,7 +60,7 @@ val GlassFill: Color get() = com.purrsi.ui.skin.DexSkinState.let { st ->
 val GlassFillElevated: Color get() = com.purrsi.ui.skin.DexSkinState.let { st ->
     when {
         st.palette.isLight -> Color.White
-        st.skin == com.purrsi.ui.skin.DexSkin.CLASSIC -> Color(0xFF1E1F35).copy(alpha = 0.68f)
+        st.skin == com.purrsi.ui.skin.DexSkin.NOIR -> Color(0xFF1E1F35).copy(alpha = 0.68f)
         else -> st.palette.surface.copy(alpha = 0.78f)
     }
 }

@@ -3,6 +3,42 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.1.3 (`versionCode 33`)
+
+The "delete the duplicates, standardise the scale, add motion" pass.
+
+### CLASSIC is retired, NOIR takes the slot
+CLASSIC was the app's original violet HUD and, thirteen themes later, the only one that was never *designed* —
+it was the default everything else was measured against. Its slot is now **NOIR**: near-black paper, warm gold
+hairlines, serif-weight numerals, an editorial masthead, no neon. It is deliberately the quiet theme of the set.
+Existing installs that stored `"classic"` are migrated to OCEAN (`DexSkin.fromId` has a `RETIRED` map) instead
+of silently landing on whatever happens to be first; a unit test asserts that mapping. `DexSkin.DEFAULT`
+(CYBER) is now explicit rather than "index 0".
+
+### One card set, no duplicates
+Every theme's four tiles repeated something the dock already does: `VOICE` *is* the dock microphone, `ISLAND`
+*is* the dock's «نمایش روی صفحه», and GLASS paired `SEE` with a `CLIPBOARD` tile that opens the same screen.
+The set is one list for all thirteen themes now — **Command · Focus · See · Clipboard** — and the rule is
+written down where the list is: a tile must be an action the dock does not have.
+
+### One scale, checked in
+The remaining literals went onto `DexMetrics`: `Tile.stacked` (72dp), `Tile.dock` (84dp), `Space.s` (8dp between
+tiles), `Type.label` (11sp). The tile geometry had been 8dp apart on twelve themes and 12dp on BRUTAL, and the
+label was 11.5sp in one file and 10sp in four others.
+
+### Motion
+New tokens in `DexMotion`: `STAGGER_STEP_MS`, `BLOCK_RISE_DP`, `HERO_ENTER_MS`, `PULSE_MS`, `DOCK_TRAVEL_MS`,
+`PRESS_SCALE` and a four-curve `Ease` set, so a screen cannot invent its own timing. The home column uses them:
+each block rises and fades in reading order (`rememberStagger`, which already honours reduce-motion and the
+effects switch). GLASS's hero got a slow ring + halo; the media card breathes while it plays.
+
+### The cat, frame by frame
+`V213SpriteFrameTest` walks every frame of every clip used on the home screens and fails on an empty frame, a
+frame identical to its predecessor (a stalled animation) or a bounding box that jumps more than a quarter of the
+canvas between frames (the cat twitching inside its own box). It also writes every frame plus one contact sheet
+per clip to `app/build/sprite-frames/`, uploaded as the `sprite-frames` CI artifact — so the frames can be
+looked at, not just asserted.
+
 ## 2.1.2 (`versionCode 32`)
 
 The three things the phone screenshots caught on top of 2.1.1.

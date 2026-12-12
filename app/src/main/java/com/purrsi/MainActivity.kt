@@ -948,7 +948,7 @@ private fun PurrsiFlagshipApp(
                     Spacer(modifier = Modifier.height(34.dp))
                 }
                 // ================= TOP BAR (v13.7.1: fully skinned per theme) =================
-                if (activeSkin != com.purrsi.ui.skin.DexSkin.CLASSIC) {
+                if (activeSkin != com.purrsi.ui.skin.DexSkin.NOIR) {
                     val onTabSelect: (Int) -> Unit = { t ->
                         if (t == 1 && mainTab != 1) GeminiLiveClient.pauseAnyActiveVoiceSession("switched to Chat tab")
                         if (t == 2 && mainTab == 0) GeminiLiveClient.pauseAnyActiveVoiceSession("switched to Hub tab")
@@ -968,7 +968,11 @@ private fun PurrsiFlagshipApp(
                         isFa = isFa,
                         mainTab = mainTab,
                         hubDot = focusRemainingSecs > 0 || quickNotes.any { !it.done },
-                        showIslandButton = com.purrsi.ui.skin.HomeTile.ISLAND !in com.purrsi.ui.skin.skinTiles(activeSkin),
+                        // 2.1.3 — the tile set no longer contains ISLAND/VOICE (they were duplicates of the
+                        // dock), so the header keeps its island button: it is now the *only* island entry in
+                        // the header area. The clipboard panel is reachable from the tiles, so the header's
+                        // clipboard shortcut is the one that would be redundant — see DexSkinTabs call below.
+                        showIslandButton = true,
                         catInsideNotch = catInsideNotch,
                         // 1.9.2: on the Voice tab the themed home already owns a five-button dock, so the
                         // three-tab switcher there was a second navigation surface on one screen (and it
@@ -1346,7 +1350,7 @@ private fun PurrsiFlagshipApp(
                     Spacer(modifier = Modifier.height(10.dp))
                     val voiceRunning = liveClient.isConnected() || liveState == LiveState.CONNECTING
 
-                    if (activeSkin != com.purrsi.ui.skin.DexSkin.CLASSIC) {
+                    if (activeSkin != com.purrsi.ui.skin.DexSkin.NOIR) {
                         com.purrsi.ui.skin.DexSkinDock(
                             skin = activeSkin,
                             isFa = isFa,
