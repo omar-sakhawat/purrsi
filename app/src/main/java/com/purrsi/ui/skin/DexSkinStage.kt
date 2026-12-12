@@ -388,7 +388,6 @@ internal fun SkinSegments(skin: DexSkin, energy: Int) {
 // ------------------------------------------------------------------------------------------------
 // Hero
 // ------------------------------------------------------------------------------------------------
-@Composable
 /**
  * 2.1.0 — one hero height per theme family.
  *
@@ -413,6 +412,7 @@ internal fun heroHeightFor(skin: DexSkin): Dp = when (skin) {
     else -> HeroHM
 }
 
+@Composable
 fun DexSkinHero(
     skin: DexSkin,
     liveState: LiveState,
