@@ -34,7 +34,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -852,14 +851,11 @@ fun DexSkinHome(
             }
         }
         val f = enter.value
-        // 1.9.2: the rule is "one screen, nothing cut".
+        // 2.1.1: the rule is "one screen, nothing cut, no scroll".
         //  - The theme is measured once and, if it fits, laid out at its natural height.
-        //  - If it only fits by shrinking, the whole block is scaled uniformly (never squashed on one
-        //    axis), floored at 0.86 so captions stay readable.
-        //  - GLASS and EMBER are genuinely taller than a 760dp phone; forcing them onto one screen only
-        //    cut their last card in half. Those two fall back to a scroll (see `tooTall`), which is
-        //    honest: the screen is longer, not broken.
-        var tooTall by remember(skin) { mutableStateOf(false) }
+        //  - If it does not fit, the whole block scales uniformly (never squashed on one axis), floored
+        //    at 0.72 so captions stay readable. There is no scroll fallback: the scroll is what presented
+        //    itself to the user as a card cut off above the dock.
         // The lambda is annotated because Kotlin cannot infer the type of a composable lambda whose
         // body is a composable call chain (CI: "Cannot infer type for this parameter").
         val themeContent: @Composable () -> Unit = @Composable {
@@ -916,24 +912,21 @@ fun DexSkinHome(
         // parent scale multiplied the press and the label slid off its own tile). The local says so once,
         // so every tile, tab and header button in every theme obeys it.
         androidx.compose.runtime.CompositionLocalProvider(com.purrsi.ui.LocalDexHomeScaled provides true) {
-        if (tooTall) {
-            // 2.1.1: the scroll fallback was the thing that actually cut cards. A theme one block too
-            // tall went into a scroll nobody knew about, and its last card sat half under the dock — which
-            // is exactly what "بریدگی" looked like on GLASS, HOLO, SAKURA, EMBER and OCEAN. The block is
-            // scaled a little further instead (minScale 0.82 still keeps 11sp captions readable), so every
-            // theme shows its whole self on one screen.
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-            ) { themeContent() }
-        } else {
+            // 2.1.1 — the scroll fallback is gone.
+            //
+            // It was the actual cause of every "بریدگی" in the 2.1.0 screenshots: a theme one block taller
+            // than the stage did not scale at all, it silently became a `verticalScroll`, and the scroll
+            // clipped its last card at the stage edge — right above the dock. GLASS, HOLO, CYBER, NOTHING,
+            // SAKURA and OCEAN were all rendering at 100% and being cut, while the shorter themes were the
+            // only ones that fitted. There is no scroll any more: the block always scales to the stage, so
+            // what you see is the whole screen, in all thirteen themes, on every phone.
             DexFitBox(
                 modifier = Modifier.fillMaxSize(),
-                minScale = 0.82f,
-                onOverflow = { over -> if (over != tooTall) tooTall = over }
+                // 0.72 is the floor where 11sp captions still read (~8sp at the smallest). It is only
+                // reached on a short screen with a large system font; a normal 20:9 phone lands at
+                // 0.95–1.0 in every theme.
+                minScale = 0.72f
             ) { themeContent() }
-        }
         }
     }
 }
