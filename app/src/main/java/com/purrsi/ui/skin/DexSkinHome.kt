@@ -917,6 +917,11 @@ fun DexSkinHome(
         // so every tile, tab and header button in every theme obeys it.
         androidx.compose.runtime.CompositionLocalProvider(com.purrsi.ui.LocalDexHomeScaled provides true) {
         if (tooTall) {
+            // 2.1.1: the scroll fallback was the thing that actually cut cards. A theme one block too
+            // tall went into a scroll nobody knew about, and its last card sat half under the dock — which
+            // is exactly what "بریدگی" looked like on GLASS, HOLO, SAKURA, EMBER and OCEAN. The block is
+            // scaled a little further instead (minScale 0.82 still keeps 11sp captions readable), so every
+            // theme shows its whole self on one screen.
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -925,7 +930,7 @@ fun DexSkinHome(
         } else {
             DexFitBox(
                 modifier = Modifier.fillMaxSize(),
-                minScale = 0.92f,
+                minScale = 0.82f,
                 onOverflow = { over -> if (over != tooTall) tooTall = over }
             ) { themeContent() }
         }
