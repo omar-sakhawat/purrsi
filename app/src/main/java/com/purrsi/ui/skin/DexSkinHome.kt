@@ -879,6 +879,18 @@ private fun tabThumbContent(skin: DexSkin): Color = when (skin) {
     else -> Color.White
 }
 
+/**
+ * 2.1.3 — the entrance of block [index] in the home column.
+ *
+ * A top-level composable rather than a lambda inside [DexSkinHome]: `rememberStagger` is @Composable, and a
+ * @Composable call cannot be made from a plain lambda (CI: "`@Composable` invocations can only happen from the
+ * context of a `@Composable` function"). Keeping it here also means every theme gets the same entrance and the
+ * same `animatedEffects` gate, instead of each block deciding for itself.
+ */
+@Composable
+private fun blockEnter(index: Int): Modifier =
+    if (DexSkinState.animatedEffects) rememberStagger(index) else Modifier
+
 // ================================================================================================
 // HOME
 // ================================================================================================
@@ -928,12 +940,6 @@ fun DexSkinHome(
         // themes: each block is wrapped in the same stagger modifier, so the order is the reading order, the
         // step is `DexMotion.STAGGER_STEP_MS`, and reduce-motion / animated-off snap everything to its final
         // state instantly (see rememberStagger).
-        var blockIndex = 0
-        val stagger: () -> Modifier = {
-            val m = rememberStagger(blockIndex, enabled = DexSkinState.animatedEffects)
-            blockIndex++
-            m
-        }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
@@ -956,8 +962,8 @@ fun DexSkinHome(
             // v1.8.0: the strip grew into the «روزِ پرسی» card — identity, care progress, coins and
             // the real week. It stays the first block under the header in every theme, and it is now
             // also the entry point to the new pet sheet.
-            // `stagger()` is the block's entrance; index 0 is the day card, so the screen reads top-down.
-            Box(Modifier.fillMaxWidth().then(stagger())) {
+            // `blockEnter(0)` is the entrance of the first block, so the screen reads top-down.
+            Box(Modifier.fillMaxWidth().then(blockEnter(0))) {
             DexSkinPetCard(
                 skin = skin,
                 isFa = s.isFa,
@@ -966,8 +972,14 @@ fun DexSkinHome(
                 onClick = onOpenPetCard
             )
             }
-            val themeBlocks = stagger()
-            Box(Modifier.fillMaxWidth().then(themeBlocks)) {
+            // The blocks stay children of a Column so their `ColumnScope` receivers survive (they are
+            // ColumnScope extensions); this inner column carries the stagger and the same 12dp gap, so the
+            // rhythm is unchanged.
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth().then(blockEnter(1))
+            ) {
             when (skin) {
                 DexSkin.CYBER -> CyberHome(s, a, sprite)
                 DexSkin.GLASS -> GlassHome(s, a, sprite)

@@ -201,9 +201,6 @@ enum class DexSkin(
          */
         private val RETIRED: Map<String, DexSkin> = mapOf("classic" to OCEAN)
 
-        /** The island look the app's own theme produces (used when an island skin has no explicit spec). */
-        fun matchAppSpec(): IslandSkinSpec = derived(DexSkinState.skin)
-
         fun fromId(id: String?): DexSkin =
             entries.firstOrNull { it.id == id } ?: RETIRED[id] ?: DEFAULT
     }
@@ -388,6 +385,9 @@ enum class IslandSkin(val id: String, val labelFa: String, val labelEn: String, 
 
     companion object {
         fun fromId(id: String?): IslandSkin = entries.firstOrNull { it.id == id } ?: MATCH_APP
+
+        /** The island look the app's own theme produces (used when an island skin has no explicit spec). */
+        fun matchAppSpec(): IslandSkinSpec = derived(DexSkinState.skin)
 
         /** The island look used for "match app theme". */
         fun forApp(skin: DexSkin): IslandSkin = when (skin) {
