@@ -3,7 +3,7 @@ package com.purrsi
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.test.core.app.ApplicationProvider
-import com.purrsi.data.LiveState
+import com.purrsi.live.LiveState
 import com.purrsi.data.PurrsiPose
 import com.purrsi.ui.Purrsi3DAtlasEngine
 import org.junit.Assert.assertTrue
@@ -45,7 +45,7 @@ class V213SpriteFrameTest {
     private val poses = listOf(
         PurrsiPose.IDLE, PurrsiPose.TALK, PurrsiPose.SIT, PurrsiPose.WALK, PurrsiPose.DANCE,
         PurrsiPose.SLEEP, PurrsiPose.WAVE, PurrsiPose.LAPTOP, PurrsiPose.COFFEE, PurrsiPose.GLASSES,
-        PurrsiPose.READING, PurrsiPose.IDEA, PurrsiPose.SIU
+        PurrsiPose.READING, PurrsiPose.IDEA
     )
 
     private val liveStates = listOf(LiveState.IDLE, LiveState.LISTENING, LiveState.THINKING, LiveState.SPEAKING)
