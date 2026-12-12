@@ -407,7 +407,7 @@ enum class IslandSkin(val id: String, val labelFa: String, val labelEn: String, 
         }
 
         fun resolve(island: IslandSkin, app: DexSkin): IslandSkinSpec =
-            if (island == MATCH_APP) derived(app) else (island.spec ?: DexSkinState.matchAppSpec())
+            if (island == MATCH_APP) derived(app) else (island.spec ?: matchAppSpec())
 
         /**
          * Purrsi 1.5: "match app theme" used to pick a *different, hand-written* island skin that merely
