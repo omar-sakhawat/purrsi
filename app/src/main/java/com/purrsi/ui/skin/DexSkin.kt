@@ -52,7 +52,11 @@ enum class DexSkin(
         DexPalette(
             bg = Color(0xFF0B0B0C), surface = Color(0xFF121213), card = Color(0xFF17171A),
             border = Color(0xFF3A3428), grid = Color(0xFF141414),
-            primary = Color(0xFFC8A24C), primaryBright = Color(0xFFE6C77A), primaryGlow = Color(0xFFF3DFA8),
+            // The palette has to pass the same contrast gate as the other twelve (V137SkinTest:
+            // white-on-primary >= 4.5). A bright gold cannot: white on #C8A24C is 2.4:1. `primary` is therefore
+            // the *bronze* the app draws white text on, while `primaryBright`/`primaryGlow` keep the bright gold
+            // that is used for hairlines, rules and glow — decoration, never a text background.
+            primary = Color(0xFF7A6630), primaryBright = Color(0xFFE6C77A), primaryGlow = Color(0xFFF3DFA8),
             accent = Color(0xFF8C7A55), accent2 = Color(0xFFD9D2C5),
             text = Color(0xFFF2EFE9), muted = Color(0xFF9A9385)
         )

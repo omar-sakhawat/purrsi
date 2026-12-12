@@ -15,6 +15,7 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.purrsi.data.PurrsiPreferences
+import com.purrsi.ui.skin.DexSkinState
 import com.purrsi.data.NowPlayingInfo
 import com.purrsi.data.UiLanguage
 import com.purrsi.live.LiveState
@@ -61,6 +62,11 @@ class V1371IslandStabilityTest {
         val app = ApplicationProvider.getApplicationContext<Application>()
         ShadowSettings.setCanDrawOverlays(true)
         PurrsiPreferences.setUiLanguage(app, UiLanguage.FA)
+        // 2.1.3 — this test steps the compose clock frame by frame; with the new home stagger running alongside
+        // the island's own animations it was appending hundreds of thousands of trace sections and ran the test
+        // JVM out of heap. It asserts the island's geometry, not the app's entrances, so the effects switch is
+        // off for it (and is restored by the sandbox afterwards).
+        DexSkinState.userEffects = false
         compose.mainClock.autoAdvance = false
         val scenario = ActivityScenario.launch(MainActivity::class.java)
         var host: FrameLayout? = null

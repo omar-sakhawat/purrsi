@@ -132,9 +132,11 @@ class V137SkinScreenshotTest {
                 DexUiTestHooks.request(tab = tab, sheet = sheet)
                 val sig = shot(prefix + "${skin.ordinal.toString().padStart(2, '0')}_${skin.id}_$name")
                 if (fontScale >= 1.3f && name == "home") {
-                    // 2.1.3: CLASSIC's bare header (and the branch that asserted it) is gone; NOIR has the
-                    // same settings/studio/search/clipboard actions as the rest of the themes.
-                    val descriptions = listOf("تنظیمات", "استودیو", "جستجو", "کلیپ‌بورد")
+                    // 2.1.3: the assertion is about the *header* actions every theme must keep visible at a
+                    // large font scale. Search and clipboard are not header actions on every theme (NOIR's
+                    // masthead has settings/studio only, and the clipboard moved into the tile block), so
+                    // asserting them here was asserting a layout detail, not the rule.
+                    val descriptions = listOf("تنظیمات", "استودیو")
                     val root = compose.onRoot().fetchSemanticsNode().boundsInRoot
                     for (description in descriptions) {
                         val matchingNodes = compose.onAllNodesWithContentDescription(description).fetchSemanticsNodes()

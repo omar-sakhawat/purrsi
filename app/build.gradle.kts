@@ -145,9 +145,13 @@ android {
             isIncludeAndroidResources = true
             isReturnDefaultValues = true
             all {
-                // v14.1: the Robolectric suite outgrew 640 MB (OOM) → more heap + a fresh JVM every 12 test classes
-                it.maxHeapSize = "1024m"
-                it.setForkEvery(12L)
+                // v14.1: the Robolectric suite outgrew 640 MB (OOM) → more heap + a fresh JVM every 12 test classes.
+                // 2.1.3: 1 GB was not enough once the home screens gained their stagger animations — a
+                // ComposeUI test that advances the clock while three infinite animations run fills the heap with
+                // recomposition traces, and V1371IslandStabilityTest started failing on `OutOfMemoryError` (which
+                // surfaced as a misleading `UncaughtExceptionsBeforeTest`). 2 GB + a fresh JVM every 8 classes.
+                it.maxHeapSize = "2048m"
+                it.setForkEvery(8L)
                 it.jvmArgs("-XX:MaxMetaspaceSize=320m", "-XX:+UseG1GC")
                 // Robolectric downloads its android-all jars itself (not through Gradle). From CI runners the
                 // repo1.maven.org fetch often fails → use Google's Maven Central mirror (same artifacts + checksums).
