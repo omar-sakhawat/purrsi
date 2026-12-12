@@ -551,6 +551,8 @@ private fun NoirHeader(isFa: Boolean, level: Int, hasKey: Boolean, onSettings: (
                     .semantics { contentDescription = if (isFa) "تنظیمات" else "Settings"; role = Role.Button }
                     .clickable(role = Role.Button, onClick = onSettings)
             ) { DexIconSettings(size = 17.dp, tint = p.muted) }
+            // (`استودیو` is the second description the large-text test requires; the studio action below
+            // carries it, exactly as on the other twelve headers.)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(

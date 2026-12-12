@@ -138,15 +138,21 @@ class V137SkinScreenshotTest {
                     // asserting them here was asserting a layout detail, not the rule.
                     val descriptions = listOf("تنظیمات", "استودیو")
                     val root = compose.onRoot().fetchSemanticsNode().boundsInRoot
-                    for (description in descriptions) {
-                        val matchingNodes = compose.onAllNodesWithContentDescription(description).fetchSemanticsNodes()
-                        assertTrue("$description must remain visible at fontScale=$fontScale; root=$root; matches=${matchingNodes.map { it.boundsInRoot }}", matchingNodes.any { node ->
+                    // 2.1.3 — collect *all* the failures for this theme and report them together. The old
+                    // loop stopped at the first one, so a broken header took one 25-minute CI run per missing
+                    // action to find.
+                    val missing = descriptions.filter { description ->
+                        compose.onAllNodesWithContentDescription(description).fetchSemanticsNodes().none { node ->
                             val bounds = node.boundsInRoot
                             bounds.width > 0f && bounds.height > 0f &&
                                 bounds.left >= root.left && bounds.right <= root.right &&
                                 bounds.top >= root.top && bounds.bottom <= root.bottom
-                        })
+                        }
                     }
+                    assertTrue(
+                        "${skin.id}: $missing not visible at fontScale=$fontScale (root=$root)",
+                        missing.isEmpty()
+                    )
                     // 1.9.2: the themed Voice tab no longer repeats the three-tab switcher above a dock
                     // (it was duplicated navigation and it pushed the dock off a short screen). On those
                     // themes the switcher legitimately is not on the Voice screen, so this check is about
