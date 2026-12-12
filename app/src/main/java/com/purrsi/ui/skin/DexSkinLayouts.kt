@@ -71,7 +71,7 @@ private fun TilePair(skin: DexSkin, left: TileInfo, right: TileInfo) {
  * The whole point of the redesign is that every theme is *equally* composed: same hero band, same
  * spacing, same hierarchy, different art.
  */
-private val EM_HERO = HeroHT
+private val EM_HERO = HeroHM
 
 @Composable
 fun ColumnScope.MatrixLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composable (androidx.compose.ui.unit.Dp) -> Unit) {
@@ -271,7 +271,9 @@ fun ColumnScope.EmberLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composa
         }
     }
     TilePair(DexSkin.EMBER, tileInfo(HomeTile.CHAT, s, a), tileInfo(HomeTile.STYLE, s, a))
-    SkinFiller(DexSkin.EMBER, s)
+    // 2.1.0: the heat log that used to sit here repeated the hero's own numbers one screen lower and
+    // pushed the last card under the dock (it was the block that got clipped). The hero carries the
+    // meter, the sprite, the line and the level now, so the log is gone rather than duplicated.
 }
 
 /**

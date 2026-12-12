@@ -925,7 +925,7 @@ fun DexSkinHome(
         } else {
             DexFitBox(
                 modifier = Modifier.fillMaxSize(),
-                minScale = 0.86f,
+                minScale = 0.92f,
                 onOverflow = { over -> if (over != tooTall) tooTall = over }
             ) { themeContent() }
         }
