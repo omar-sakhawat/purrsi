@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.purrsi.live.LiveState
 import com.purrsi.ui.DexBidi
+import com.purrsi.ui.DexMetrics
 import com.purrsi.ui.dexGlassSheen
 import com.purrsi.ui.dexPress
 import kotlinx.coroutines.delay
@@ -398,19 +399,18 @@ internal fun SkinSegments(skin: DexSkin, energy: Int) {
  * families (short / standard / tall) and the *same* value is used by the stage, the hero chrome and the
  * home layout, so a theme cannot drift from its neighbour by more than one step.
  */
-internal val HeroHS = 238.dp   // dense themes: pixel, flat, brutal
-internal val HeroHM = 256.dp   // standard
-internal val HeroHT = 272.dp   // cinematic
+// 2.1.1 — one hero height for all thirteen themes.
+//
+// 2.1.0 kept three families (238 / 256 / 272dp). Three steps is still three different screens: measured
+// against the tile block below it, the tall family drew the same information in 34dp more room, so the
+// blocks never lined up theme to theme — the "some are bigger, some are smaller" complaint, in the block
+// that decides the whole rhythm of the screen. The family idea was right; the count was not. Every theme
+// now draws its hero in the same band, and `heroHeightFor` stays so call sites keep asking the scale
+// instead of hard-coding 256.dp.
+internal val HeroH = 256.dp
 
-private val HeroH: Dp = HeroHM
-
-/** 2.1.0: the hero band height for a theme — one of the three families above. */
-internal fun heroHeightFor(skin: DexSkin): Dp = when (skin) {
-    DexSkin.ARCADE, DexSkin.BRUTAL, DexSkin.MATRIX, DexSkin.NOTHING -> HeroHS
-    DexSkin.CYBER, DexSkin.GLASS, DexSkin.HOLO, DexSkin.SYNTHWAVE -> HeroHM
-    DexSkin.SAKURA, DexSkin.EMBER, DexSkin.OCEAN, DexSkin.GOLD -> HeroHT
-    else -> HeroHM
-}
+/** The hero band height for every theme. Kept as a function so a call site never writes a literal. */
+internal fun heroHeightFor(@Suppress("UNUSED_PARAMETER") skin: DexSkin): Dp = HeroH
 
 @Composable
 fun DexSkinHero(
@@ -1006,63 +1006,31 @@ fun DexSkinTile(
     onClick: () -> Unit,
     icon: @Composable (Color) -> Unit
 ) {
-    // At enlarged accessibility text sizes, a four-column horizontal tile clips both labels and icons.
-    // The caller switches to two columns; stack each tile's icon and label so the full label remains readable.
-    val tall = skin == DexSkin.CYBER || skin == DexSkin.GLASS || skin == DexSkin.HOLO || skin == DexSkin.SYNTHWAVE || skin == DexSkin.SAKURA ||
-        LocalDensity.current.fontScale >= 1.3f
+    // 2.1.1 — the tile is the same shape and the same size on every theme.
+    //
+    // 1.8.1 gave each theme its own tile height (52 / 58 / 64 / 72 / 74 / 80dp) and its own two shapes
+    // (a stacked icon-over-label column on five themes, a one-line row on the other eight), on the theory
+    // that "a pixel theme gets a short hard box". The result was that switching theme changed the height of
+    // the control block by up to 28dp and turned a row into a box, so nothing lined up between themes —
+    // exactly the "هم‌سایز نیست" complaint. The theme's own shape language still lives in `skinSurface`
+    // (cut corners, pixel steps, glass) and in the tint; the geometry is shared.
     val fg = skinContent(skin, SkinRole.TILE, active)
     val tint = skinIconTint(skin, index, active)
-    val tileHeight = when (skin) {
-        DexSkin.ARCADE, DexSkin.BRUTAL -> 64.dp
-        DexSkin.MATRIX -> 52.dp
-        DexSkin.NOTHING -> 58.dp
-        DexSkin.GLASS, DexSkin.HOLO -> 80.dp
-        DexSkin.CYBER -> 74.dp
-        else -> if (skin.palette.isLight) 68.dp else 72.dp
-    }
-    if (tall) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            // 1.8.1: tile height and corner treatment are the theme's, not one shared number. A pixel
-            // theme gets a short hard box, a glass theme a taller pill; a 74dp block on every theme was
-            // most of the reason thirteen themes still felt like one app with thirteen palettes.
-            modifier = modifier.height(tileHeight).skinSurface(skin, SkinRole.TILE, active)
-                .dexPress(accent = skin.palette.accent, role = Role.Button, onClick = onClick).padding(6.dp)
-        ) {
-            icon(tint)
-            Spacer(Modifier.height(6.dp))
-            Text(label, color = fg, fontSize = 11.5.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    } else {
-        // Row-style tiles also follow the theme: short and hard for the pixel themes, roomier for the
-        // light ones where a 48dp row read as an afterthought.
-        val h = when (skin) {
-            DexSkin.ARCADE -> 56.dp
-            DexSkin.BRUTAL -> 62.dp
-            DexSkin.MATRIX -> 46.dp
-            else -> if (skin.palette.isLight) 56.dp else 50.dp
-        }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-            modifier = modifier.height(h).skinSurface(skin, SkinRole.TILE, active)
-                .dexPress(accent = skin.palette.accent, role = Role.Button, onClick = onClick).padding(horizontal = 10.dp)
-        ) {
-            icon(tint)
-            Spacer(Modifier.width(8.dp))
-            Text(
-                label, color = fg, fontSize = if (skin == DexSkin.BRUTAL) 14.sp else 12.5.sp,
-                fontWeight = if (skin == DexSkin.BRUTAL || skin == DexSkin.ARCADE) FontWeight.Bold else FontWeight.Medium,
-                maxLines = 1, overflow = TextOverflow.Ellipsis
-            )
-        }
+    val tileHeight = DexMetrics.Tile.stacked
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        // The theme's own shape language lives in [skinSurface] (cut corners, pixel steps, glass) and in
+        // the tint. The icon-over-label column also survives the 1.3x and 1.8x text scales, because a
+        // label under its icon has the whole tile width instead of the half a one-line row gives it.
+        modifier = modifier.height(tileHeight).skinSurface(skin, SkinRole.TILE, active)
+            .dexPress(accent = skin.palette.accent, role = Role.Button, onClick = onClick).padding(6.dp)
+    ) {
+        icon(tint)
+        Spacer(Modifier.height(6.dp))
+        Text(label, color = fg, fontSize = 11.5.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
-
-/** Two-column grid for skins whose tiles are wide rows, otherwise a single row of four. */
-fun skinTilesInGrid(skin: DexSkin): Boolean =
-    skin == DexSkin.NOTHING || skin == DexSkin.ARCADE || skin == DexSkin.BRUTAL || skin == DexSkin.MATRIX
 
 @Composable
 fun DexSkinTileRow(skin: DexSkin, content: @Composable RowScope.() -> Unit) {

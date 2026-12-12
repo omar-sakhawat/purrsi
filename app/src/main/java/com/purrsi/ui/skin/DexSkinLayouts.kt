@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.purrsi.ui.DexBidi
+import com.purrsi.ui.DexMetrics
 
 /**
  * v1.6.0 "one skin, one layout".
@@ -71,7 +73,13 @@ private fun TilePair(skin: DexSkin, left: TileInfo, right: TileInfo) {
  * The whole point of the redesign is that every theme is *equally* composed: same hero band, same
  * spacing, same hierarchy, different art.
  */
-private val EM_HERO = HeroHM
+private val EM_HERO = HeroH
+
+/**
+ * The calm tide drawn when there is no usage data to show: a low, even swell across seven days. It is not
+ * invented history (no percentage is printed), it is the shape a chart keeps when it is empty.
+ */
+private val tideBaseline = listOf(0.30f, 0.38f, 0.34f, 0.42f, 0.36f, 0.44f, 0.40f)
 
 @Composable
 fun ColumnScope.MatrixLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composable (androidx.compose.ui.unit.Dp) -> Unit) {
@@ -142,21 +150,16 @@ fun ColumnScope.SynthwaveLayout(s: DexHomeState, a: DexHomeActions, sprite: @Com
     )
     // horizon line: the signature element, drawn as a hairline that separates console from sky
     Box(Modifier.fillMaxWidth().height(1.dp).background(p.accent.copy(alpha = 0.55f)))
+    // 2.1.1 — the "console strip" keeps its own wide glass surface, but the four controls inside it are the
+    // shared tile block, so the console is the same height as every other theme's control row.
     Row(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = 96.dp).skinSurface(DexSkin.SYNTHWAVE, SkinRole.TILE)
-            .padding(horizontal = 10.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically
+        Modifier.fillMaxWidth().height(DexMetrics.Tile.stacked + 20.dp)
+            .skinSurface(DexSkin.SYNTHWAVE, SkinRole.TILE).padding(horizontal = 8.dp, vertical = 10.dp)
     ) {
-        skinTiles(DexSkin.SYNTHWAVE).take(4).forEachIndexed { i, t ->
-            val ti = tileInfo(t, s, a)
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier.weight(1f).defaultMinSize(minHeight = 72.dp).clickable(role = Role.Button, onClick = ti.onClick)
-            ) {
-                ti.icon(skinIconTint(DexSkin.SYNTHWAVE, i, ti.active), 20.dp)
-                Spacer(Modifier.height(6.dp))
-                Text(ti.label, color = p.text, fontSize = 10.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        DexSkinTileRow(DexSkin.SYNTHWAVE) {
+            skinTiles(DexSkin.SYNTHWAVE).take(4).forEachIndexed { i, t ->
+                val ti = tileInfo(t, s, a)
+                DexSkinTile(DexSkin.SYNTHWAVE, i, ti.label, ti.active, Modifier.weight(1f), ti.onClick) { c -> ti.icon(c, 20.dp) }
             }
         }
     }
@@ -195,19 +198,12 @@ fun ColumnScope.SakuraLayout(s: DexHomeState, a: DexHomeActions, sprite: @Compos
         Text(it, color = p.text.copy(alpha = 0.8f), fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp))
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // 2.1.1 — the four tiles are the shared [DexSkinTile] block, so every theme's control row is the same
+    // height and the same shape (it was a 72dp CHIP column here and an 80dp TILE pill on GLASS).
+    DexSkinTileRow(DexSkin.SAKURA) {
         skinTiles(DexSkin.SAKURA).forEachIndexed { i, t ->
             val ti = tileInfo(t, s, a)
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.weight(1f).defaultMinSize(minHeight = 72.dp)
-                    .skinSurface(DexSkin.SAKURA, SkinRole.CHIP, ti.active)
-                    .clickable(role = Role.Button, onClick = ti.onClick).padding(vertical = 10.dp)
-            ) {
-                ti.icon(skinIconTint(DexSkin.SAKURA, i, ti.active), 18.dp)
-                Spacer(Modifier.height(5.dp))
-                Text(ti.label, color = p.text, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
+            DexSkinTile(DexSkin.SAKURA, i, ti.label, ti.active, Modifier.weight(1f), ti.onClick) { c -> ti.icon(c, 20.dp) }
         }
     }
     SkinFiller(DexSkin.SAKURA, s)
@@ -288,7 +284,11 @@ fun ColumnScope.OceanLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composa
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // 2.1.1 — `fillMaxHeight` on both columns: the row was `height(256dp)` with two children that
+        // only measured ~150dp, so the panel's content sat in the middle of a mostly empty plate ("a card
+        // with nothing in it"). The text column now spreads its lines and the sprite sits in a disc that
+        // fills the plate's height.
+        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceEvenly) {
             Text("جریان", color = p.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp, fontFamily = skinMono(DexSkin.OCEAN))
             Text(s.mood, color = p.text, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(s.line(), color = p.text.copy(alpha = 0.7f), fontSize = 12.sp, maxLines = 4, overflow = TextOverflow.Ellipsis)
@@ -305,26 +305,18 @@ fun ColumnScope.OceanLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composa
                 )
             }
         }
-        Box(contentAlignment = Alignment.Center) { sprite(140.dp) }
+        Box(Modifier.weight(0.9f).fillMaxHeight(), contentAlignment = Alignment.Center) { sprite(168.dp) }
     }
     // tide line: the signature element, a thin gradient that reads as water level
     Box(
         Modifier.fillMaxWidth().height(2.dp).padding(horizontal = 2.dp)
             .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(p.primary, p.accent, p.primaryGlow)))
     )
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    // 2.1.1 — shared tile block (was an 84dp cell with a 6dp gap on this theme only).
+    DexSkinTileRow(DexSkin.OCEAN) {
         skinTiles(DexSkin.OCEAN).forEachIndexed { i, t ->
             val ti = tileInfo(t, s, a)
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-                modifier = Modifier.weight(1f).defaultMinSize(minHeight = 84.dp)
-                    .skinSurface(DexSkin.OCEAN, SkinRole.TILE, ti.active)
-                    .clickable(role = Role.Button, onClick = ti.onClick).padding(vertical = 10.dp)
-            ) {
-                ti.icon(skinIconTint(DexSkin.OCEAN, i, ti.active), 18.dp)
-                Spacer(Modifier.height(6.dp))
-                Text(ti.label, color = p.text, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
+            DexSkinTile(DexSkin.OCEAN, i, ti.label, ti.active, Modifier.weight(1f), ti.onClick) { c -> ti.icon(c, 20.dp) }
         }
     }
     SkinFiller(DexSkin.OCEAN, s)
@@ -352,19 +344,16 @@ fun ColumnScope.GoldLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composab
         }
         Box(Modifier.weight(0.8f), contentAlignment = Alignment.Center) { sprite(132.dp) }
     }
-    Column(
-        Modifier.fillMaxWidth().skinSurface(DexSkin.GOLD, SkinRole.TILE).padding(4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+    // 2.1.1 — the engraved plate keeps its plate and its hairlines, but the controls on it are the shared
+    // one-row tile block. As a 2×2 it was two 50dp rows = 104dp, against 72dp on every other theme, so GOLD
+    // sat 32dp lower before its filler even started.
+    Row(
+        Modifier.fillMaxWidth().skinSurface(DexSkin.GOLD, SkinRole.TILE).padding(4.dp)
     ) {
-        val tiles = skinTiles(DexSkin.GOLD).map { tileInfo(it, s, a) }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            tiles.take(2).forEachIndexed { i, ti ->
-                DexSkinTile(DexSkin.GOLD, i, ti.label, ti.active, Modifier.weight(1f), ti.onClick) { c -> ti.icon(c, 18.dp) }
-            }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            tiles.drop(2).forEachIndexed { i, ti ->
-                DexSkinTile(DexSkin.GOLD, i + 2, ti.label, ti.active, Modifier.weight(1f), ti.onClick) { c -> ti.icon(c, 18.dp) }
+        DexSkinTileRow(DexSkin.GOLD) {
+            skinTiles(DexSkin.GOLD).forEachIndexed { i, t ->
+                val ti = tileInfo(t, s, a)
+                DexSkinTile(DexSkin.GOLD, i, ti.label, ti.active, Modifier.weight(1f), ti.onClick) { c -> ti.icon(c, 20.dp) }
             }
         }
     }
@@ -386,10 +375,13 @@ private fun WideStat(label: String, value: String, p: DexPalette, modifier: Modi
 
 @Composable
 private fun LedgerRow(label: String, value: String, p: DexPalette) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = p.muted, fontSize = 11.sp, fontFamily = skinMono(DexSkin.GOLD))
-        Spacer(Modifier.weight(1f))
-        Text(value, color = p.text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, fontFamily = skinMono(DexSkin.GOLD))
+    // 2.1.1 — the numbers were pushed to the row's trailing edge (the *left* edge in this RTL app) and the
+    // labels sat in the middle, so the hero read right-to-left-then-back: label, gap, number, then the
+    // sprite. An engraved ledger prints the figure first and the name next to it, so the number now sits on
+    // the leading edge (right in RTL) with the label right after it.
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(value, color = p.text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, fontFamily = skinMono(DexSkin.GOLD), maxLines = 1)
+        Text(label, color = p.muted, fontSize = 11.sp, fontFamily = skinMono(DexSkin.GOLD), maxLines = 1)
     }
     Box(Modifier.fillMaxWidth().height(1.dp).background(p.border.copy(alpha = 0.55f)))
 }
@@ -498,15 +490,27 @@ private fun ColumnScope.SkinFiller(skin: DexSkin, s: DexHomeState) {
                 }
                 val oceanVals = oceanWeek.map { it.second.toFloat() }
                 val oceanMax = (oceanVals.maxOrNull() ?: 0f).coerceAtLeast(1f)
-                // With no usage access every day is 0: draw flat stubs rather than pretending.
-                val bars = if (oceanVals.any { it > 0f }) oceanVals.map { (it / oceanMax).coerceIn(0.08f, 1f) }
-                else List(7) { 0.10f }
-                Row(Modifier.fillMaxWidth().height(40.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+                // With no usage access every day is 0. 2.1.1 — that used to draw seven 4dp stubs under a
+                // 96dp card, which read as "a card with nothing in it". The seven days are still the real
+                // ones; the calm baseline is a tide, not a row of dots, and the card says so instead of
+                // pretending the week had activity.
+                val hasData = oceanVals.any { it > 0f }
+                val bars = if (hasData) oceanVals.map { (it / oceanMax).coerceIn(0.08f, 1f) } else tideBaseline
+                Row(Modifier.fillMaxWidth().height(48.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
                     bars.forEachIndexed { i, v ->
-                        Box(Modifier.weight(1f).height((40 * v).dp).clip(RoundedCornerShape(3.dp))
-                            .background(if (oceanVals.isNotEmpty() && i == oceanVals.indexOf(oceanVals.max())) p.accent else p.primary.copy(alpha = 0.45f)))
+                        Box(Modifier.weight(1f).height((48 * v).dp).clip(RoundedCornerShape(3.dp))
+                            .background(
+                                if (hasData && i == oceanVals.indexOf(oceanVals.max())) p.accent
+                                else p.primary.copy(alpha = if (hasData) 0.45f else 0.30f)
+                            ))
                     }
                 }
+                Text(
+                    if (hasData) (if (s.isFa) "بلندترین روز این هفته" else "highest day this week")
+                    else (if (s.isFa) "دسترسی مصرف روزانه روشن نیست — نمودار خالی می‌ماند" else "daily usage access is off — the chart stays empty"),
+                    color = p.muted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    fontFamily = skinMono(DexSkin.OCEAN)
+                )
             }
         }
         DexSkin.GOLD -> {

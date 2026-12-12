@@ -81,6 +81,8 @@ import androidx.compose.ui.unit.sp
 import com.purrsi.R
 import com.purrsi.live.LiveState
 import com.purrsi.ui.DexBidi
+import com.purrsi.ui.DexMetrics
+import com.purrsi.ui.LocalDexWindow
 import com.purrsi.ui.DexIconBolt
 import com.purrsi.ui.DexIconChat
 import com.purrsi.ui.DexIconClock
@@ -1008,15 +1010,16 @@ private fun HomeExtras(skin: DexSkin, s: DexHomeState, a: DexHomeActions) {
 @Composable
 private fun TilesRow(skin: DexSkin, s: DexHomeState, a: DexHomeActions) {
     val tiles = skinTiles(skin)
+    val widthDp = LocalDexWindow.current.width.value
+    // Android's own breakpoints, not a theme's personality: below 600dp the window is COMPACT and the
+    // tiles are twenty percent of the screen wide; from 600dp up it is MEDIUM/EXPANDED and they are not.
+    // Before this, the layout was chosen by `themeSpecFor(skin).paintsItsOwnSurfaces && fontScale < 1.3`,
+    // i.e. by which theme was on screen — so the same phone drew a 4-tile row on one theme and a
+    // 2×2 block on the next, and the two blocks were a different height. The size class is the same on
+    // every theme, so the block is too.
     val largeText = LocalDensity.current.fontScale >= 1.3f
-    // 1.5.0: skins whose spec paints its own surfaces get the asymmetric bento block instead of the
-    // four equal tiles. Bigger text keeps the plain grid so nothing is squeezed.
-    val bento = themeSpecFor(skin).paintsItsOwnSurfaces && !largeText && skin !in setOf(DexSkin.ARCADE, DexSkin.BRUTAL, DexSkin.HOLO)
-    if (bento) {
-        Column(Modifier.fillMaxWidth()) { DexSkinBentoBlock(skin, s, a, Modifier.padding(top = 4.dp)) }
-        return
-    }
-    if (skinTilesInGrid(skin) || largeText) {
+    val twoColumns = widthDp >= 600f || largeText
+    if (twoColumns) {
         Column(Modifier.fillMaxWidth()) {
             tiles.chunked(2).forEachIndexed { r, pair ->
                 if (r > 0) Spacer(Modifier.height(if (skin == DexSkin.BRUTAL) 14.dp else 9.dp))
@@ -1343,15 +1346,22 @@ private fun ColumnScope.ArcadeHome(s: DexHomeState, a: DexHomeActions) {
         Triple(tileInfo(HomeTile.FOCUS, s, a).label, s.focusActive, a.onFocus),
         Triple((if (s.isFa) "فروشگاه لباس" else "OUTFIT SHOP"), false, a.onStudio)
     )
-    Column(Modifier.fillMaxWidth()) {
-        items.chunked(2).forEachIndexed { r, pair ->
-            if (r > 0) Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                pair.forEach { (label, sel, click) ->
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier.weight(1f).height(48.dp).pixelBox(if (sel) Color(0xFFFFD23F) else Color(0xFF2B2A6B)).clickable(role = Role.Button, onClick = click)
-                    ) { Text(label, color = if (sel) Color.Black else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    // 2.1.1 — was a 2×2 stack of 48dp buttons (104dp tall), the shortest control block of the thirteen.
+    // It is the shared tile row now, so ARCADE's block is the same height as every other theme's; the labels
+    // keep coming from ARCADE's own item list and keep their pixel boxes.
+    Row(Modifier.fillMaxWidth()) {
+        DexSkinTileRow(DexSkin.ARCADE) {
+            items.forEachIndexed { i, (label, sel, click) ->
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier.weight(1f).height(DexMetrics.Tile.stacked)
+                        .pixelBox(if (sel) Color(0xFFFFD23F) else Color(0xFF2B2A6B))
+                        .clickable(role = Role.Button, onClick = click).padding(6.dp)
+                ) {
+                    Text(label, color = if (sel) Color.Black else Color.White, fontSize = 11.5.sp,
+                        fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }
         }
@@ -1422,23 +1432,25 @@ private fun ColumnScope.BrutalHome(s: DexHomeState, a: DexHomeActions, sprite: @
         )
     }
     HomeExtras(DexSkin.BRUTAL, s, a)
+    // 2.1.1 — two 68dp rows (150dp with the gap) against a 72dp block everywhere else. Now one row of the
+    // shared height, with BRUTAL's own hard shadows and its four sticker colours kept per cell.
     val colors = listOf(Color(0xFFFFD23F), Color(0xFFFF5CA8), Color(0xFFB8FF3C), Color.White)
     val tiles = skinTiles(DexSkin.BRUTAL)
-    Column(Modifier.fillMaxWidth()) {
-        tiles.chunked(2).forEachIndexed { r, pair ->
-            if (r > 0) Spacer(Modifier.height(14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth().padding(end = 5.dp)) {
-                pair.forEachIndexed { c, t ->
-                    val ti = tileInfo(t, s, a)
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                        modifier = Modifier.weight(1f).height(68.dp).brutalBox(colors[r * 2 + c], radius = 18.dp, offset = 5.dp).semantics { contentDescription = ti.label }.clickable(role = Role.Button, onClick = ti.onClick)
-                    ) {
-                        Text(ti.label, color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Spacer(Modifier.width(8.dp))
-                        ti.icon(Ink, 22.dp)
-                    }
+    Row(Modifier.fillMaxWidth().padding(end = 5.dp)) {
+        DexSkinTileRow(DexSkin.BRUTAL) {
+            tiles.forEachIndexed { i, t ->
+                val ti = tileInfo(t, s, a)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier.weight(1f).height(DexMetrics.Tile.stacked)
+                        .brutalBox(colors[i % colors.size], radius = 18.dp, offset = 5.dp)
+                        .semantics { contentDescription = ti.label }
+                        .clickable(role = Role.Button, onClick = ti.onClick)
+                ) {
+                    Text(ti.label, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.width(6.dp))
+                    ti.icon(Ink, 20.dp)
                 }
             }
         }
@@ -1528,6 +1540,13 @@ fun DexSkinDock(
         else -> "Show on screen"
     }
     val p = skin.palette
+    // 2.1.1 — the dock is one band of one height on every theme.
+    //
+    // The dock is the last block of the screen, so its height decides where the home content ends: ARCADE's
+    // pad is 104dp tall and HOLO's ring is 104dp, while the default row is 54dp. Measured against the stage,
+    // that moved the whole screen up or down by up to 50dp depending on the theme — "the blocks are not the
+    // same size". Tall themes keep their own art inside the band instead of growing past it.
+    val dockHeight = 84.dp
     // 1.9.2: the glass/crystal group paints white icons on a light chip on light themes (the HOLO
     // screenshot had a near-invisible mic). Where the theme is light, icons use the theme's own
     // content colour, which is contrast-checked per skin.
@@ -1608,17 +1627,20 @@ fun DexSkinDock(
         }
         DexSkin.HOLO -> {
             val pulse = rememberPulse(DexSkinState.animatedEffects, 1600, 1f, 1.14f)
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                HoloSidePill(petLabel, petActive, onPet, Modifier.weight(1f))
-                Box(Modifier.size(104.dp), contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(96.dp).graphicsLayer { scaleX = pulse(); scaleY = pulse() }.clip(CircleShape).background(p.primaryBright.copy(alpha = 0.12f)))
-                    Box(Modifier.size(84.dp).clip(CircleShape).border(1.dp, p.primaryBright.copy(alpha = 0.5f), CircleShape))
+            // 2.1.1 — the two pills were sized by their own text, so the dock was a ring with two floating
+            // labels at two different heights. They now fill the band's height and line up with the ring.
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().height(dockHeight)) {
+                HoloSidePill(petLabel, petActive, onPet, Modifier.weight(1f).fillMaxHeight())
+                Box(Modifier.size(dockHeight), contentAlignment = Alignment.Center) {
+                    val ring = dockHeight
+                    Box(Modifier.size(ring).graphicsLayer { scaleX = pulse(); scaleY = pulse() }.clip(CircleShape).background(p.primaryBright.copy(alpha = 0.12f)))
+                    Box(Modifier.size(ring - 10.dp).clip(CircleShape).border(1.dp, p.primaryBright.copy(alpha = 0.5f), CircleShape))
                     Box(
                         contentAlignment = Alignment.Center,
-                        modifier = Modifier.size(72.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Color(0xFF99F6E4), Color(0xFF14B8A6)))).clickable(onClick = onMic)
+                        modifier = Modifier.size(ring - 20.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Color(0xFF99F6E4), Color(0xFF14B8A6)))).clickable(onClick = onMic)
                     ) { micIcon(Color(0xFF020617), voiceRunning) }
                 }
-                HoloSidePill(if (isFa) "استودیو" else "Studio", studioOpen, onStudio, Modifier.weight(1f))
+                HoloSidePill(if (isFa) "استودیو" else "Studio", studioOpen, onStudio, Modifier.weight(1f).fillMaxHeight())
             }
         }
         else -> {
@@ -1685,6 +1707,7 @@ private fun ArcadePad(
 ) {
     val blink = rememberPulse(DexSkinState.animatedEffects, 600, 0f, 1f)
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        // 2.1.1 — 84dp, the dock band height, so ARCADE's pad ends where every other theme's dock ends.
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().height(84.dp)) {
             // D-pad → studio
             Canvas(Modifier.size(78.dp).semantics { contentDescription = if (isFa) "استودیو" else "Studio"; role = Role.Button }

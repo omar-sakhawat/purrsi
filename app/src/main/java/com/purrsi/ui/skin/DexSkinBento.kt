@@ -151,12 +151,17 @@ fun ColumnScope.DexSkinBentoBlock(
             }
         }
         // ---------------------------------------------------------------- small cells
+        // 2.1.1 — the three cells fill the hero's height equally instead of stacking at their natural
+        // height and leaving a dead strip under the last one (CYBER, SYNTHWAVE and the other bento themes
+        // all showed an empty band there). `weight` distributes the leftover space, so the block's bottom
+        // edge lines up with the hero's bottom edge in every theme.
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             rest.forEachIndexed { idx, ti ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .weight(1f)
                         .defaultMinSize(minHeight = if (skin.palette.isLight) 58.dp else 50.dp)
                         .skinSurface(skin, SkinRole.TILE, active = ti.active)
                         .clickable(role = Role.Button, onClick = ti.onClick)

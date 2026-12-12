@@ -3,6 +3,49 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.1.1 (`versionCode 31`)
+
+The "same block, same band" pass. 2.1.0 fixed the clipping and the centre axis; what was still unequal was
+the *rhythm*: each theme sized its own hero, its own control block and its own dock, so the same phone drew
+a different screen depending on which of the thirteen was selected.
+
+### One hero band
+`heroHeightFor` kept three families (238 / 256 / 272dp). Three steps is still three screens: measured against
+the block below it, the tall family drew the same information in 34dp more room, so the blocks never lined up
+theme to theme. Every theme now draws its hero in one band (256dp). The function stays, so call sites still
+ask the scale instead of writing a literal.
+
+### One control block
+`DexSkinTile` gave each theme its own tile height (52 / 58 / 64 / 72 / 74 / 80dp) and one of two shapes — a
+stacked icon-over-label column on five themes, a one-line row on the other eight — on the theory that "a pixel
+theme gets a short hard box". Switching theme changed the height of the control block by up to 28dp and turned
+a row into a box. The tile is now one shape (icon above label, which also survives the 1.3× and 1.8× text
+scales) and one height (`DexMetrics.Tile.stacked`, 72dp) on all thirteen; the theme's shape language stays where
+it belongs, in `skinSurface` and the tint. ARCADE's 2×2 of 48dp buttons (104dp), BRUTAL's two 68dp rows (150dp),
+GOLD's 2×2 plate (104dp), SAKURA's 72dp chips, OCEAN's 84dp cells and SYNTHWAVE's console all use that block now.
+
+The *choice* of block is no longer made by the theme either: it used to be
+`themeSpecFor(skin).paintsItsOwnSurfaces && fontScale < 1.3 && skin !in {ARCADE, BRUTAL, HOLO}`, i.e. GLASS drew
+three small chips beside one tall «صدا» card while CLASSIC drew four equal tiles on the very same phone. The
+block is chosen by Android's size class from `LocalDexWindow` — COMPACT (< 600dp) gets the single row, MEDIUM and
+EXPANDED and the large-text scale get two columns.
+
+### Bento cells fill the hero
+On the bento themes the three small cells stacked at their natural height and left a dead strip under the last
+one — 156px in the GLASS shot. They carry `weight(1f)` now, so the block's bottom edge meets the hero's.
+
+### One dock band
+The dock is the last block of the screen, so its height decides where the home content ends: 54dp on the default
+row, 104dp for HOLO's ring, 84dp for ARCADE's pad. HOLO's two side pills were sized by their own text and floated
+at two different heights. Every theme's dock is now an 84dp band, and HOLO's ring and pills are drawn to fill it.
+
+### No empty plates
+GOLD's ledger pushed its numbers to the row's trailing edge — the *left* edge in this RTL app — with the label in
+the middle, so the hero read back and forth; the figure now sits on the leading edge with its label beside it.
+OCEAN's 256dp hero plate held ~150dp of content; the text column spreads with `SpaceEvenly` and the sprite sits in
+a disc that fills the plate. Its weekly tide card drew seven 4dp stubs when usage access was off, which read as an
+empty card; it draws a calm swell now and says why there is no data instead of pretending.
+
 ## 2.1.0 (`versionCode 30`)
 
 The "same size, same centre" release. All thirteen themes were measured against each other rather than
