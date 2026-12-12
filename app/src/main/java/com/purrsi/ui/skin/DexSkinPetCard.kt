@@ -66,13 +66,29 @@ fun DexSkinPetCard(
         val day: com.purrsi.feature.pet.PetDay?,
         val week: List<Pair<String, Int>>
     )
-    val snap by produceState(initialValue = null as PetSnap?, ctx) {
+    // 2.1.0 — the first value is read synchronously, not `null`.
+    //
+    // `produceState(initialValue = null)` made the card render nothing for one frame, and `DexFitBox`
+    // measures its content exactly once: it picked a scale from a screen that was missing this whole
+    // card, and when the card then appeared the bottom of the theme was clipped (the "دفتر گرما" card
+    // half-cut above the dock on EMBER). The reads are three SharedPreferences lookups, so paying them
+    // once in composition is cheaper than being one card wrong for a frame.
+    // A typed local so the zero-arg constructor is unambiguous (Kotlin picks the compose overload).
+    val empty = PetSnap(
+        runCatching { DexPetIdentity.get(ctx) }.getOrNull(),
+        runCatching { DexPetDay.today(ctx) }.getOrNull(),
+        runCatching { DexAppLimits.history(ctx, 7) }.getOrDefault(emptyList())
+    )
+    val snap by produceState(
+        initialValue = empty,
+        ctx
+    ) {
         while (true) {
+            delay(60_000)
             val id = runCatching { DexPetIdentity.get(ctx) }.getOrNull()
             val day = runCatching { DexPetDay.today(ctx) }.getOrNull()
             val week = runCatching { DexAppLimits.history(ctx, 7) }.getOrDefault(emptyList())
             value = PetSnap(id, day, week)
-            delay(60_000)
         }
     }
     val id = snap?.id
