@@ -327,14 +327,18 @@ jobs:
           # information the user was missing when the chat showed no picture.
           # 2.1.4 — the pictures go to the chat as an album, straight from the test output: no image library,
           # no composed contact sheet, nothing that can fail silently on the runner.
+          # The test writes to `build/skin-shots` under `user.dir`, which is the Gradle *module* directory on a
+          # test worker — so the files land in app/build/skin-shots. Search instead of assuming.
+          find . -type d -name skin-shots -maxdepth 5 2>/dev/null | head -5 || true
           PHOTOS=()
-          SHOTS=$(ls -1 app/build/skin-shots/p411_*_home.png 2>/dev/null | head -10)
+          SHOTS=$(find . -maxdepth 6 -name 'p411_*_home.png' -path '*skin-shots*' 2>/dev/null | head -10)
           if [ -z "$SHOTS" ]; then
             # The test writes build/skin-shots relative to the module's working directory; Gradle's test
             # worker can run from app/ or from the root depending on the task graph, so both are checked.
             SHOTS=$(ls -1 app/skin-shots/p411_*_home.png 2>/dev/null | head -10)
           fi
-          for img in $SHOTS app/build/sprite-frames/sheet_idle_idle.png; do
+          FRAME=$(find . -maxdepth 6 -name 'sheet_idle_idle.png' -path '*sprite-frames*' 2>/dev/null | head -1)
+          for img in $SHOTS $FRAME; do
             [ -s "$img" ] && PHOTOS+=(--photo "$img")
           done
           echo "photos: ${#PHOTOS[@]}"
