@@ -143,9 +143,11 @@ class V137SkinScreenshotTest {
                     // asserting them here was asserting a layout detail, not the rule.
                     val descriptions = listOf("تنظیمات", "استودیو")
                     val root = compose.onRoot().fetchSemanticsNode().boundsInRoot
-                    // 2.1.3 — collect *all* the failures for this theme and report them together. The old
-                    // loop stopped at the first one, so a broken header took one 25-minute CI run per missing
-                    // action to find.
+                    // 2.1.3 — collect *all* the failures for this theme and report them together, with the
+                    // bounds of every node that carries the description. The old loop stopped at the first
+                    // missing action, so a broken header cost one 25-minute CI run per action to find, and it
+                    // said nothing about *where* the surviving node was (a global action outside the themed
+                    // header satisfied it silently).
                     val missing = descriptions.filter { description ->
                         compose.onAllNodesWithContentDescription(description).fetchSemanticsNodes().none { node ->
                             val bounds = node.boundsInRoot
@@ -154,8 +156,12 @@ class V137SkinScreenshotTest {
                                 bounds.top >= root.top && bounds.bottom <= root.bottom
                         }
                     }
+                    val found = descriptions.joinToString(" | ") { d ->
+                        "$d=" + compose.onAllNodesWithContentDescription(d).fetchSemanticsNodes()
+                            .joinToString(",") { it.boundsInRoot.toString() }
+                    }
                     assertTrue(
-                        "${skin.id}: $missing not visible at fontScale=$fontScale (root=$root)",
+                        "${skin.id}: $missing not visible at fontScale=$fontScale (root=$root; found: $found)",
                         missing.isEmpty()
                     )
                     // 1.9.2: the themed Voice tab no longer repeats the three-tab switcher above a dock
