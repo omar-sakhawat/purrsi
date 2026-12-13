@@ -351,9 +351,19 @@ jobs:
           } > /tmp/tg_body.md
           # 2.1.4 — the user judges everything by screenshots and the chat is where they look, so the build
           # sends the pictures themselves (rendered inline, not as file cards). `--photo` repeats.
+          # `[ -f x ] && arr+=(…)` is wrong under `set -e`: a missing file makes the test fail and the job stop,
+          # so each push is guarded explicitly. Diagnostics say *why* an image is missing, which is exactly the
+          # information the user was missing when the chat showed no picture.
           PHOTOS=()
-          [ -f /tmp/tg_shots.png ] && PHOTOS+=(--photo /tmp/tg_shots.png)
-          [ -f /tmp/tg_frame.png ] && PHOTOS+=(--photo /tmp/tg_frame.png)
+          for img in /tmp/tg_shots.png /tmp/tg_frame.png; do
+            if [ -s "$img" ]; then
+              PHOTOS+=(--photo "$img")
+              echo "photo: $img ($(stat -c%s "$img") bytes)"
+            else
+              echo "photo missing: $img"
+              ls -la /tmp/tg_*.png 2>&1 || true
+            fi
+          done
           apk=$(ls -1 app/build/outputs/apk/release/*arm64-v8a*.apk 2>/dev/null | head -1)
           if [ -n "$apk" ]; then
             python3 tools/telegram_report.py --status "$BUILD_STATUS" --title "پرسی — بیلد" --body-file /tmp/tg_body.md --file "$apk" "${PHOTOS[@]}" || true
