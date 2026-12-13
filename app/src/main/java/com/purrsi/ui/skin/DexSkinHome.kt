@@ -909,6 +909,17 @@ fun DexSkinHome(
         // MATRIX showed it as a band above the dock) and a bigger hero just moved the pool elsewhere. The column
         // now distributes the leftover *between* the blocks (`SpaceBetween`), evenly, whatever their count; the
         // gap still never shrinks below 12dp, and on a screen that is full it is exactly 12dp.
+        // 2.1.4 — the fill factor. The stage knows its height; DexFitBox reports the theme's natural height
+        // once it has measured. Whatever is left over is handed to the pet (and only to the pet): a theme that
+        // is 20% short draws its Purrsi 20% bigger instead of parking the space in a gap. The cap keeps a very
+        // short theme from growing a cartoon-sized cat, and it never exceeds the width either, so nothing
+        // clips. Everything is *sized* (no `graphicsLayer` upscale), so text stays crisp.
+        val stagePx = androidx.compose.ui.platform.LocalDensity.current.run { maxHeight.toPx() }
+        var naturalPx by remember { mutableIntStateOf(0) }
+        val fill: Float = if (naturalPx > 0 && stagePx > 0 && naturalPx < stagePx) {
+            (stagePx / naturalPx).coerceIn(1f, 1.18f)
+        } else 1f
+        val fillSprite: @Composable (Dp) -> Unit = { size -> sprite(size * fill) }
         val themeContent: @Composable () -> Unit = @Composable {
         // 2.1.3 — the blocks of the theme arrive one after another instead of appearing all at once. This is
         // the "more animation" the user asked for, and it is done at ONE place (here) rather than in thirteen
@@ -922,17 +933,6 @@ fun DexSkinHome(
         // stage height and spreads its blocks to fill it, with 12dp as the *minimum* gap, so
         // "short" themes fill the screen instead of hovering in it. If the content is still taller than the
         // stage, DexFitBox scales the whole block down as before — nothing is cut, nothing is padded.
-        // 2.1.4 — the fill factor. The stage knows its height; DexFitBox reports the theme's natural height
-        // once it has measured. Whatever is left over is handed to the pet (and only to the pet): a theme that
-        // is 20% short draws its Purrsi 20% bigger instead of parking the space in a gap. The cap keeps a very
-        // short theme from growing a cartoon-sized cat, and it never exceeds the width either, so nothing
-        // clips. Everything is *sized* (no `graphicsLayer` upscale), so text stays crisp.
-        val stagePx = androidx.compose.ui.platform.LocalDensity.current.run { maxHeight.toPx() }
-        var naturalPx by remember { mutableIntStateOf(0) }
-        val fill: Float = if (naturalPx > 0 && stagePx > 0 && naturalPx < stagePx) {
-            (stagePx / naturalPx).coerceIn(1f, 1.18f)
-        } else 1f
-        val fillSprite: @Composable (Dp) -> Unit = { size -> sprite(size * fill) }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             // 2.1.4 — the screen is filled by *content*, not by stretched gaps.
