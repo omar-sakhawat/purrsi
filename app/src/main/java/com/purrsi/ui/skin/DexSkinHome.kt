@@ -964,10 +964,15 @@ fun DexSkinHome(
             // The blocks stay children of a Column so their `ColumnScope` receivers survive (they are
             // ColumnScope extensions); this inner column carries the stagger and the same 12dp gap, so the
             // rhythm is unchanged.
+            // 2.1.4 — the theme's own blocks take most of the stage (60%) and spread *between themselves*.
+            // Without this the outer SpaceBetween had exactly two children (the day card and this column), so
+            // a three-block theme put all of its leftover into one gap under the day card — the big void in
+            // HOLO/SYNTHWAVE. Distributing inside the block keeps the reading order tight and still fills the
+            // phone; a theme whose blocks already exceed 60% keeps its natural 12dp rhythm.
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxWidth().then(blockEnter(1))
+                verticalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth().heightIn(min = stageMinHeight * 0.60f).then(blockEnter(1))
             ) {
             when (skin) {
                 DexSkin.CYBER -> CyberHome(s, a, sprite)
