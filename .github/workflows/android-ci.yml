@@ -329,7 +329,8 @@ jobs:
           # no composed contact sheet, nothing that can fail silently on the runner.
           # The test writes to `build/skin-shots` under `user.dir`, which is the Gradle *module* directory on a
           # test worker — so the files land in app/build/skin-shots. Search instead of assuming.
-          find . -type d -name skin-shots -maxdepth 5 2>/dev/null | head -5 || true
+          echo "--- shot dirs:"; find . -type d -name skin-shots -maxdepth 6 2>/dev/null | head -5 || true
+          echo "--- shot files:"; find . -maxdepth 8 -name '*.png' -newermt '-90 minutes' 2>/dev/null | head -10 || true
           PHOTOS=()
           SHOTS=$(find . -maxdepth 6 -name 'p411_*_home.png' -path '*skin-shots*' 2>/dev/null | head -10)
           if [ -z "$SHOTS" ]; then

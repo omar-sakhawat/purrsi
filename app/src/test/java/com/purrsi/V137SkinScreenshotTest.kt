@@ -96,7 +96,10 @@ class V137SkinScreenshotTest {
         DexSkinState.setEffects(app, false)
         DexSkinState.apply(app, DexSkin.DEFAULT)
 
+        // 2.1.4 — an absolute directory, resolved from the *module* (the test worker's working directory),
+        // because `user.dir` relative paths put the PNGs in a different place on CI than the workflow looked.
         val outDir = File(System.getProperty("user.dir") ?: ".", "build/skin-shots").apply { mkdirs() }
+            .also { println("[SHOTS] writing to ${it.absolutePath}") }
         compose.mainClock.autoAdvance = false
         val scenario = ActivityScenario.launch(MainActivity::class.java)
         var decor: View? = null
