@@ -61,6 +61,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -948,7 +949,11 @@ private fun PurrsiFlagshipApp(
                     Spacer(modifier = Modifier.height(34.dp))
                 }
                 // ================= TOP BAR (v13.7.1: fully skinned per theme) =================
-                if (activeSkin != com.purrsi.ui.skin.DexSkin.NOIR) {
+                // 2.1.3 — NOIR used to be routed to the stock `CompactClassicToolbar` below (the «پرسی / صدا
+                // گفتگو میز کار / جستجو کپی تنظیمات» bar), so the theme never showed the masthead it was
+                // designed around. Every skin goes through the skinned header now; the classic toolbar stays
+                // for the pre-1.6.0 code paths that still call it.
+                run {
                     val onTabSelect: (Int) -> Unit = { t ->
                         if (t == 1 && mainTab != 1) GeminiLiveClient.pauseAnyActiveVoiceSession("switched to Chat tab")
                         if (t == 2 && mainTab == 0) GeminiLiveClient.pauseAnyActiveVoiceSession("switched to Hub tab")
@@ -991,139 +996,6 @@ private fun PurrsiFlagshipApp(
                         }
                     )
                     Spacer(modifier = Modifier.height(6.dp))
-                } else {
-                    // The single-row bar needs ~460dp for the mark, the three tabs and the three 48dp
-                    // actions. Below that, split the controls across two rows so nothing is clipped
-                    // at the screen edge (most phones are 360–430dp wide).
-                    val compactBar = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 470 ||
-                        androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.05f
-                    if (compactBar) {
-                        CompactClassicToolbar(
-                            isFa = isFa,
-                            hasAnyKey = hasAnyKey,
-                            mainTab = mainTab,
-                            hubDot = focusRemainingSecs > 0 || quickNotes.any { !it.done },
-                            onVoice = { mainTab = 0 },
-                            onChat = {
-                                if (mainTab != 1) GeminiLiveClient.pauseAnyActiveVoiceSession("switched to Chat tab")
-                                mainTab = 1
-                            },
-                            onHub = {
-                                if (mainTab == 0) GeminiLiveClient.pauseAnyActiveVoiceSession("switched to Hub tab")
-                                mainTab = 2
-                            },
-                            onSearch = { showSpotlight = true },
-                            onClipboard = { showClipboardPanel = true },
-                            onSettings = { showSettingsSheet = true }
-                        )
-                    } else {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                        PixelPurrsiMark(size = 18.dp)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = if (isFa) "پرسی" else "Purrsi",
-                            color = DexTextPrimary,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.width(7.dp))
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(if (hasAnyKey) DexTealDot else DexTextMuted.copy(alpha = 0.45f))
-                        )
-
-                        Spacer(modifier = Modifier.weight(1f))
-
-                        // Segmented Switcher: Voice | Chat | Hub
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .clip(dexShape(11.dp))
-                                .background(DexSurface)
-                                .border(dexStroke(), DexBorder, dexShape(11.dp))
-                                .padding(3.dp)
-                        ) {
-                            ModeSegmentButton(
-                                label = if (isFa) "صدا" else "Voice",
-                                selected = mainTab == 0,
-                                onClick = { mainTab = 0 }
-                            )
-                            ModeSegmentButton(
-                                label = if (isFa) "گفتگو" else "Chat",
-                                selected = mainTab == 1,
-                                onClick = {
-                                    if (mainTab != 1) {
-                                        GeminiLiveClient.pauseAnyActiveVoiceSession("switched to Chat tab")
-                                    }
-                                    mainTab = 1
-                                }
-                            )
-                            ModeSegmentButton(
-                                label = if (isFa) "میز کار" else "Hub",
-                                selected = mainTab == 2,
-                                showDot = focusRemainingSecs > 0 || quickNotes.any { !it.done },
-                                onClick = {
-                                    if (mainTab == 0) {
-                                        GeminiLiveClient.pauseAnyActiveVoiceSession("switched to Hub tab")
-                                    }
-                                    mainTab = 2
-                                }
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        // v13.0.0: Purrsi Spotlight trigger
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(dexShape(10.dp))
-                                .background(DexSurface)
-                                .border(dexStroke(), DexBorder, dexShape(10.dp))
-                                .semantics { contentDescription = if (isFa) "جستجو" else "Spotlight" }
-                                .clickable { showSpotlight = true }
-                        ) {
-                            com.purrsi.ui.DexIconSearch(size = 17.dp, tint = DexTextPrimary)
-                        }
-
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        // v13.0.0: Smart Clipboard trigger
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(dexShape(10.dp))
-                                .background(DexSurface)
-                                .border(dexStroke(), DexBorder, dexShape(10.dp))
-                                .semantics { contentDescription = if (isFa) "کپی هوشمند" else "Clipboard" }
-                                .clickable { showClipboardPanel = true }
-                        ) {
-                            com.purrsi.ui.DexIconCopy(size = 17.dp, tint = DexTextPrimary)
-                        }
-
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(dexShape(10.dp))
-                                .background(DexSurface)
-                                .border(dexStroke(), DexBorder, dexShape(10.dp))
-                                .semantics { contentDescription = if (isFa) "تنظیمات" else "Settings" }
-                                .clickable { showSettingsSheet = true }
-                        ) {
-                            DexIconSettings(size = 17.dp, tint = DexTextPrimary)
-                        }
-                        }
-                    }
                 }
 
                 // Subtle 1-line setup card ONLY when no API key is configured
@@ -1487,7 +1359,7 @@ private fun PurrsiFlagshipApp(
                                         if (showStudioSheet) DexPurpleGlow else DexBorder,
                                         dexShape(13.dp)
                                     )
-                                    .semantics { contentDescription = if (isFa) "استودیو" else "Studio" }
+                                    .semantics { contentDescription = if (isFa) "استودیو" else "Studio"; role = Role.Button }
                                     .clickable { showStudioSheet = true }
                             ) {
                                 DexIconPaw(size = 18.dp, tint = DexTextPrimary)

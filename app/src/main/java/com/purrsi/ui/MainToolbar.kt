@@ -115,7 +115,7 @@ internal fun CompactClassicToolbarAction(label: String, onClick: () -> Unit, ico
             .clip(dexShape(10.dp))
             .background(DexSurface)
             .border(dexStroke(), DexBorder, dexShape(10.dp))
-            .semantics { contentDescription = label }
+            .semantics { contentDescription = label; role = Role.Button }
             .clickable(role = Role.Button, onClick = onClick)
     ) { icon() }
 }
