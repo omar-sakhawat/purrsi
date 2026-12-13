@@ -384,6 +384,9 @@ fun DexSkinHeader(
     if (compact) {
         CompactSkinHeader(skin, isFa, onSettings, onStudio)
     } else when (skin) {
+        // 2.1.3 — NOIR had no header at all in the compact branch (`when` fell through to nothing), so on a
+        // 360dp phone or a large system font the theme lost its masthead entirely instead of shrinking it.
+        DexSkin.NOIR -> NoirHeader(isFa, level, hasKey, onSettings, onStudio)
         DexSkin.CYBER -> Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Box(
                 contentAlignment = Alignment.Center,
