@@ -658,7 +658,7 @@ private fun IslandBubble(
             IslandMode.CLOCK -> ClockBubble(clock, isFa)
             IslandMode.NAV -> NavArrow(nav, 17.dp)
             IslandMode.DOWNLOAD -> LiveRing(((download?.pct ?: 0).coerceAtLeast(0)) / 100f, IslandBlue, 18.dp)
-            IslandMode.CAPTIONS -> Text("CC", color = IslandTeal, fontSize = 9.sp, fontWeight = FontWeight.Black)
+            IslandMode.CAPTIONS -> Text("CC", color = IslandTeal, fontSize = 11.sp, fontWeight = FontWeight.Black)
             IslandMode.RECORDING -> RecDot(9.dp)
             IslandMode.TASBIH -> Text(
                 text = DexBidi.num(tasbih?.count ?: 0, isFa),
@@ -778,12 +778,12 @@ private fun CompactIsland(
                 contentAlignment = Alignment.Center
             ) { NavArrow(nav, 22.dp) }
             IslandMode.DOWNLOAD -> LiveRing(((download?.pct ?: 0).coerceAtLeast(0)) / 100f, IslandBlue, 22.dp) {
-                Text("↓", color = IslandBlue, fontSize = 10.sp, fontWeight = FontWeight.Black)
+                Text("↓", color = IslandBlue, fontSize = 11.sp, fontWeight = FontWeight.Black)
             }
             IslandMode.CAPTIONS -> Box(
                 modifier = Modifier.size(width = 26.dp, height = 20.dp).clip(RoundedCornerShape(6.dp)).background(IslandTeal),
                 contentAlignment = Alignment.Center
-            ) { Text("CC", color = com.purrsi.ui.skin.DexContrast.onColor(IslandTeal), fontSize = 9.sp, fontWeight = FontWeight.Black) }
+            ) { Text("CC", color = com.purrsi.ui.skin.DexContrast.onColor(IslandTeal), fontSize = 11.sp, fontWeight = FontWeight.Black) }
             IslandMode.RECORDING -> Box(
                 modifier = Modifier.size(22.dp).clip(CircleShape).background(IslandRed.copy(alpha = 0.20f)),
                 contentAlignment = Alignment.Center
@@ -819,7 +819,7 @@ private fun CompactIsland(
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
                 if (nav.secondary.isNotBlank()) Text(
-                    text = nav.secondary, color = IslandMuted, fontSize = 9.5.sp,
+                    text = nav.secondary, color = IslandMuted, fontSize = 11.sp,
                     style = TextStyle(fontFamily = islandFont(isFa), textDirection = TextDirection.Content),
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
@@ -1127,7 +1127,7 @@ private fun ExpandedIsland(
                         else -> if (isFa) "روی صفحه فعالم" else "Active on screen"
                     }
                     Text(
-                        text = sub, color = IslandMuted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        text = sub, color = IslandMuted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         style = TextStyle(fontFamily = islandFont(isFa), textDirection = TextDirection.Content)
                     )
                 }
@@ -1142,7 +1142,7 @@ private fun ExpandedIsland(
                         if (isCharging) DexIconBolt(size = 11.dp, tint = IslandGreen)
                         DexIconBattery(levelPercent = batteryPct, size = 10.dp, tint = if (batteryPct <= 15) IslandRed else IslandGreen)
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(DexBidi.num(batteryPct, isFa), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                        Text(DexBidi.num(batteryPct, isFa), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -1173,7 +1173,7 @@ private fun ExpandedIsland(
                         )
                         val sub = listOf(nowPlaying.artist, nowPlaying.appName).filter { it.isNotBlank() }.joinToString(" · ")
                         if (sub.isNotBlank()) Text(
-                            sub, color = IslandMuted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            sub, color = IslandMuted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             style = TextStyle(fontFamily = islandFont(isFa), textDirection = TextDirection.Content)
                         )
                     }
@@ -1606,7 +1606,7 @@ private fun ClockBubble(clock: com.purrsi.feature.island.ClockState?, isFa: Bool
         if (left < 60_000L) DexBidi.num(((left + 999L) / 1000L).toInt(), isFa) + "″"
         else DexBidi.num(((left + 59_999L) / 60_000L).toInt(), isFa) + "′"
     } else DexBidi.num((c.stopwatch.elapsed(now) / 60_000L).toInt(), isFa) + "′"
-    Text(txt, color = IslandOrange, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+    Text(txt, color = IslandOrange, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
 }
 
 /** Maps' own turn arrow (tinted white when it is a transparent silhouette), else a glyph from the text. */
@@ -1684,7 +1684,7 @@ private fun GameIsland(game: com.purrsi.feature.pet.StarGameState?, isFa: Boolea
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(DexBidi.num(g.score, isFa), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black, maxLines = 1)
-            Text(if (isFa) "امتیاز" else "score", color = IslandMuted, fontSize = 9.sp, style = font, maxLines = 1)
+            Text(if (isFa) "امتیاز" else "score", color = IslandMuted, fontSize = 11.sp, style = font, maxLines = 1)
         }
         // time + best (right)
         Column(
@@ -1700,7 +1700,7 @@ private fun GameIsland(game: com.purrsi.feature.pet.StarGameState?, isFa: Boolea
             Row(verticalAlignment = Alignment.CenterVertically) {
                 DexIconCrown(size = 9.dp, tint = Color(0xFFFFC53D))
                 Spacer(Modifier.width(2.dp))
-                Text(DexBidi.num(g.best, isFa), color = IslandMuted, fontSize = 9.sp, maxLines = 1)
+                Text(DexBidi.num(g.best, isFa), color = IslandMuted, fontSize = 11.sp, maxLines = 1)
             }
         }
         // "+N" pop
@@ -1796,7 +1796,7 @@ private fun IslandMomentCard(moment: IslandMoment, isFa: Boolean) {
         Spacer(Modifier.width(8.dp))
         Text(
             moment.sub,
-            color = tint.copy(alpha = 0.95f), fontSize = 10.sp, fontWeight = FontWeight.Bold,
+            color = tint.copy(alpha = 0.95f), fontSize = 11.sp, fontWeight = FontWeight.Bold,
             maxLines = 1, overflow = TextOverflow.Ellipsis
         )
         Spacer(Modifier.width(6.dp))

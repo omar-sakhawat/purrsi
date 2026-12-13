@@ -136,14 +136,14 @@ fun DexSkinPetCard(
                 )
                 Text(
                     id.trait.label(isFa),
-                    color = accent2, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1
+                    color = accent2, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1
                 )
                 // The pet's own sentence is a *quotation*. Without the «» and the name in front of it,
                 // "این چیه؟" sat in the card as a loose line under the trait and read as a broken label
                 // (exactly the "این چیه؟" in the screenshot) instead of something Purrsi said.
                 Text(
                     (if (isFa) "پرسی: «$line»" else "Purrsi: \u201C$line\u201D"),
-                    color = fg.copy(alpha = 0.62f), fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                    color = fg.copy(alpha = 0.62f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }
             CoinPill(id.coins, accent2, fg)
@@ -165,12 +165,12 @@ fun DexSkinPetCard(
         Column(Modifier.fillMaxWidth().padding(start = 56.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    careLine, color = fg.copy(alpha = 0.85f), fontSize = 10.sp, maxLines = 1,
+                    careLine, color = fg.copy(alpha = 0.85f), fontSize = 11.sp, maxLines = 1,
                     overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
                 )
                 Text(
                     if (isFa) "${(progress * 100).toInt()}٪" else "${(progress * 100).toInt()}%",
-                    color = accent, fontSize = 10.sp, fontWeight = FontWeight.Black
+                    color = accent, fontSize = 11.sp, fontWeight = FontWeight.Black
                 )
             }
             Spacer(Modifier.height(4.dp))
@@ -213,7 +213,7 @@ private fun StageBadge(stage: com.purrsi.feature.pet.PetStage, isFa: Boolean, ac
         }
         Spacer(Modifier.height(3.dp))
         Text(
-            stage.label(isFa), color = fg.copy(alpha = 0.62f), fontSize = 8.sp,
+            stage.label(isFa), color = fg.copy(alpha = 0.62f), fontSize = 11.sp,
             fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis
         )
     }
@@ -249,7 +249,7 @@ private fun CoinPill(coins: Int, accent2: Color, fg: Color) {
         Spacer(Modifier.width(4.dp))
         Text(
             if (coins > 999) "999+" else coins.toString(),
-            color = fg, fontSize = 10.sp, fontWeight = FontWeight.Black
+            color = fg, fontSize = 11.sp, fontWeight = FontWeight.Black
         )
     }
 }
@@ -301,7 +301,7 @@ private fun WeekBars(minutes: List<Int>, accent: Color, accent2: Color, fg: Colo
         val total = minutes.sum() / 60
         Text(
             if (total > 0) "${total}h" else "",
-            color = fg.copy(alpha = 0.6f), fontSize = 9.sp, fontWeight = FontWeight.Bold,
+            color = fg.copy(alpha = 0.6f), fontSize = 11.sp, fontWeight = FontWeight.Bold,
             textAlign = TextAlign.End
         )
     }

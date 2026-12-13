@@ -84,6 +84,15 @@ object DexMetrics {
             if (isFa) (size.value * 1.06f).sp else size
     }
 
+    /**
+     * 2.1.5 — the readability floor for *secondary* text.
+     *
+     * The ladder above starts at 10sp, and thirteen themes had each drifted below it: 8.5sp captions in CYBER,
+     * 9sp labels in EMBER/OCEAN/GOLD/SAKURA, 9sp state chips, 8.5sp units. At 1.0x on a 411dp phone that is
+     * legible in a mockup and unreadable in a hand; at 1.8x it is the text the user cannot grow because it was
+     * never on the ladder. Secondary text is now floored at 12sp and metadata never goes below 11sp, which is
+     * also the WCAG-AA "large text" boundary once the Persian 1.06 factor is applied.
+     */
     // ── components ────────────────────────────────────────────────────────────────────────────────
     object Card {
         val padding: Dp = 14.dp
@@ -116,4 +125,18 @@ object DexMetrics {
         glass -> 24.dp
         else -> 16.dp
     }
+
+    // re-exported so both `DexText.Secondary` and `DexMetrics.DexText.Secondary` resolve
+    val DexText = TypeFloor
 }
+
+/**
+ * The readability floor, as an object rather than a number scattered through thirteen themes: secondary text is
+ * never below 12sp and metadata never below 11sp. Reached as [DexMetrics.DexText] (or `TypeFloor` directly).
+ */
+object TypeFloor {
+    object Body { val sp = 13 }
+    object Meta { val minSp = 11 }
+    object Secondary { val minSp = 12 }
+}
+

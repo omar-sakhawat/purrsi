@@ -284,7 +284,7 @@ fun PurrsiWorkspaceHub(
                                     Text(
                                         text = if (isFa) "خلاصه‌سازی" else "Summarize",
                                         color = DexPurpleGlow,
-                                        fontSize = 10.sp,
+                                        fontSize = 11.sp,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                 }
@@ -432,7 +432,7 @@ fun PurrsiWorkspaceHub(
                                                     Text(
                                                         text = if (isFa) "پاسخ سریع" else "Reply",
                                                         color = DexPurpleGlow,
-                                                        fontSize = 10.sp,
+                                                        fontSize = 11.sp,
                                                         fontWeight = FontWeight.Medium
                                                     )
                                                 }
@@ -503,7 +503,7 @@ fun PurrsiWorkspaceHub(
                                                     Text(
                                                         text = if (isGeneratingReply) "..." else if (isFa) "پیشنهاد" else "AI Draft",
                                                         color = Color(0xFF7DD3FC),
-                                                        fontSize = 10.sp,
+                                                        fontSize = 11.sp,
                                                         fontWeight = FontWeight.SemiBold
                                                     )
                                                 }
@@ -537,7 +537,7 @@ fun PurrsiWorkspaceHub(
                                                     Text(
                                                         text = if (isFa) "ارسال" else "Send",
                                                         color = dexInk(),
-                                                        fontSize = 10.sp,
+                                                        fontSize = 11.sp,
                                                         fontWeight = FontWeight.SemiBold
                                                     )
                                                 }
@@ -605,7 +605,7 @@ fun PurrsiWorkspaceHub(
                                         "$focusSessionsCount $sWord · ${focusTotalMinutes}m"
                                     },
                                     color = DexTextMuted,
-                                    fontSize = 10.sp,
+                                    fontSize = 11.sp,
                                     fontWeight = FontWeight.Medium
                                 )
                             }
@@ -772,7 +772,7 @@ fun PurrsiWorkspaceHub(
                                     Text(
                                         text = mode.localized(isFa),
                                         color = if (sel) dexInk() else DexTextMuted,
-                                        fontSize = 10.sp,
+                                        fontSize = 11.sp,
                                         fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
@@ -819,7 +819,7 @@ fun PurrsiWorkspaceHub(
                                         Text(
                                             text = lbl,
                                             color = if (active) dexInk() else DexTextMuted,
-                                            fontSize = 10.sp,
+                                            fontSize = 11.sp,
                                             fontWeight = FontWeight.Medium
                                         )
                                     }
@@ -921,7 +921,7 @@ fun PurrsiWorkspaceHub(
                                             Text(
                                                 text = if (isFa) DexBidi.ltr(DexBidi.toPersianDigits(timeFormatted)) else timeFormatted,
                                                 color = Color(0xFFFBBF24),
-                                                fontSize = 10.sp,
+                                                fontSize = 11.sp,
                                                 fontWeight = FontWeight.SemiBold
                                             )
                                         }
@@ -1036,7 +1036,7 @@ fun PurrsiWorkspaceHub(
                                     Text(
                                         text = preset.subtitle(isFa),
                                         color = DexTextMuted,
-                                        fontSize = 10.sp,
+                                        fontSize = 11.sp,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis,
                                         lineHeight = 14.sp
@@ -1069,7 +1069,7 @@ fun PurrsiWorkspaceHub(
                                     text = if (isFa) "با گفتن یا نوشتن عبارت کلیدی، چند عملیات هم‌زمان اجرا می‌شود."
                                     else "Trigger multiple focus, sound, and companion actions with one phrase.",
                                     color = DexTextMuted,
-                                    fontSize = 10.sp
+                                    fontSize = 11.sp
                                 )
                             }
                         }
@@ -1098,7 +1098,7 @@ fun PurrsiWorkspaceHub(
                                             else -> "Focus ${fm}m"
                                         },
                                         color = if (sel) dexInk() else DexTextMuted,
-                                        fontSize = 10.sp,
+                                        fontSize = 11.sp,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -1127,7 +1127,7 @@ fun PurrsiWorkspaceHub(
                                     Text(
                                         text = snd.localized(isFa),
                                         color = if (sel) dexInk() else DexTextMuted,
-                                        fontSize = 10.sp,
+                                        fontSize = 11.sp,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -1331,7 +1331,7 @@ private fun CustomRoutineRow(
                 Text(
                     text = meta,
                     color = DexTextMuted,
-                    fontSize = 10.sp
+                    fontSize = 11.sp
                 )
             }
         }
@@ -1347,7 +1347,7 @@ private fun CustomRoutineRow(
             Text(
                 text = if (isFa) "اجرا" else "Run",
                 color = dexInk(),
-                fontSize = 10.sp,
+                fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold
             )
         }
@@ -1538,7 +1538,7 @@ private fun QuickNotesPinboardCard(
                             Text(
                                 text = if (isFa) "بررسی" else "Ask AI",
                                 color = DexPurpleGlow,
-                                fontSize = 10.sp,
+                                fontSize = 11.sp,
                                 fontWeight = FontWeight.Medium
                             )
                         }
@@ -1591,7 +1591,7 @@ private fun HubStatusTile(
             Text(
                 text = title,
                 color = DexTextMuted,
-                fontSize = 10.sp,
+                fontSize = 11.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

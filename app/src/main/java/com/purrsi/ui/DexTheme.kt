@@ -114,12 +114,15 @@ fun buildDexTypography(isFa: Boolean): Typography {
         titleLarge = s(17, 24, FontWeight.Bold),
         titleMedium = s(14, 21, FontWeight.SemiBold),
         titleSmall = s(12, 18, FontWeight.SemiBold),
-        bodyLarge = s(14, 22, FontWeight.Normal),
-        bodyMedium = s(13, 20, FontWeight.Normal),
-        bodySmall = s(11, 17, FontWeight.Normal),
+        // 2.1.5 — body copy sits on a 1.4x line height (the readability floor the audit asked for: 20/14 = 1.43,
+        // 18/13 = 1.38, 17/12 = 1.42) and no label is smaller than 11sp any more — `labelSmall` was 10sp, which is
+        // the size most of the "unreadable micro-text" was using.
+        bodyLarge = s(14, 20, FontWeight.Normal),
+        bodyMedium = s(13, 18, FontWeight.Normal),
+        bodySmall = s(12, 17, FontWeight.Normal),
         labelLarge = s(12, 17, FontWeight.SemiBold),
         labelMedium = s(11, 16, FontWeight.Medium),
-        labelSmall = s(10, 14, FontWeight.Medium)
+        labelSmall = s(11, 16, FontWeight.Medium)
     )
 }
 

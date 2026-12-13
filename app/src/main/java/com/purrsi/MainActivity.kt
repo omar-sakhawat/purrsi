@@ -30,6 +30,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -66,6 +67,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -500,6 +502,9 @@ private fun PurrsiFlagshipApp(
     // to background ("Parcel: unable to marshal value CompanionNotifItem"). Prefs are the single source of truth.
     var apiKey by remember { mutableStateOf(PurrsiPreferences.getApiKey(context)) }
     var noVpnAltKey by remember { mutableStateOf(PurrsiPreferences.getNoVpnAltKey(context)) }
+    // 2.1.5 — the setup card was one large warning reproduced on three screens. It is a slim line on Chat/Hub and
+    // the full card only where the user starts (Home), and the line can be dismissed for the session.
+    var keyBannerDismissed by remember { mutableStateOf(false) }
     var relayUrl by remember { mutableStateOf(PurrsiPreferences.getRelayBaseUrl(context)) }
     var customProxy by remember { mutableStateOf(PurrsiPreferences.getCustomProxy(context)) }
     var regionCloak by remember { mutableStateOf(PurrsiPreferences.isRegionCloakEnabled(context)) }
@@ -999,40 +1004,76 @@ private fun PurrsiFlagshipApp(
                     Spacer(modifier = Modifier.height(6.dp))
                 }
 
-                // Subtle 1-line setup card ONLY when no API key is configured
+                // Setup notice when no API key is configured.
+                //
+                // 2.1.5 — this was one large two-line card drawn identically on Chat, Home and Hub (the same
+                // sentence three times, a third of the top of every screen). Now: the full card only on Home —
+                // where a new user actually lands — and a single dismissible line everywhere else. Dismissing the
+                // line never hides the card, so the instruction is always one tap from the home screen.
                 if (!hasAnyKey) {
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(dexShape(12.dp))
-                            .background(DexSurface)
-                            .border(dexStroke(), DexPurple.copy(alpha = 0.55f), dexShape(12.dp))
-                            .clickable { showSettingsSheet = true }
-                            .padding(horizontal = 14.dp, vertical = 10.dp)
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = if (isFa) "کلید API هنوز ثبت نشده است" else "API key not configured",
-                                color = DexTextPrimary,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                text = if (isFa) "برای فعال‌سازی گفتگو و مکالمه صوتی، کلید جمنای را در تنظیمات وارد کنید."
-                                else "Add your Gemini API key in Settings to enable voice and chat.",
-                                color = DexTextMuted,
-                                fontSize = 11.sp
+                    val expanded = mainTab == 0
+                    Spacer(modifier = Modifier.height(if (expanded) 10.dp else 6.dp))
+                    if (expanded) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(dexShape(12.dp))
+                                .background(DexSurface)
+                                .border(dexStroke(), DexPurple.copy(alpha = 0.55f), dexShape(12.dp))
+                                .clickable(role = Role.Button) { showSettingsSheet = true }
+                                .padding(horizontal = 14.dp, vertical = 10.dp)
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (isFa) "کلید API هنوز ثبت نشده است" else "API key not configured",
+                                    color = DexTextPrimary,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    text = if (isFa) "برای فعال‌سازی گفتگو و مکالمه صوتی، کلید جمنای را در تنظیمات وارد کنید."
+                                    else "Add your Gemini API key in Settings to enable voice and chat.",
+                                    color = DexTextMuted,
+                                    fontSize = 11.sp
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(10.dp))
+                            SmallActionPill(
+                                label = if (isFa) "تنظیم" else "Setup",
+                                bgColor = DexPurple,
+                                textColor = Color.White,
+                                onClick = { showSettingsSheet = true }
                             )
                         }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        SmallActionPill(
-                            label = if (isFa) "تنظیم" else "Setup",
-                            bgColor = DexPurple,
-                            textColor = Color.White,
-                            onClick = { showSettingsSheet = true }
-                        )
+                    } else if (!keyBannerDismissed) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(dexShape(50))
+                                .background(DexSurface.copy(alpha = 0.9f))
+                                .border(dexStroke(), DexPurple.copy(alpha = 0.40f), dexShape(50))
+                                .defaultMinSize(minHeight = 36.dp)
+                                .padding(start = 12.dp, end = 4.dp, top = 2.dp, bottom = 2.dp)
+                        ) {
+                            Box(Modifier.size(6.dp).clip(CircleShape).background(DexPurple))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = if (isFa) "کلید API ثبت نشده — برای گفتگو تنظیم کن" else "No API key — set it up to chat",
+                                color = DexTextMuted, fontSize = 12.sp, maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f).clickable(role = Role.Button) { showSettingsSheet = true }
+                            )
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.size(36.dp)
+                                    .semantics { contentDescription = if (isFa) "بستن اعلان" else "Dismiss notice"; role = Role.Button }
+                                    .clickable(role = Role.Button) { keyBannerDismissed = true }
+                            ) {
+                                Text("✕", color = DexTextMuted, fontSize = 13.sp)
+                            }
+                        }
                     }
                 }
 
