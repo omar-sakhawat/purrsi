@@ -144,7 +144,7 @@ jobs:
       - name: Validate OTA worker and publisher
         run: |
           python3 -m py_compile tools/update-server/publish.py tools/update-server/deploy.py tools/audit_signed_apk.py
-          python3 -c 'import runpy; v=runpy.run_path("tools/update-server/publish.py")["gradle_versions"](); assert v == (33, "2.1.3"), v'
+          python3 -c 'import runpy; v=runpy.run_path("tools/update-server/publish.py")["gradle_versions"](); assert v == (34, "2.1.4"), v'
           node --input-type=module --check < tools/update-server/worker.js
       - name: Build Signed Release APKs
         # Public repo: the private relay URL is NEVER baked into a build (anyone can download releases).
@@ -320,11 +320,35 @@ jobs:
             echo
             echo "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           } > /tmp/tg_body.md
+          # 2.1.4 — the user judges everything by screenshots and the chat is where they look, so the build
+          # sends the pictures themselves (rendered inline, not as file cards). `--photo` repeats.
+          # `[ -f x ] && arr+=(…)` is wrong under `set -e`: a missing file makes the test fail and the job stop,
+          # so each push is guarded explicitly. Diagnostics say *why* an image is missing, which is exactly the
+          # information the user was missing when the chat showed no picture.
+          # 2.1.4 — the pictures go to the chat as an album, straight from the test output: no image library,
+          # no composed contact sheet, nothing that can fail silently on the runner.
+          # The test writes to `build/skin-shots` under `user.dir`, which is the Gradle *module* directory on a
+          # test worker — so the files land in app/build/skin-shots. Search instead of assuming.
+          echo "--- shot dirs:"; find . -type d -name skin-shots -maxdepth 6 2>/dev/null | head -5 || true
+          echo "--- shot files:"; find . -maxdepth 8 -name '*.png' -newermt '-90 minutes' 2>/dev/null | head -10 || true
+          PHOTOS=()
+          SHOTS=$(find . -maxdepth 6 -name 'p411_*_home.png' -path '*skin-shots*' 2>/dev/null | head -10)
+          if [ -z "$SHOTS" ]; then
+            # The test writes build/skin-shots relative to the module's working directory; Gradle's test
+            # worker can run from app/ or from the root depending on the task graph, so both are checked.
+            SHOTS=$(ls -1 app/skin-shots/p411_*_home.png 2>/dev/null | head -10)
+          fi
+          FRAME=$(find . -maxdepth 6 -name 'sheet_idle_idle.png' -path '*sprite-frames*' 2>/dev/null | head -1)
+          for img in $SHOTS $FRAME; do
+            [ -s "$img" ] && PHOTOS+=(--photo "$img")
+          done
+          echo "photos: ${#PHOTOS[@]}"
+          ls -1 app/build/skin-shots 2>/dev/null | head -3 || true
           apk=$(ls -1 app/build/outputs/apk/release/*arm64-v8a*.apk 2>/dev/null | head -1)
           if [ -n "$apk" ]; then
-            python3 tools/telegram_report.py --status "$BUILD_STATUS" --title "پرسی — بیلد" --body-file /tmp/tg_body.md --file "$apk" || true
+            python3 tools/telegram_report.py --status "$BUILD_STATUS" --title "پرسی — بیلد" --body-file /tmp/tg_body.md --file "$apk" "${PHOTOS[@]}" || true
           else
-            python3 tools/telegram_report.py --status "$BUILD_STATUS" --title "پرسی — بیلد" --body-file /tmp/tg_body.md || true
+            python3 tools/telegram_report.py --status "$BUILD_STATUS" --title "پرسی — بیلد" --body-file /tmp/tg_body.md "${PHOTOS[@]}" || true
           fi
 
       - name: Publish ABI-aware in-app OTA metadata

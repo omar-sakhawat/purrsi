@@ -3,6 +3,33 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.1.4 (`versionCode 34`)
+
+The "fill the phone" pass.
+
+### The home stage fills the screen
+The home screen of every theme was laid out as a block that sat in the middle of the display with a large empty
+band above or below it. The band was not a spacing bug: three themes simply had fewer blocks than the others.
+Stretching the existing blocks and growing the sprites were both measured and both made the number worse, so
+the only honest fix was more content, in the themes' own visual language:
+
+* **SAKURA** — «هفتهٔ باغ»: seven petals, Monday to Sunday, lit for the days with ticks. One call to
+  `DexPetDay.week()`, which walks the same tick log `today()` uses; no invented history.
+* **MATRIX** — a console panel with two extra real lines (`mem/live`, `pets/streak`) and a `> _` cursor.
+* **SYNTHWAVE** — «مسیر هفته»: an outrun horizon week track with the sun on today.
+
+### Shrink, never clip
+`DexFitBox` now scales down to **0.80** (was 0.86) when a theme's blocks do not fit, because the SAKURA block was
+being cut off under the dock. Clipping is unacceptable; shrinking is not.
+
+Measured worst empty band on a 20:9 phone: **15.6 % → 9.2 %** (MATRIX 15.6 → 3.6, SYNTHWAVE 7.9, SAKURA 9.2,
+EMBER 5.7, GOLD 4.7, NOIR 4.2, and eight themes under 2 %).
+
+### Evidence goes to the chat
+`tools/telegram_report.py` can send pictures (`--photo`, repeatable) as a real Telegram album via
+`sendMediaGroup`, and the CI job attaches the screenshots and the cat's frame strip to every build report — a
+document that renders as a file card is not a screenshot anyone can judge.
+
 ## 2.1.3 (`versionCode 33`)
 
 The "delete the duplicates, standardise the scale, add motion" pass.

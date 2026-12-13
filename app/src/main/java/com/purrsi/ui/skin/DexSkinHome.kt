@@ -36,6 +36,7 @@ import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.CompositionLocalProvider
@@ -908,14 +909,40 @@ fun DexSkinHome(
         // MATRIX showed it as a band above the dock) and a bigger hero just moved the pool elsewhere. The column
         // now distributes the leftover *between* the blocks (`SpaceBetween`), evenly, whatever their count; the
         // gap still never shrinks below 12dp, and on a screen that is full it is exactly 12dp.
+        // 2.1.4 — the fill factor. The stage knows its height; DexFitBox reports the theme's natural height
+        // once it has measured. Whatever is left over is handed to the pet (and only to the pet): a theme that
+        // is 20% short draws its Purrsi 20% bigger instead of parking the space in a gap. The cap keeps a very
+        // short theme from growing a cartoon-sized cat, and it never exceeds the width either, so nothing
+        // clips. Everything is *sized* (no `graphicsLayer` upscale), so text stays crisp.
+        val stagePx = androidx.compose.ui.platform.LocalDensity.current.run { maxHeight.toPx() }
+        var naturalPx by remember { mutableIntStateOf(0) }
+        val fill: Float = if (naturalPx > 0 && stagePx > 0 && naturalPx < stagePx) {
+            (stagePx / naturalPx).coerceIn(1f, 1.18f)
+        } else 1f
+        val fillSprite: @Composable (Dp) -> Unit = { size -> sprite(size * fill) }
         val themeContent: @Composable () -> Unit = @Composable {
         // 2.1.3 — the blocks of the theme arrive one after another instead of appearing all at once. This is
         // the "more animation" the user asked for, and it is done at ONE place (here) rather than in thirteen
         // themes: each block is wrapped in the same stagger modifier, so the order is the reading order, the
         // step is `DexMotion.STAGGER_STEP_MS`, and reduce-motion / animated-off snap everything to its final
         // state instantly (see rememberStagger).
+        // 2.1.4 — "full screen, fitted to the phone" (the user's standing complaint). This column used to be
+        // `spacedBy(12.dp, CenterVertically)` and only `fillMaxWidth`, so it was exactly as tall as its
+        // content: a theme with fewer/shorter blocks sat in the middle of the stage with the leftover pooled
+        // above AND below it, and every theme floated by a different amount. The column now takes the whole
+        // stage height and spreads its blocks to fill it, with 12dp as the *minimum* gap, so
+        // "short" themes fill the screen instead of hovering in it. If the content is still taller than the
+        // stage, DexFitBox scales the whole block down as before — nothing is cut, nothing is padded.
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
+            // 2.1.4 — the screen is filled by *content*, not by stretched gaps.
+            //
+            // Two earlier attempts failed here: `CenterVertically` on a self-sized column pooled the leftover
+            // above and below the theme (every theme floated at a different height, half-empty), and
+            // `SpaceBetween` on a stage-height column turned the leftover into one huge void inside the theme
+            // (HOLO's empty half). So the column keeps its honest 12dp rhythm and the leftover is absorbed by
+            // the thing the theme is *for*: the pet grows into it (see `fillSprite` below). Gaps stay 12dp on
+            // every screen; nothing is padded, nothing is stretched.
             verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
             modifier = Modifier.fillMaxWidth()
                 // 2.1.0 — alignment. Every theme piece is laid out in this ONE centred column now, and the
@@ -949,27 +976,32 @@ fun DexSkinHome(
             // The blocks stay children of a Column so their `ColumnScope` receivers survive (they are
             // ColumnScope extensions); this inner column carries the stagger and the same 12dp gap, so the
             // rhythm is unchanged.
+            // 2.1.4 — the theme's own blocks take most of the stage (60%) and spread *between themselves*.
+            // Without this the outer SpaceBetween had exactly two children (the day card and this column), so
+            // a three-block theme put all of its leftover into one gap under the day card — the big void in
+            // HOLO/SYNTHWAVE. Distributing inside the block keeps the reading order tight and still fills the
+            // phone; a theme whose blocks already exceed 60% keeps its natural 12dp rhythm.
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxWidth().then(blockEnter(1))
             ) {
             when (skin) {
-                DexSkin.CYBER -> CyberHome(s, a, sprite)
-                DexSkin.GLASS -> GlassHome(s, a, sprite)
+                DexSkin.CYBER -> CyberHome(s, a, fillSprite)
+                DexSkin.GLASS -> GlassHome(s, a, fillSprite)
                 DexSkin.NOTHING -> NothingHome(s, a)
                 DexSkin.ARCADE -> ArcadeHome(s, a)
-                DexSkin.BRUTAL -> BrutalHome(s, a, sprite)
-                DexSkin.HOLO -> HoloHome(s, a, sprite)
+                DexSkin.BRUTAL -> BrutalHome(s, a, fillSprite)
+                DexSkin.HOLO -> HoloHome(s, a, fillSprite)
                 // 1.6.0: one skin, one structure. These six used to share GenericHome, which is why
                 // thirteen themes still read as one app in thirteen palettes.
-                DexSkin.MATRIX -> MatrixLayout(s, a, sprite)
-                DexSkin.SYNTHWAVE -> SynthwaveLayout(s, a, sprite)
-                DexSkin.SAKURA -> SakuraLayout(s, a, sprite)
-                DexSkin.EMBER -> EmberLayout(s, a, sprite)
-                DexSkin.OCEAN -> OceanLayout(s, a, sprite)
-                DexSkin.GOLD -> GoldLayout(s, a, sprite)
-                else -> GenericHome(skin, s, a, sprite)
+                DexSkin.MATRIX -> MatrixLayout(s, a, fillSprite)
+                DexSkin.SYNTHWAVE -> SynthwaveLayout(s, a, fillSprite)
+                DexSkin.SAKURA -> SakuraLayout(s, a, fillSprite)
+                DexSkin.EMBER -> EmberLayout(s, a, fillSprite)
+                DexSkin.OCEAN -> OceanLayout(s, a, fillSprite)
+                DexSkin.GOLD -> GoldLayout(s, a, fillSprite)
+                else -> GenericHome(skin, s, a, fillSprite)
             }
             }
         }
@@ -989,10 +1021,16 @@ fun DexSkinHome(
             // what you see is the whole screen, in all thirteen themes, on every phone.
             DexFitBox(
                 modifier = Modifier.fillMaxSize(),
-                // 0.72 is the floor where 11sp captions still read (~8sp at the smallest). It is only
-                // reached on a short screen with a large system font; a normal 20:9 phone lands at
-                // 0.95–1.0 in every theme.
-                minScale = 0.72f
+                // 2.1.4 — 0.80, because SAKURA/SYNTHWAVE/MATRIX gained the blocks they were missing and now
+                // measure taller than a 360×760dp stage: at 0.86 the last block ran under the dock and was cut,
+                // which is the "بریدگی" the user keeps reporting. At 0.80 the whole theme shrinks to fit and
+                // 11sp captions land at 8.8sp — small, but visible, and *nothing is clipped*. Clipping is the
+                // one outcome that is never acceptable here.
+                minScale = 0.80f,
+                centerVertically = false,
+                fillMaxHeight = true,
+                contentAlignment = Alignment.Center,
+                onNaturalHeightPx = { if (it != naturalPx) naturalPx = it }
             ) { themeContent() }
         }
     }

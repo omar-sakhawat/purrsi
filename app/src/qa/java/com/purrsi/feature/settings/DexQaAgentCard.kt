@@ -94,7 +94,9 @@ internal fun DexQaAgentCard(isFa: Boolean) {
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = report,
-                color = if (com.purrsi.ui.skin.DexSkinState.skin == com.purrsi.ui.skin.DexSkin.CLASSIC) Color(0xFFCBD5E1) else com.purrsi.ui.DexTextPrimary.copy(alpha = 0.85f),
+                // 2.1.4 — CLASSIC was removed in 2.1.3; this QA-only card kept referring to it and broke
+                // every release compile (`Unresolved reference 'CLASSIC'`) once the qa source set was compiled.
+                color = com.purrsi.ui.DexTextPrimary.copy(alpha = 0.85f),
                 fontSize = 9.sp,
                 lineHeight = 12.sp,
                 fontFamily = FontFamily.Monospace,

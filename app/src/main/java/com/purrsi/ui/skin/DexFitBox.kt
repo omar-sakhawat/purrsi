@@ -47,6 +47,15 @@ fun DexFitBox(
      */
     centerVertically: Boolean = true,
     /**
+     * 2.1.4 — measure the content against the *stage height*, not against its own natural height.
+     *
+     * The home screen is now a column with `heightIn(min = stageHeight)`: its natural height is already the
+     * stage, so measuring it unbounded is right, and `fillMaxHeight` tells this box not to centre it in the
+     * stage (it would be centring the stage inside itself, which shifts by 0dp on a fit and by half the
+     * overflow on a scale — enough to move a screen a few dp between themes).
+     */
+    fillMaxHeight: Boolean = false,
+    /**
      * Reports the content's natural height in pixels once it has been measured, so a *container* can
      * resize itself to its content instead of guessing (the island does this: it used an estimated
      * height and left an empty band under the controls).
@@ -89,7 +98,8 @@ fun DexFitBox(
         // ended up shifted right by half the amount it had shrunk (the whole home screen read ~10dp off).
         // Place at the same origin in both branches and let the origin carry the scale.
         val originX = if (scale == 1f) centreX.toFloat() else (layoutW - naturalW * scale) / 2f
-        val originY = if (centerVertically && bounded && naturalH > 0)
+        val originY = if (fillMaxHeight) 0f
+        else if (centerVertically && bounded && naturalH > 0)
             ((layoutH - naturalH * scale) / 2f).coerceAtLeast(0f) else 0f
         layout(layoutW, layoutH) {
             measured.forEach { placeable ->
