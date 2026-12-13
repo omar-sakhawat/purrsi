@@ -117,6 +117,19 @@ object DexPetDay {
      * One plain-language sentence about the day. Deliberately descriptive, never motivational filler:
      * it reads like something the pet noticed, which is what makes it feel alive.
      */
+    /**
+     * 2.1.4 — the last seven days, oldest first, for the two theme blocks that draw a week (SAKURA's petals,
+     * SYNTHWAVE's track). It reads the same tick log [today] reads, so the week can never disagree with the
+     * numbers printed above it; a day with no ticks is simply empty rather than invented.
+     */
+    fun week(c: Context, nowMs: Long = System.currentTimeMillis()): List<PetDay> {
+        val cal = java.util.Calendar.getInstance().apply { timeInMillis = nowMs }
+        cal.add(java.util.Calendar.DAY_OF_YEAR, -6)
+        return (0 until 7).map { i ->
+            today(c, cal.timeInMillis).also { cal.add(java.util.Calendar.DAY_OF_YEAR, 1) }
+        }
+    }
+
     fun summary(day: PetDay, isFa: Boolean, nowMs: Long = System.currentTimeMillis()): String {
         if (day.isEmpty) {
             return if (isFa) "امروز تازه شروع شده؛ هنوز چیزی با هم نساختیم."

@@ -155,6 +155,11 @@ fun ColumnScope.SynthwaveLayout(s: DexHomeState, a: DexHomeActions, sprite: @Com
             }
         }
     }
+    // 2.1.4 — SYNTHWAVE had no block under its console at all, which is why it was one of the three themes
+    // that ended 6-9% above the dock and looked unfinished next to the others. Its signature element is the
+    // horizon, so the block is the horizon's own: the seven-day *outrun* track, a strip of the real week with
+    // the neon sun riding the current day. Numbers are the app's own (the pet day), never invented history.
+    SynthHorizonDeck(DexSkin.SYNTHWAVE, s)
 }
 
 /**
@@ -390,6 +395,94 @@ private fun ColumnScope.textLine(s: DexHomeState, p: DexPalette, prefix: String,
 }
 
 /**
+ * SAKURA — 2.1.4. The week as petals: seven marks, one per day, filled where the app actually recorded care.
+ * It replaces nothing and invents nothing: `DexPetDay` owns the numbers, this only gives them the theme's shape.
+ */
+@Composable
+private fun ColumnScope.SakuraWeekPetals(s: DexHomeState) {
+    val p = DexSkin.SAKURA.palette
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val week = androidx.compose.runtime.remember(ctx) { runCatching { com.purrsi.feature.pet.DexPetDay.week(ctx) }.getOrNull() }
+    val days = week?.map { it.pets > 0 || it.focusMinutes > 0 } ?: List(7) { false }
+    val labels = if (s.isFa) listOf("ش", "ی", "د", "س", "چ", "پ", "ج") else listOf("S", "M", "T", "W", "T", "F", "S")
+    Column(
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = 92.dp)
+            .skinSurface(DexSkin.SAKURA, SkinRole.CHIP).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            if (s.isFa) "هفتهٔ باغ" else "GARDEN WEEK",
+            color = p.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            labels.forEachIndexed { i, label ->
+                val on = days.getOrElse(i) { false }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(
+                        Modifier.size(26.dp).clip(RoundedCornerShape(50))
+                            .background(if (on) p.accent.copy(alpha = 0.85f) else p.border.copy(alpha = 0.35f))
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(label, color = p.muted, fontSize = 9.sp)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * SYNTHWAVE — 2.1.4. The outrun track: the real week drawn as the horizon strip the theme is built around,
+ * with the sun standing on the day it is. Same rule as every other block here: the numbers come from the app,
+ * the shape comes from the theme.
+ */
+@Composable
+private fun ColumnScope.SynthHorizonDeck(skin: DexSkin, s: DexHomeState) {
+    val p = skin.palette
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val week = androidx.compose.runtime.remember(ctx) { runCatching { com.purrsi.feature.pet.DexPetDay.week(ctx) }.getOrNull() }
+    val today = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK)
+    // Calendar: Sunday = 1 … Saturday = 7; the strip is Monday-first, as the app's own week is.
+    val todayIdx = (today + 5) % 7
+    val care = week?.map { it.pets + it.focusMinutes } ?: List(7) { 0 }
+    val peak = (care.maxOrNull() ?: 0).coerceAtLeast(1)
+    Column(
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = 104.dp)
+            .skinSurface(skin, SkinRole.TILE).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            if (s.isFa) "مسیر هفته" else "WEEK TRACK",
+            color = p.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp, fontFamily = skinMono(skin)
+        )
+        Box(Modifier.fillMaxWidth().height(38.dp)) {
+            // the track itself
+            Box(
+                Modifier.fillMaxWidth().height(2.dp).align(Alignment.CenterStart)
+                    .background(p.accent.copy(alpha = 0.45f))
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                care.forEachIndexed { i, v ->
+                    val h = (10 + 22f * (v.toFloat() / peak)).dp
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.width(6.dp).height(h).clip(RoundedCornerShape(50))
+                            .background(if (i == todayIdx) p.accent2 else p.primary))
+                    }
+                }
+            }
+            // the sun rides today
+            Box(
+                Modifier.align(Alignment.TopCenter).offset(x = ((todayIdx - 3) * 40).dp)
+                    .size(14.dp).clip(RoundedCornerShape(50)).background(p.accent2)
+            )
+        }
+        Text(
+            if (s.isFa) "امروز · روز ${DexBidi.num(todayIdx + 1, true)} از هفته" else "today · day ${todayIdx + 1} of the week",
+            color = p.muted, fontSize = 10.sp, fontFamily = skinMono(skin)
+        )
+    }
+}
+
+/**
  * Every layout above stops after its own content, which left the bottom half of the screen empty on
  * the shorter ones. This block fills it with something that belongs to the skin instead of padding:
  * a terminal log for MATRIX, petal notes for SAKURA, a heat log for EMBER, a weekly tide chart for
@@ -406,13 +499,28 @@ private fun ColumnScope.SkinFiller(skin: DexSkin, s: DexHomeState) {
                 if (s.focusActive) "focus=running ${s.focusRemainingSecs}s" else "focus=idle",
                 "skin=matrix  v=1.6.0"
             )
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                rows.forEach { line ->
+            // 2.1.4 — the four rows were the whole visible block, so MATRIX still ended ~8-15% above the dock
+            // and read as a half-empty terminal. The log grows into a real console panel: the same mono rows,
+            // inside the theme's surface, with one more real line (the day's care) and a prompt cursor.
+            Column(
+                Modifier.fillMaxWidth().defaultMinSize(minHeight = 128.dp)
+                    .skinSurface(DexSkin.MATRIX, SkinRole.TILE).padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                val mxCtx = androidx.compose.ui.platform.LocalContext.current
+                val mxDay = androidx.compose.runtime.remember(mxCtx) { com.purrsi.feature.pet.DexPetDay.today(mxCtx) }
+                (rows + listOf(
+                    "pets=${mxDay.petsToday}  streak=${mxDay.streakDays}d",
+                    "mem=$(if (s.catInsideNotch) "island" else "stage")  live=${if (s.live) "on" else "off"}"
+                )).forEach { line ->
                     Text(
                         "  $line", color = p.muted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         fontFamily = skinMono(DexSkin.MATRIX), modifier = Modifier.fillMaxWidth()
                     )
                 }
+                Text(
+                    "  > _", color = p.primaryGlow, fontSize = 10.sp, fontFamily = skinMono(DexSkin.MATRIX)
+                )
             }
         }
         DexSkin.SAKURA -> {
@@ -436,6 +544,10 @@ private fun ColumnScope.SkinFiller(skin: DexSkin, s: DexHomeState) {
                     Text(note, color = p.text.copy(alpha = 0.85f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
+            // 2.1.4 — SAKURA was the emptiest screen of the thirteen (9% of the phone blank above the dock).
+            // The two notes are the "today" line; the week was missing, so it gets the theme's own block: seven
+            // petals, one per day of the real week, filled where the app actually has care recorded.
+            SakuraWeekPetals(s)
         }
         DexSkin.EMBER -> {
             Column(Modifier.fillMaxWidth().defaultMinSize(minHeight = 96.dp).skinSurface(DexSkin.EMBER, SkinRole.TILE).padding(horizontal = 14.dp, vertical = 12.dp),
