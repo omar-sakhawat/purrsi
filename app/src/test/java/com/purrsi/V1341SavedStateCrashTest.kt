@@ -26,6 +26,7 @@ import org.robolectric.shadows.ShadowSettings
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], application = DexApplication::class)
+@Category(com.purrsi.SlowRobolectricTest::class)
 class V1341SavedStateCrashTest {
 
     @Before fun installTestKeystore() = TestSecretBox.install()

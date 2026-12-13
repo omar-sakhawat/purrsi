@@ -34,6 +34,7 @@ import java.time.LocalDate
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = DexApplication::class, qualifiers = "w392dp-h850dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Category(com.purrsi.SlowRobolectricTest::class)
 class V1310FaithScreenshotTest {
     @get:Rule val compose = createEmptyComposeRule()
 

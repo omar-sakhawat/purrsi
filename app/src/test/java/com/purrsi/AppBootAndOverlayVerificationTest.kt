@@ -51,6 +51,7 @@ import javax.crypto.spec.SecretKeySpec
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34, 35], application = DexApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Category(com.purrsi.SlowRobolectricTest::class)
 class AppBootAndOverlayVerificationTest {
 
     @Before

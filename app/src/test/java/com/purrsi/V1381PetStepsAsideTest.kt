@@ -6,6 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -14,6 +15,7 @@ import org.robolectric.shadows.ShadowLooper
 /** v13.8.1 — the floating pet hides while the main app (hero Purrsi) is on screen. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = DexApplication::class)
+@Category(com.purrsi.SlowRobolectricTest::class)
 class V1381PetStepsAsideTest {
 
     @Test

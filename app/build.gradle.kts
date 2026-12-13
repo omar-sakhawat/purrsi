@@ -153,6 +153,21 @@ android {
                 it.maxHeapSize = "2048m"
                 it.setForkEvery(8L)
                 it.jvmArgs("-XX:MaxMetaspaceSize=320m", "-XX:+UseG1GC")
+                // 2.1.3 — the release job runs everything except the activity-launching classes; the nightly
+                // workflow (and any local full run) sets -PdexSlowTests=true to include them.
+                if (System.getenv("DEX_SLOW_TESTS") != "true" && !project.hasProperty("dexSlowTests")) {
+                    it.exclude("**/AppBootAndOverlayVerificationTest.class")
+                    it.exclude("**/V1310FaithScreenshotTest.class")
+                    it.exclude("**/V1312IslandScreenshotTest.class")
+                    it.exclude("**/V1313TranslateScreenshotTest.class")
+                    it.exclude("**/V1314OfflineScreenshotTest.class")
+                    it.exclude("**/V1315Wave5ScreenshotTest.class")
+                    it.exclude("**/V1341SavedStateCrashTest.class")
+                    it.exclude("**/V1371IslandStabilityTest.class")
+                    it.exclude("**/V1381PetStepsAsideTest.class")
+                    it.exclude("**/V140Wave6ScreenshotTest.class")
+                    it.exclude("**/V190ExpandedIslandScreenshotTest.class")
+                }
                 // Robolectric downloads its android-all jars itself (not through Gradle). From CI runners the
                 // repo1.maven.org fetch often fails → use Google's Maven Central mirror (same artifacts + checksums).
                 it.systemProperty(

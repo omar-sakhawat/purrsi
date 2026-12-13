@@ -42,6 +42,7 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = DexApplication::class, qualifiers = "w392dp-h1600dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Category(com.purrsi.SlowRobolectricTest::class)
 class V140Wave6ScreenshotTest {
     @get:Rule val compose = createEmptyComposeRule()
 
