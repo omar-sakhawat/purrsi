@@ -403,7 +403,7 @@ private fun ColumnScope.SakuraWeekPetals(s: DexHomeState) {
     val p = DexSkin.SAKURA.palette
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val week = androidx.compose.runtime.remember(ctx) { runCatching { com.purrsi.feature.pet.DexPetDay.week(ctx) }.getOrNull() }
-    val days = week?.map { it.pets > 0 || it.focusMinutes > 0 } ?: List(7) { false }
+    val days = week?.map { it.petsToday > 0 || it.focusMinutesToday > 0 } ?: List(7) { false }
     val labels = if (s.isFa) listOf("ش", "ی", "د", "س", "چ", "پ", "ج") else listOf("S", "M", "T", "W", "T", "F", "S")
     Column(
         Modifier.fillMaxWidth().defaultMinSize(minHeight = 92.dp)
@@ -443,7 +443,7 @@ private fun ColumnScope.SynthHorizonDeck(skin: DexSkin, s: DexHomeState) {
     val today = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK)
     // Calendar: Sunday = 1 … Saturday = 7; the strip is Monday-first, as the app's own week is.
     val todayIdx = (today + 5) % 7
-    val care = week?.map { it.pets + it.focusMinutes } ?: List(7) { 0 }
+    val care = week?.map { it.petsToday + it.focusMinutesToday } ?: List(7) { 0 }
     val peak = (care.maxOrNull() ?: 0).coerceAtLeast(1)
     Column(
         Modifier.fillMaxWidth().defaultMinSize(minHeight = 104.dp)
@@ -509,9 +509,11 @@ private fun ColumnScope.SkinFiller(skin: DexSkin, s: DexHomeState) {
             ) {
                 val mxCtx = androidx.compose.ui.platform.LocalContext.current
                 val mxDay = androidx.compose.runtime.remember(mxCtx) { com.purrsi.feature.pet.DexPetDay.today(mxCtx) }
+                val mem = if (s.catInsideNotch) "island" else "stage"
+                val live = if (s.live) "on" else "off"
                 (rows + listOf(
                     "pets=${mxDay.petsToday}  streak=${mxDay.streakDays}d",
-                    "mem=$(if (s.catInsideNotch) "island" else "stage")  live=${if (s.live) "on" else "off"}"
+                    "mem=$mem  live=$live"
                 )).forEach { line ->
                     Text(
                         "  $line", color = p.muted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
