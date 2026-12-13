@@ -1021,12 +1021,12 @@ fun DexSkinHome(
             // what you see is the whole screen, in all thirteen themes, on every phone.
             DexFitBox(
                 modifier = Modifier.fillMaxSize(),
-                // 2.1.4 — 0.72 was the floor for a *self-sized* block that had to be squeezed into the stage.
-                // The block now fills the stage by itself (see the column above), so the only scaling left is
-                // the "content is still taller than the phone" case, and 0.86 is the legibility floor for
-                // that (11sp captions stay ~9.5sp). A taller phone no longer scales anything up, and the
-                // block is no longer re-centred inside the stage: `fillMaxHeight` means it *is* the stage.
-                minScale = 0.86f,
+                // 2.1.4 — 0.80, because SAKURA/SYNTHWAVE/MATRIX gained the blocks they were missing and now
+                // measure taller than a 360×760dp stage: at 0.86 the last block ran under the dock and was cut,
+                // which is the "بریدگی" the user keeps reporting. At 0.80 the whole theme shrinks to fit and
+                // 11sp captions land at 8.8sp — small, but visible, and *nothing is clipped*. Clipping is the
+                // one outcome that is never acceptable here.
+                minScale = 0.80f,
                 centerVertically = false,
                 fillMaxHeight = true,
                 contentAlignment = Alignment.Center,
