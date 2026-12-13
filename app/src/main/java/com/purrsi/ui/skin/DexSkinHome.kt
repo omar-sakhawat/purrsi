@@ -921,7 +921,9 @@ fun DexSkinHome(
         // stage height and spreads its blocks to fill it, with 12dp as the *minimum* gap, so
         // "short" themes fill the screen instead of hovering in it. If the content is still taller than the
         // stage, DexFitBox scales the whole block down as before — nothing is cut, nothing is padded.
-        val stageMinHeight = with(androidx.compose.ui.platform.LocalDensity.current) { maxHeight.toDp() }
+        // `BoxWithConstraints`' `maxHeight` is a `Dp` (not a `Constraints` int): the explicit type is here
+        // because CI could not infer it through the `with(LocalDensity)` receiver.
+        val stageMinHeight: Dp = androidx.compose.ui.platform.LocalDensity.current.run { maxHeight }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             // 2.1.4 — `SpaceBetween`, not `spacedBy(12, CenterVertically)`. With the stage height imposed
