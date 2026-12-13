@@ -76,7 +76,7 @@ def _call(token: str, method: str, payload: dict | None = None, files: dict | No
         return parsed
 
 
-def _post_multipart(url: str, fields: dict, file_field: str, path: str) -> dict:
+def _post_multipart(url: str, fields: dict, file_field: str, path: str, extra_files: dict | None = None) -> dict:
     """Stream the file as a real multipart body.
 
     2.0.0 — the previous version built the body in memory as `bytes` and then mutated it in a loop
@@ -95,8 +95,23 @@ def _post_multipart(url: str, fields: dict, file_field: str, path: str) -> dict:
         f"--{boundary}\r\nContent-Disposition: form-data; name=\"{file_field}\"; filename=\"{name}\"\r\n"
         f"Content-Type: {ctype}\r\n\r\n"
     ).encode()
+    # 2.1.4 — `sendMediaGroup` attaches several files in one multipart body, each by its own field name
+    # (`attach://p0`, `attach://p1`, …). They are appended after the primary file.
     tail = f"\r\n--{boundary}--\r\n".encode()
-    length = len(head) + size + len(tail)
+    extra_parts: list[bytes] = []
+    extra_payload = 0
+    if extra_files:
+        extra_heads = []
+        for field, fpath in extra_files.items():
+            fname = os.path.basename(fpath)
+            ftype = mimetypes.guess_type(fname)[0] or "application/octet-stream"
+            extra_heads.append((
+                f"\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"{field}\"; filename=\"{fname}\"\r\n"
+                f"Content-Type: {ftype}\r\n\r\n"
+            ).encode())
+            extra_payload += len(extra_heads[-1]) + os.path.getsize(fpath)
+        extra_parts = extra_heads
+    length = len(head) + size + len(tail) + extra_payload
 
     last = None
     for attempt in range(3):
@@ -110,7 +125,15 @@ def _post_multipart(url: str, fields: dict, file_field: str, path: str) -> dict:
             with open(path, "rb") as fh:
                 for chunk in iter(lambda: fh.read(1 << 20), b""):
                     conn.send(chunk)
-            conn.send(tail)
+            if extra_files:
+                for part, (field, fpath) in zip(extra_parts, extra_files.items()):
+                    conn.send(part)
+                    with open(fpath, "rb") as fh:
+                        for chunk in iter(lambda: fh.read(1 << 20), b""):
+                            conn.send(chunk)
+                conn.send(tail)
+            else:
+                conn.send(tail)
             resp = conn.getresponse()
             raw = resp.read().decode()
             conn.close()
@@ -164,7 +187,43 @@ def main() -> int:
 
     text = build_text(args.status, args.title, body, args.file or None)
 
+    # 2.1.4 — a *contact sheet* built in CI was fragile (it needed pillow at runtime and, when the import
+    # failed, the build sent no picture at all — which is how "عکس وجود ندارد" happened twice). The images
+    # themselves are just sent: `sendMediaGroup` renders up to ten of them as one album in the chat.
     photos = [p for p in args.photo if p and os.path.exists(p)]
+    photos.sort(key=lambda f: os.path.getsize(f))
+    if len(photos) > 1:
+        ok = 0
+        for start in range(0, len(photos), 10):
+            chunk = photos[start:start + 10]
+            media = []
+            files = {}
+            for i, photo in enumerate(chunk):
+                key = f"p{start + i}"
+                files[key] = photo
+                entry = {"type": "photo", "media": f"attach://{key}"}
+                if start == 0 and i == 0:
+                    entry["caption"] = text[:1024]
+                media.append(entry)
+            res = _post_multipart(
+                f"/bot{token}/sendMediaGroup",
+                {"chat_id": chat, "media": json.dumps(media)},
+                "file",
+                chunk[0],
+                extra_files=files,
+            )
+            if res.get("ok"):
+                ok += len(chunk)
+            else:
+                print(f"[telegram] album failed: {res.get('description')}", file=sys.stderr)
+        if ok:
+            print(f"[telegram] sent {ok} photo(s) as album(s)")
+            if len(text) > 1024:
+                _call(token, "sendMessage", {"chat_id": chat, "text": text[:MAX_TEXT], "disable_web_page_preview": True})
+            if not args.file:
+                return 0
+        photos = []
+
     if photos:
         sent = 0
         for photo in photos:
