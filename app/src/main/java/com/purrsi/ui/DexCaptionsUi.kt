@@ -77,12 +77,12 @@ fun DexCaptionBubble(state: CaptionState, isFa: Boolean, modifier: Modifier = Mo
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier.clip(RoundedCornerShape(5.dp)).background(CapTeal).padding(horizontal = 5.dp, vertical = 1.dp)
-            ) { Text("CC", color = Color(0xFF04201C), fontSize = 9.sp, fontWeight = FontWeight.Black) }
+            ) { Text("CC", color = Color(0xFF04201C), fontSize = 11.sp, fontWeight = FontWeight.Black) }
             Spacer(Modifier.width(7.dp))
             Text(
                 text = if (state.source == CaptionSource.MEDIA) (if (isFa) "صدای گوشی" else "Phone audio")
                 else (if (isFa) "میکروفون" else "Microphone"),
-                color = CapMuted, fontSize = 10.sp, style = font
+                color = CapMuted, fontSize = 11.sp, style = font
             )
             Spacer(Modifier.width(6.dp))
             Box(
@@ -91,7 +91,7 @@ fun DexCaptionBubble(state: CaptionState, isFa: Boolean, modifier: Modifier = Mo
                     .background(if (state.hearing || state.busy) CapTeal else CapMuted.copy(alpha = 0.45f))
             )
             Spacer(Modifier.weight(1f))
-            Text(if (isFa) "ضربه = بستن" else "tap = close", color = CapMuted.copy(alpha = 0.7f), fontSize = 9.sp, style = font)
+            Text(if (isFa) "ضربه = بستن" else "tap = close", color = CapMuted.copy(alpha = 0.7f), fontSize = 11.sp, style = font)
         }
         Spacer(Modifier.height(5.dp))
         val last = state.last
@@ -158,7 +158,7 @@ fun DexLiveCaptionsCard(isFa: Boolean) {
                 if (isFa) "زیرنویس زنده" else "Live captions",
                 color = DexTextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)
             )
-            Text(if (isFa) "رایگان" else "FREE", color = DexTealDot, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Text(if (isFa) "رایگان" else "FREE", color = DexTealDot, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(6.dp))
         Text(
@@ -222,7 +222,7 @@ fun DexLiveCaptionsCard(isFa: Boolean) {
             ) {
                 st.lines.takeLast(3).forEach { l ->
                     Column {
-                        if (l.translated.isNotBlank()) Text(l.original, color = DexTextMuted, fontSize = 10.5.sp, lineHeight = 15.sp, style = style)
+                        if (l.translated.isNotBlank()) Text(l.original, color = DexTextMuted, fontSize = 11.sp, lineHeight = 15.sp, style = style)
                         Text(l.translated.ifBlank { l.original }, color = DexTextPrimary, fontSize = 13.sp, lineHeight = 19.sp, style = style)
                     }
                 }
@@ -238,7 +238,7 @@ fun DexLiveCaptionsCard(isFa: Boolean) {
             Text(
                 if (isFa) "صدای ویدیو به اندروید ۱۰+ و یک بار تأیید «شروع ضبط» نیاز دارد؛ بعضی برنامه‌ها اجازه نمی‌دهند."
                 else "Video audio needs Android 10+ and a one-time \"start recording\" consent; some apps block it.",
-                color = DexTextMuted.copy(alpha = 0.8f), fontSize = 9.5.sp, lineHeight = 14.sp, style = style
+                color = DexTextMuted.copy(alpha = 0.8f), fontSize = 11.sp, lineHeight = 14.sp, style = style
             )
         }
     }

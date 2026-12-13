@@ -102,13 +102,13 @@ fun DexSkinDayStrip(
                     Spacer(Modifier.width(6.dp))
                     Text(
                         (if (isFa) "${d.streakDays} روز" else "${d.streakDays}d"),
-                        color = accent, fontSize = 10.sp, fontWeight = FontWeight.Black
+                        color = accent, fontSize = 11.sp, fontWeight = FontWeight.Black
                     )
                 }
             }
             Spacer(Modifier.height(2.dp))
             Text(
-                line, color = fg.copy(alpha = 0.78f), fontSize = 10.sp, maxLines = 2,
+                line, color = fg.copy(alpha = 0.78f), fontSize = 11.sp, maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
         }

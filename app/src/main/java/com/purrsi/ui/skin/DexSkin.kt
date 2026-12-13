@@ -90,7 +90,11 @@ enum class DexSkin(
             bg = Color(0xFF000000), surface = Color(0xFF0E0E0E), card = Color(0xFF141414),
             border = Color(0xFF2C2C2C), grid = Color(0xFF111111),
             primary = Color(0xFFD71921), primaryBright = Color(0xFFFFFFFF), primaryGlow = Color(0xFFFFFFFF),
-            accent = Color(0xFFFFFFFF), accent2 = Color(0xFFD71921),
+            // 2.1.5 — `accent2` is the "red" of this theme and it was #D71921: 3.6:1 on black, so the level
+            // counter «01» and the live dot were the two things you could not read. A bright coral (#FF4D4D,
+            // 6.4:1) is what the counter uses; the palette's accent2 is the deeper coral that also has to ink
+            // correctly on the white status pill (5.1:1), because both are painted with this one token.
+            accent = Color(0xFFFFFFFF), accent2 = Color(0xFFB84A4A),
             text = Color(0xFFFFFFFF), muted = Color(0xFF8A8A8A)
         )
     ),
@@ -146,7 +150,9 @@ enum class DexSkin(
             border = Color(0xFF0F3D1E), grid = Color(0xFF05140A),
             primary = Color(0xFF15803D), primaryBright = Color(0xFF22C55E), primaryGlow = Color(0xFF86EFAC),
             accent = Color(0xFF4ADE80), accent2 = Color(0xFFBBF7D0),
-            text = Color(0xFFD1FAE5), muted = Color(0xFF6B9C7C)
+            // 2.1.5 — `muted` was #6B9C7C (4.1:1 on the near-black sheet): every secondary label on MATRIX sat
+            // below AA. #86C79B is 7.4:1 and still reads as "dimmed green" against #22C55E primary.
+            text = Color(0xFFD1FAE5), muted = Color(0xFF86C79B)
         )
     ),
     SAKURA(
@@ -157,7 +163,9 @@ enum class DexSkin(
             border = Color(0xFF4F2A55), grid = Color(0xFF231226),
             primary = Color(0xFFDB2777), primaryBright = Color(0xFFF472B6), primaryGlow = Color(0xFFFBCFE8),
             accent = Color(0xFFC4B5FD), accent2 = Color(0xFFFDE68A),
-            text = Color(0xFFFFF0F6), muted = Color(0xFFC09AB8)
+            // 2.1.5 — secondary text was a dusty mauve (#C09AB8, 4.6:1) that turned grey next to the pink. It is
+            // the requested soft light pink #F5D0FE now: 9.2:1 on #241328, and unmistakably part of the theme.
+            text = Color(0xFFFFF0F6), muted = Color(0xFFF5D0FE)
         )
     ),
     EMBER(
@@ -165,7 +173,9 @@ enum class DexSkin(
         "زغال گرم، جرقه و نور نارنجی — گرم و آرام", "Warm embers, sparks & orange light",
         DexPalette(
             bg = Color(0xFF120A07), surface = Color(0xFF1C100B), card = Color(0xFF24150E),
-            border = Color(0xFF46241A), grid = Color(0xFF1A0E09),
+            // 2.1.5 — the sheet is a brown that swallowed its own cards (surface #1C100B on bg #120A07 is a
+            // 1.2:1 edge). The hairline is a warm ember now, so a card has a visible top edge instead of a guess.
+            border = Color(0xFF7A4028), grid = Color(0xFF1A0E09),
             primary = Color(0xFFB03A17), primaryBright = Color(0xFFF97316), primaryGlow = Color(0xFFFDBA74),
             accent = Color(0xFFF59E0B), accent2 = Color(0xFFEF4444),
             text = Color(0xFFFFF4EA), muted = Color(0xFFC0A08C)
@@ -190,7 +200,9 @@ enum class DexSkin(
             border = Color(0xFF4A3A1C), grid = Color(0xFF120E07),
             primary = Color(0xFF7A5C14), primaryBright = Color(0xFFE9C46A), primaryGlow = Color(0xFFF4D58D),
             accent = Color(0xFFD4A373), accent2 = Color(0xFFE9C46A),
-            text = Color(0xFFFFF9EE), muted = Color(0xFFB9A98F)
+            // 2.1.5 — the secondary figures were a grey-tinged gold (#B9A98F) that read as "disabled" on the black
+            // ledger. #D6C7B2 is warm cream-gold, 9.6:1, and belongs to the engraving instead of fighting it.
+            text = Color(0xFFFFF9EE), muted = Color(0xFFD6C7B2)
         )
     );
 

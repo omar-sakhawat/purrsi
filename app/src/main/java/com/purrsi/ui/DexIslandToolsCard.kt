@@ -100,7 +100,7 @@ fun DexIslandToolsCard(isFa: Boolean) {
                 Text(if (isFa) "ابزارهای جزیره" else "Island tools", color = DexTextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Text(
                     if (isFa) "تایمر، کرنومتر، دانلود و مسیریابی روی جزیره" else "Timer, stopwatch, downloads and navigation on the island",
-                    color = DexTextMuted, fontSize = 10.sp, style = style
+                    color = DexTextMuted, fontSize = 11.sp, style = style
                 )
             }
         }
@@ -200,7 +200,7 @@ fun DexIslandToolsCard(isFa: Boolean) {
         Text(
             if (isFa) "روی جزیره: یک ضربه = مکث یا ادامه، نگه داشتن = توقف. می‌توانی به پرسی هم بگویی «تایمر ۱۰ دقیقه بذار»."
             else "On the island: tap = pause / resume, hold = stop. You can also tell Purrsi \"set a 10 minute timer\".",
-            color = DexTextMuted.copy(alpha = 0.85f), fontSize = 9.5.sp, style = style
+            color = DexTextMuted.copy(alpha = 0.85f), fontSize = 11.sp, style = style
         )
 
         // ------------------------------------------------------------------ live activities
@@ -224,13 +224,13 @@ fun DexIslandToolsCard(isFa: Boolean) {
                 Text(
                     if (isFa) "✓ دسترسی اعلان‌ها روشن است. پیشرفت دانلود و پیچ بعدی مسیر خودکار روی جزیره می‌آید."
                     else "✓ Notification access is on. Download progress and the next turn appear on the island automatically.",
-                    color = DexTealDot, fontSize = 10.sp, style = style
+                    color = DexTealDot, fontSize = 11.sp, style = style
                 )
             } else {
                 Text(
                     if (isFa) "برای این دو، پرسی باید اعلان‌ها را ببیند (فقط روی گوشی خودت، چیزی ارسال نمی‌شود)."
                     else "For these, Purrsi needs notification access (stays on your phone, nothing is sent).",
-                    color = DexTextMuted, fontSize = 10.sp, style = style
+                    color = DexTextMuted, fontSize = 11.sp, style = style
                 )
                 Spacer(Modifier.height(5.dp))
                 TChip(if (isFa) "دادن دسترسی اعلان‌ها" else "Grant notification access", true) {

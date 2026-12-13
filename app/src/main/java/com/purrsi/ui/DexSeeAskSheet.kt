@@ -188,7 +188,7 @@ fun DexSeeAskSheet(
                 )
                 Text(
                     java.text.SimpleDateFormat("d MMM · HH:mm", java.util.Locale.getDefault()).format(java.util.Date(shot.at)),
-                    color = dexInk().copy(alpha = 0.45f), fontSize = 9.sp
+                    color = dexInk().copy(alpha = 0.45f), fontSize = 11.sp
                 )
             }
         }

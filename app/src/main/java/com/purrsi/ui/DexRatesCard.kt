@@ -106,11 +106,11 @@ fun DexRatesCard(isFa: Boolean) {
                     r.dab.isNotEmpty() -> if (isFa) "د افغانستان بانک (رسمی)" + (r.dabDate?.let { "، $it" } ?: "") else "Da Afghanistan Bank (official)" + (r.dabDate?.let { " · $it" } ?: "")
                     else -> if (isFa) "نرخ جهانی روزانه" else "Daily global rates"
                 }
-                if (src.isNotEmpty()) Text(src, color = DexTextMuted, fontSize = 10.sp, style = style)
+                if (src.isNotEmpty()) Text(src, color = DexTextMuted, fontSize = 11.sp, style = style)
                 // v13.14: how old the saved rates are (they keep working offline)
                 val netOnline by com.purrsi.net.DexConnectivity.online.collectAsState()
                 if (r != null) dexAgeLabel(r.fetchedAtMs, System.currentTimeMillis(), isFa, netOnline, freshMs = 6 * 3_600_000L)?.let {
-                    Text(it, color = DexTextMuted, fontSize = 10.sp, style = style)
+                    Text(it, color = DexTextMuted, fontSize = 11.sp, style = style)
                 }
             }
             RChip(if (loading) "…" else "↻", false) { if (!loading) nonce++ }
@@ -129,7 +129,7 @@ fun DexRatesCard(isFa: Boolean) {
 
         // ---- base chooser + list
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(if (isFa) "بر حسب:" else "In:", color = DexTextMuted, fontSize = 10.5.sp)
+            Text(if (isFa) "بر حسب:" else "In:", color = DexTextMuted, fontSize = 11.sp)
             Spacer(Modifier.width(6.dp))
             listOf("AFN", "IRT", "USD").forEach { c ->
                 RChip(DexRatesRepo.byCode(c).name(isFa), base == c) { base = c }
@@ -162,7 +162,7 @@ fun DexRatesCard(isFa: Boolean) {
                         Text(
                             if (isFa) "خرید ${DexRatesRepo.fmt(q.buy, true)}، فروش ${DexRatesRepo.fmt(q.sell, true)}"
                             else "buy ${DexRatesRepo.fmt(q.buy, false)} · sell ${DexRatesRepo.fmt(q.sell, false)}",
-                            color = DexTextMuted, fontSize = 9.5.sp, style = style
+                            color = DexTextMuted, fontSize = 11.sp, style = style
                         )
                     }
                 }
@@ -219,13 +219,13 @@ fun DexRatesCard(isFa: Boolean) {
                 )
             }
             Spacer(Modifier.height(6.dp))
-            Text(if (isFa) "از:" else "From:", color = DexTextMuted, fontSize = 10.5.sp)
+            Text(if (isFa) "از:" else "From:", color = DexTextMuted, fontSize = 11.sp)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 DexRatesRepo.currencies.forEach { c -> RChip(c.name(isFa), from == c.code) { from = c.code } }
             }
             Spacer(Modifier.height(4.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(if (isFa) "به:" else "To:", color = DexTextMuted, fontSize = 10.5.sp, modifier = Modifier.weight(1f))
+                Text(if (isFa) "به:" else "To:", color = DexTextMuted, fontSize = 11.sp, modifier = Modifier.weight(1f))
                 RChip("⇅", false) { val t = from; from = to; to = t }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -250,12 +250,12 @@ fun DexRatesCard(isFa: Boolean) {
                 "Afghani uses official bank rates; exchangers may differ slightly. " +
                     if (DexRatesRepo.irtIsMarket(r)) "Toman uses Iran's free-market rate." else "Toman currently uses the official rate."
             },
-            color = DexTextMuted.copy(alpha = 0.8f), fontSize = 9.5.sp, style = style
+            color = DexTextMuted.copy(alpha = 0.8f), fontSize = 11.sp, style = style
         )
         if (failed) {
             Text(
                 if (isFa) "به‌روزرسانی نشد، نرخ ذخیره‌شدهٔ قبلی نشان داده می‌شود." else "Refresh failed, showing the saved rates.",
-                color = DexTextMuted, fontSize = 9.5.sp, style = style
+                color = DexTextMuted, fontSize = 11.sp, style = style
             )
         }
     }

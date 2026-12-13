@@ -81,7 +81,7 @@ internal fun W5Header(title: String, trailing: String? = null, style: TextStyle)
         if (trailing != null) {
             Spacer(Modifier.width(10.dp))
             Text(
-                trailing, color = DexTextPrimary, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, style = style,
+                trailing, color = DexTextPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold, style = style,
                 modifier = Modifier.clip(dexShape(8.dp)).background(DexCard).border(dexStroke(), DexBorder, dexShape(8.dp))
                     .padding(horizontal = 8.dp, vertical = 2.dp)
             )
@@ -181,7 +181,7 @@ fun DexMorningBriefCard(isFa: Boolean, onAiBrief: () -> Unit = {}) {
                 BriefPlay.TEXT_ONLY -> if (isFa) "فقط متن" else "Text only"
                 BriefPlay.IDLE -> ""
             }
-            if (state.isNotBlank()) Text(state, color = DexTealDot, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, style = style)
+            if (state.isNotBlank()) Text(state, color = DexTealDot, fontSize = 11.sp, fontWeight = FontWeight.Bold, style = style)
         }
     }
 }
@@ -255,14 +255,14 @@ fun DexNotifDigestCard(isFa: Boolean, onSmartSummary: (String) -> Unit = {}) {
                                 val names = g.senders.take(4).joinToString(if (isFa) "، " else ", ") + if (g.senders.size > 4) (if (isFa) " و …" else " …") else ""
                                 Text(
                                     if (g.messaging) (if (isFa) "از $names" else "from $names") else names,
-                                    color = DexTextMuted, fontSize = 10.5.sp, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis
+                                    color = DexTextMuted, fontSize = 11.sp, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
                         Spacer(Modifier.width(6.dp))
                         Text(
                             if (isFa) "بی‌اهمیت" else "Mute",
-                            color = DexTextMuted, fontSize = 10.sp, style = style,
+                            color = DexTextMuted, fontSize = 11.sp, style = style,
                             modifier = Modifier
                                 .clip(dexShape(8.dp))
                                 .border(dexStroke(), DexBorder, dexShape(8.dp))
@@ -285,7 +285,7 @@ fun DexNotifDigestCard(isFa: Boolean, onSmartSummary: (String) -> Unit = {}) {
         }
         if (muted.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
-            Text(if (isFa) "بی‌اهمیت‌ها (برای برگرداندن بزن):" else "Muted (tap to restore):", color = DexTextMuted, fontSize = 10.5.sp, style = style)
+            Text(if (isFa) "بی‌اهمیت‌ها (برای برگرداندن بزن):" else "Muted (tap to restore):", color = DexTextMuted, fontSize = 11.sp, style = style)
             Spacer(Modifier.height(4.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 muted.forEach { pkg -> W5Chip("✕ " + DexNotifDigest.labelFor(context, pkg), false, style) { DexNotifDigest.unmute(context, pkg) } }

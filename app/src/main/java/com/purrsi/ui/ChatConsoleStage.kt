@@ -498,7 +498,7 @@ internal fun ChatBubbleItem(msg: ChatMessage, isFa: Boolean) {
                     Text(
                         text = if (isFa) "تصویر پیوست‌شده" else "Attached image",
                         color = DexTealDot,
-                        fontSize = 10.sp
+                        fontSize = 11.sp
                     )
                 }
             }
@@ -565,7 +565,7 @@ internal fun ChatBubbleItem(msg: ChatMessage, isFa: Boolean) {
                         Text(
                             text = if (isFa) "کپی" else "Copy",
                             color = DexTextMuted,
-                            fontSize = 10.sp
+                            fontSize = 11.sp
                         )
                     }
 
@@ -593,7 +593,7 @@ internal fun ChatBubbleItem(msg: ChatMessage, isFa: Boolean) {
                                 Text(
                                     text = src.domain.ifBlank { src.title }.take(24),
                                     color = DexTextPrimary,
-                                    fontSize = 10.sp,
+                                    fontSize = 11.sp,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )

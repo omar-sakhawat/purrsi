@@ -139,13 +139,13 @@ fun DexScreenSeeCard(isFa: Boolean) {
                 SeePhase.THINKING -> if (isFa) "دارم نگاه می‌کنم…" else "Looking…"
                 else -> ""
             }
-            if (phase.isNotBlank()) Text(phase, color = DexTealDot, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, style = style)
+            if (phase.isNotBlank()) Text(phase, color = DexTealDot, fontSize = 11.sp, fontWeight = FontWeight.Bold, style = style)
         }
         if (st.phase == SeePhase.DONE && st.answer.isNotBlank()) {
             Spacer(Modifier.height(8.dp))
             Text(
                 (if (isFa) "آخرین جواب" else "Last answer") + (if (st.route.isNotBlank()) (if (isFa) "، " else " · ") + st.route else ""),
-                color = DexTextMuted, fontSize = 10.5.sp, style = style
+                color = DexTextMuted, fontSize = 11.sp, style = style
             )
             Spacer(Modifier.height(4.dp))
             W6TextBox(st.answer, style, DexPurpleGlow.copy(alpha = 0.5f))
@@ -281,7 +281,7 @@ fun DexCameraTranslateCard(
             }
         }
         Spacer(Modifier.height(8.dp))
-        Text(if (isFa) "خط متن" else "Script", color = DexTextMuted, fontSize = 10.5.sp, style = style)
+        Text(if (isFa) "خط متن" else "Script", color = DexTextMuted, fontSize = 11.sp, style = style)
         Spacer(Modifier.height(4.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             W5Chip(if (isFa) "خودکار" else "Auto", script == OcrScript.AUTO, style) { script = OcrScript.AUTO }
@@ -289,7 +289,7 @@ fun DexCameraTranslateCard(
             W5Chip(if (isFa) "انگلیسی / لاتین" else "English / Latin", script == OcrScript.LATIN, style) { script = OcrScript.LATIN }
         }
         Spacer(Modifier.height(8.dp))
-        Text(if (isFa) "ترجمه به" else "Translate to", color = DexTextMuted, fontSize = 10.5.sp, style = style)
+        Text(if (isFa) "ترجمه به" else "Translate to", color = DexTextMuted, fontSize = 11.sp, style = style)
         Spacer(Modifier.height(4.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             DexCameraOcr.TARGETS.forEach { code ->
@@ -320,7 +320,7 @@ fun DexCameraTranslateCard(
             Text(
                 listOf(if (isFa) "متن خوانده‌شده" else "Text found", DexTranslate.langName(srcLang, isFa), engine)
                     .filter { it.isNotBlank() }.joinToString(if (isFa) "، " else " · "),
-                color = DexTextMuted, fontSize = 10.5.sp, style = style
+                color = DexTextMuted, fontSize = 11.sp, style = style
             )
             Spacer(Modifier.height(4.dp))
             BasicTextField(
@@ -338,7 +338,7 @@ fun DexCameraTranslateCard(
         }
         if (translation.isNotBlank()) {
             Spacer(Modifier.height(8.dp))
-            Text((if (isFa) "ترجمه به " else "Translation · ") + DexTranslate.langName(target, isFa), color = DexTextMuted, fontSize = 10.5.sp, style = style)
+            Text((if (isFa) "ترجمه به " else "Translation · ") + DexTranslate.langName(target, isFa), color = DexTextMuted, fontSize = 11.sp, style = style)
             Spacer(Modifier.height(4.dp))
             W6TextBox(translation, style, DexTealDot.copy(alpha = 0.55f))
             Spacer(Modifier.height(6.dp))
@@ -375,7 +375,7 @@ fun DexCameraTranslateCard(
                             pack.downloading -> (if (isFa) "در حال دانلود… " else "Downloading… ") + w6n((pack.progress * 100).toInt(), isFa) + (if (isFa) "٪" else "%")
                             else -> if (isFa) "اختیاری، ۸٫۹ مگابایت، یک بار" else "Optional, 8.9 MB, once"
                         },
-                        color = if (pack.installed) DexTealDot else DexTextMuted, fontSize = 10.5.sp, style = style
+                        color = if (pack.installed) DexTealDot else DexTextMuted, fontSize = 11.sp, style = style
                     )
                 }
                 when {
@@ -390,7 +390,7 @@ fun DexCameraTranslateCard(
                     Box(Modifier.fillMaxWidth(pack.progress.coerceIn(0.02f, 1f)).height(4.dp).clip(CircleShape).background(DexTealDot))
                 }
             }
-            pack.error?.let { Text(it, color = Color(0xFFF5A524), fontSize = 10.5.sp, style = style) }
+            pack.error?.let { Text(it, color = Color(0xFFF5A524), fontSize = 11.sp, style = style) }
         }
     }
 }
@@ -440,7 +440,7 @@ fun DexVoiceNotesCard(isFa: Boolean) {
         }
         error?.let {
             Spacer(Modifier.height(6.dp))
-            Text(it, color = Color(0xFFF5A524), fontSize = 10.5.sp, style = style)
+            Text(it, color = Color(0xFFF5A524), fontSize = 11.sp, style = style)
         }
         if (notes.size > 3) {
             Spacer(Modifier.height(8.dp))
@@ -534,9 +534,9 @@ private fun VoiceNoteRow(
                     fontWeight = FontWeight.SemiBold, style = style, maxLines = if (isOpen) 4 else 1, overflow = TextOverflow.Ellipsis
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(noteWhen(n.createdAt, isFa), color = DexTextMuted, fontSize = 10.sp, style = style)
+                    Text(noteWhen(n.createdAt, isFa), color = DexTextMuted, fontSize = 11.sp, style = style)
                     Spacer(Modifier.width(8.dp))
-                    Text(w6Clock(n.durationMs, isFa), color = DexTextMuted, fontSize = 10.sp)
+                    Text(w6Clock(n.durationMs, isFa), color = DexTextMuted, fontSize = 11.sp)
                 }
             }
             Text(
@@ -556,7 +556,7 @@ private fun VoiceNoteRow(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
                 if (n.text.isNotBlank()) MiniButton(if (isFa) "کپی متن" else "Copy text", onClick = onCopy)
                 if (n.status == NoteStatus.PENDING || n.status == NoteStatus.NO_TEXT) MiniButton(if (isFa) "ساخت دوبارهٔ متن" else "Make text again", onClick = onRetry)
-                if (n.engine.isNotBlank()) Text(n.engine, color = DexTextMuted, fontSize = 10.sp, modifier = Modifier.align(Alignment.CenterVertically))
+                if (n.engine.isNotBlank()) Text(n.engine, color = DexTextMuted, fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterVertically))
             }
         }
     }

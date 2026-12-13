@@ -159,7 +159,7 @@ fun DexHijriOccasionBlock(isFa: Boolean, city: DexCity, date: LocalDate) {
             Spacer(Modifier.height(8.dp))
             Text(
                 if (isFa) "تنظیم ماه قمری بر اساس رؤیت هلال در کشور شما:" else "Adjust lunar date to your local moon sighting:",
-                color = DexTextMuted, fontSize = 10.5.sp, style = style
+                color = DexTextMuted, fontSize = 11.sp, style = style
             )
             Spacer(Modifier.height(4.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -230,7 +230,7 @@ fun DexRamadanBlock(isFa: Boolean, city: DexCity, date: LocalDate) {
         }
         if (st.auto) {
             Spacer(Modifier.height(6.dp))
-            Text(if (isFa) "یادآور پیش از پایان سحری:" else "Reminder before sehri ends:", color = DexTextMuted, fontSize = 10.5.sp, style = style)
+            Text(if (isFa) "یادآور پیش از پایان سحری:" else "Reminder before sehri ends:", color = DexTextMuted, fontSize = 11.sp, style = style)
             Spacer(Modifier.height(4.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 DexRamadan.SEHRI_OPTIONS.forEach { m ->
@@ -242,7 +242,7 @@ fun DexRamadanBlock(isFa: Boolean, city: DexCity, date: LocalDate) {
             Spacer(Modifier.height(4.dp))
             Text(
                 if (isFa) "در ساعت آخر، شمارش سحری و افطار روی جزیره نشان داده می‌شود." else "The last hour before sehri ends / iftar counts down on the island.",
-                color = DexTextMuted.copy(alpha = 0.8f), fontSize = 9.5.sp, style = style
+                color = DexTextMuted.copy(alpha = 0.8f), fontSize = 11.sp, style = style
             )
         }
     }
@@ -408,7 +408,7 @@ fun DexQiblaDialog(isFa: Boolean, city: DexCity, onDismiss: () -> Unit) {
                 Spacer(Modifier.height(6.dp))
                 Text(
                     if (isFa) "بر اساس مختصات شهر انتخابی، بدون اینترنت و بدون GPS" else "From the selected city's coordinates · offline, no GPS",
-                    color = Color(0xFF7D8195), fontSize = 10.5.sp, style = style
+                    color = Color(0xFF7D8195), fontSize = 11.sp, style = style
                 )
                 Spacer(Modifier.height(18.dp))
                 Box(
@@ -520,7 +520,7 @@ fun DexTasbihCard(isFa: Boolean) {
             Text(
                 if (isFa) "تسبیحات بعد از نماز، مرحلهٔ ${faN(st.index + 1, true)} از ۳ (خودش می‌رود سراغ بعدی)"
                 else "After-prayer tasbih · step ${st.index + 1} of 3 (auto-advances)",
-                color = DexTextMuted, fontSize = 10.5.sp, style = style, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center
+                color = DexTextMuted, fontSize = 11.sp, style = style, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(8.dp))
         }
@@ -536,7 +536,7 @@ fun DexTasbihCard(isFa: Boolean) {
             Text(
                 if (isFa) "حالا داخل هر برنامه‌ای با هر لمس جزیره یکی اضافه می‌شود. برای باز کردن جزیره آن را به پایین بکش."
                 else "Now every tap on the island counts, in any app. Pull the island down to open it.",
-                color = DexTextMuted.copy(alpha = 0.85f), fontSize = 10.sp, style = style
+                color = DexTextMuted.copy(alpha = 0.85f), fontSize = 11.sp, style = style
             )
         }
     }

@@ -112,6 +112,13 @@ import java.util.Calendar
  * Space Mono); Persian always stays in Vazirmatn.
  */
 
+/**
+ * 2.1.5 — NOTHING's "one red". The theme is a dot matrix of black, white and a single red accent, so the red is a
+ * named token instead of a hex literal repeated in three composables: #FF4D4D is the coral that reads on black
+ * (6.4:1). The darker `palette.accent2` stays for the one place a red has to sit on white (the status pill).
+ */
+private val NothingCoral = Color(0xFFFF4D4D)
+
 object DexSkinFonts {
     val orbitron = FontFamily(
         Font(R.font.orbitron_var, FontWeight.Normal),
@@ -396,7 +403,7 @@ fun DexSkinHeader(
             ) { DexIconPaw(size = 20.dp, tint = Color.Black) }
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
                 GlitchTitle("PURRSI", if (cfg.screenWidthDp < 400) 24 else 30, listOf(Color(0xFFFCEE0A), Color(0xFF3DFFB0), Color(0xFFFF2A6D)))
-                Text("NEURAL COMPANION v${dexShortVersion()}", color = p.accent.copy(alpha = 0.75f), fontSize = 8.5.sp, letterSpacing = 3.sp, fontFamily = DexSkinFonts.mono)
+                Text("NEURAL COMPANION v${dexShortVersion()}", color = p.accent.copy(alpha = 0.75f), fontSize = 11.sp, letterSpacing = 3.sp, fontFamily = DexSkinFonts.mono)
             }
             Box(
                 contentAlignment = Alignment.Center,
@@ -439,13 +446,13 @@ fun DexSkinHeader(
                     style = TextStyle(shadow = Shadow(Color(0xFFB8324F), Offset(5f, 5f), 0f))
                 )
                 Spacer(Modifier.height(4.dp))
-                Text("QUEST", color = Color(0xFF3DDC97), fontSize = 10.sp, fontFamily = DexSkinFonts.pixel, letterSpacing = 3.sp)
+                Text("QUEST", color = Color(0xFF3DDC97), fontSize = 11.sp, fontFamily = DexSkinFonts.pixel, letterSpacing = 3.sp)
             }
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.size(48.dp).pixelBox(Color(0xFFB8324F)).semantics { contentDescription = if (isFa) "استودیو" else "Studio"; role = Role.Button }
                 .dexPress(accent = p.accent2, role = Role.Button, onClick = onStudio)
-            ) { Text("LV" + level.coerceIn(0, 99), color = Color.White, fontSize = 8.sp, fontFamily = DexSkinFonts.pixel) }
+            ) { Text("LV" + level.coerceIn(0, 99), color = Color.White, fontSize = 11.sp, fontFamily = DexSkinFonts.pixel) }
         }
         DexSkin.BRUTAL -> Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(end = 4.dp, bottom = 4.dp)) {
             Box(
@@ -455,7 +462,7 @@ fun DexSkinHeader(
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 Text(if (isFa) "پرسی" else "Purrsi", color = Ink, fontSize = 32.sp, fontWeight = FontWeight.Black)
                 Text(
-                    if (isFa) "آنلاین" else "ONLINE", color = Ink, fontSize = 10.sp, fontWeight = FontWeight.Black,
+                    if (isFa) "آنلاین" else "ONLINE", color = Ink, fontSize = 11.sp, fontWeight = FontWeight.Black,
                     modifier = Modifier.align(Alignment.TopEnd).offset(x = (-6).dp, y = (-2).dp).graphicsLayer { rotationZ = -10f }
                         .brutalBox(Color(0xFFB8FF3C), radius = 8.dp, offset = 2.dp, stroke = 2.dp).padding(horizontal = 7.dp, vertical = 1.dp)
                 )
@@ -476,7 +483,7 @@ fun DexSkinHeader(
                     "PURRSI", color = p.primaryBright, fontSize = 21.sp, fontFamily = DexSkinFonts.orbitron, fontWeight = FontWeight.Bold,
                     letterSpacing = 4.sp, style = TextStyle(shadow = Shadow(p.primaryBright.copy(alpha = 0.8f), Offset.Zero, 18f))
                 )
-                Text(if (isFa) "دستیار هوشمند شخصی" else "PERSONAL AI ASSISTANT", color = p.primaryBright.copy(alpha = 0.6f), fontSize = 10.sp)
+                Text(if (isFa) "دستیار هوشمند شخصی" else "PERSONAL AI ASSISTANT", color = p.primaryBright.copy(alpha = 0.6f), fontSize = 11.sp)
             }
             HoloSquare(if (isFa) "استودیو" else "Studio", onStudio) { DexIconGrid(size = 18.dp, tint = p.primaryBright) }
         }
@@ -492,7 +499,10 @@ fun DexSkinHeader(
                         shadow = Shadow(Color(0xFFDB2777).copy(alpha = 0.8f), Offset.Zero, 22f)
                     )
                 )
-                Text("OUTRUN · 1986", color = p.accent, fontSize = 9.sp, fontFamily = DexSkinFonts.mono, letterSpacing = 4.sp)
+                // 2.1.5 — at 9sp with 4sp letter-spacing this line was a smudge under a 28sp gradient wordmark;
+                // the requested fix was "remove it or make it legible". It is legible: 12sp mono, 2sp tracking,
+                // and it says something (the theme's date) instead of a text-shaped grey bar.
+                Text("OUTRUN · 1986", color = p.accent.copy(alpha = 0.9f), fontSize = 12.sp, fontFamily = DexSkinFonts.mono, letterSpacing = 2.sp)
             }
             Box(contentAlignment = Alignment.Center, modifier = Modifier.size(48.dp).skinSurface(skin, SkinRole.BUTTON).semantics { contentDescription = if (isFa) "استودیو" else "Studio"; role = Role.Button }
                 .dexPress(accent = p.accent2, role = Role.Button, onClick = onStudio)) {
@@ -510,7 +520,7 @@ fun DexSkinHeader(
                         style = TextStyle(shadow = Shadow(p.primaryBright, Offset.Zero, 14f)))
                     Box(Modifier.padding(start = 3.dp).size(width = 10.dp, height = 20.dp).graphicsLayer { alpha = if (cursor() > 0.5f) 1f else 0f }.background(p.primaryGlow))
                 }
-                Text("wake up, neo…", color = p.primaryBright.copy(alpha = 0.6f), fontSize = 10.sp, fontFamily = DexSkinFonts.mono)
+                Text("wake up, neo…", color = p.primaryBright.copy(alpha = 0.6f), fontSize = 11.sp, fontFamily = DexSkinFonts.mono)
             }
             Box(contentAlignment = Alignment.Center, modifier = Modifier.size(48.dp).skinSurface(skin, SkinRole.BUTTON).semantics { contentDescription = if (isFa) "استودیو" else "Studio"; role = Role.Button }
                 .dexPress(accent = p.accent2, role = Role.Button, onClick = onStudio)) {
@@ -561,7 +571,7 @@ private fun NoirHeader(isFa: Boolean, level: Int, hasKey: Boolean, onSettings: (
         Text(
             (if (isFa) "شمارهٔ " else "EDITION ") + String.format(java.util.Locale.US, "%02d", level) +
                 (if (hasKey) " · " + (if (isFa) "کلید فعال" else "KEY ON") else ""),
-            color = p.muted, fontSize = 8.5.sp, letterSpacing = 2.sp, maxLines = 1
+            color = p.muted, fontSize = 11.sp, letterSpacing = 2.sp, maxLines = 1
         )
         Spacer(Modifier.height(9.dp))
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -599,7 +609,7 @@ private fun WarmSkinHeader(skin: DexSkin, isFa: Boolean, onSettings: () -> Unit,
                     shadow = Shadow(Color(0xFFF97316).copy(alpha = 0.7f), Offset.Zero, 18f)
                 )
             )
-            Text(if (isFa) "گرم و آرام" else "SLOW BURN", color = p.primaryGlow.copy(alpha = 0.75f), fontSize = 10.sp, letterSpacing = 2.sp)
+            Text(if (isFa) "گرم و آرام" else "SLOW BURN", color = p.primaryGlow.copy(alpha = 0.75f), fontSize = 11.sp, letterSpacing = 2.sp)
         }
         Box(
             contentAlignment = Alignment.Center,
@@ -625,7 +635,7 @@ private fun OceanSkinHeader(skin: DexSkin, isFa: Boolean, onSettings: () -> Unit
                 fontFamily = if (isFa) null else DexSkinFonts.mono, fontWeight = FontWeight.Bold, letterSpacing = 4.sp,
                 style = TextStyle(shadow = Shadow(p.primaryBright.copy(alpha = 0.8f), Offset.Zero, 20f))
             )
-            Text(if (isFa) "جریان آرام" else "DEEP CURRENT", color = p.accent.copy(alpha = 0.8f), fontSize = 10.sp, letterSpacing = 3.sp, fontFamily = DexSkinFonts.mono)
+            Text(if (isFa) "جریان آرام" else "DEEP CURRENT", color = p.accent.copy(alpha = 0.8f), fontSize = 11.sp, letterSpacing = 3.sp, fontFamily = DexSkinFonts.mono)
         }
         Box(
             contentAlignment = Alignment.Center,
@@ -654,7 +664,7 @@ private fun GoldSkinHeader(skin: DexSkin, isFa: Boolean, onSettings: () -> Unit,
                     shadow = Shadow(Color(0xFFE9C46A).copy(alpha = 0.5f), Offset.Zero, 16f)
                 )
             )
-            Text(if (isFa) "نسخهٔ لوکس" else "LUXE EDITION", color = p.muted, fontSize = 9.sp, letterSpacing = 3.sp, fontFamily = DexSkinFonts.mono)
+            Text(if (isFa) "نسخهٔ لوکس" else "LUXE EDITION", color = p.muted, fontSize = 11.sp, letterSpacing = 3.sp, fontFamily = DexSkinFonts.mono)
         }
         Box(
             contentAlignment = Alignment.Center,
@@ -1087,7 +1097,7 @@ private fun HomeExtras(skin: DexSkin, s: DexHomeState, a: DexHomeActions) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(
                 if (s.isFa) "وضعیت دستیار" else "ASSISTANT STATUS",
-                color = fg.copy(alpha = 0.62f), fontSize = 9.sp, fontWeight = FontWeight.Bold,
+                color = fg.copy(alpha = 0.62f), fontSize = 11.sp, fontWeight = FontWeight.Bold,
                 letterSpacing = if (s.isFa) 0.sp else 1.1.sp
             )
             Text(
@@ -1104,7 +1114,7 @@ private fun HomeExtras(skin: DexSkin, s: DexHomeState, a: DexHomeActions) {
                 LiveState.ERROR -> if (s.isFa) "خطا" else "ERROR"
                 else -> if (s.isFa) "آماده" else "READY"
             },
-            color = stateColor, fontSize = 9.sp, fontWeight = FontWeight.Bold,
+            color = stateColor, fontSize = 11.sp, fontWeight = FontWeight.Bold,
             maxLines = 1
         )
     }
@@ -1376,11 +1386,11 @@ private fun ColumnScope.NothingHome(s: DexHomeState, a: DexHomeActions) {
             color = Color(0xFF8A8A8A), fontSize = 11.sp, fontFamily = if (s.isFa) null else DexSkinFonts.mono
         )
         Spacer(Modifier.width(6.dp))
-        Box(Modifier.size(7.dp).graphicsLayer { alpha = blink() }.clip(CircleShape).background(Color(0xFFD71921)))
+        Box(Modifier.size(7.dp).graphicsLayer { alpha = blink() }.clip(CircleShape).background(NothingCoral))
     }
     if (!s.speech.isNullOrBlank() || s.live || s.statusIsError) {
         Text(
-            s.line(), color = if (s.statusIsError) Color(0xFFD71921) else Color.White, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 3,
+            s.line(), color = if (s.statusIsError) NothingCoral else Color.White, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 3,
             overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 12.dp)
         )
     }
@@ -1396,7 +1406,9 @@ private fun ColumnScope.NothingHome(s: DexHomeState, a: DexHomeActions) {
             Box(Modifier.width(1.dp).fillMaxHeight().background(Color(0xFF262626)))
             NothingStat(Modifier.weight(1f), if (battery < 0) "–" else "$battery", if (s.isFa) "باتری" else "BATTERY", Color.White)
             Box(Modifier.width(1.dp).fillMaxHeight().background(Color(0xFF262626)))
-            NothingStat(Modifier.weight(1f), String.format(java.util.Locale.US, "%02d", s.level.coerceIn(0, 99)), if (s.isFa) "سطح" else "LEVEL", Color(0xFFD71921))
+            // 2.1.5 — the level counter was #D71921 on the dot-matrix black: 3.6:1, the least readable number on
+            // the theme's hero. The bright coral is 6.4:1 and is still "the one red" of the design.
+            NothingStat(Modifier.weight(1f), String.format(java.util.Locale.US, "%02d", s.level.coerceIn(0, 99)), if (s.isFa) "سطح" else "LEVEL", NothingCoral)
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF262626)))
     }
@@ -1408,7 +1420,7 @@ private fun ColumnScope.NothingHome(s: DexHomeState, a: DexHomeActions) {
 private fun NothingStat(modifier: Modifier, value: String, label: String, color: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
         Text(value, color = color, fontSize = 26.sp, fontFamily = DexSkinFonts.mono, fontWeight = FontWeight.Bold)
-        Text(label, color = Color(0xFF8A8A8A), fontSize = 10.sp)
+        Text(label, color = Color(0xFF8A8A8A), fontSize = 11.sp)
     }
 }
 
@@ -1845,31 +1857,60 @@ private fun ArcadePad(
                 drawRect(Color(0xFF2E2D5A), Offset(u + 3f, 3f), Size(u - 6f, size.height - 6f))
                 drawRect(Color(0xFF2E2D5A), Offset(3f, u + 3f), Size(size.width - 6f, u - 6f))
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f).clickable(onClick = onPet)) {
+            // 2.1.5 — the arcade pad was the smallest control in the app: 9sp captions in a pixel face (illegible at
+            // any scale) and two buttons whose *visual* discs were 50/56dp but whose tap area was the disc, because
+            // the padding that drew the black ring was inside the clickable. The captions are 12sp now, and both
+            // buttons keep a 48dp-minimum interactive box around a centred disc, with 12dp between them.
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier.weight(1f).fillMaxHeight().clickable(role = Role.Button, onClick = onPet)
+            ) {
                 Text(
-                    if (petActive) "ON SCREEN" else "PRESS START", color = Color(0xFFFFD23F), fontSize = 9.sp, fontFamily = DexSkinFonts.pixel,
+                    if (petActive) "ON SCREEN" else "PRESS START", color = Color(0xFFFFD23F), fontSize = 12.sp, fontFamily = DexSkinFonts.pixel,
+                    maxLines = 1,
                     modifier = Modifier.graphicsLayer { alpha = if (petActive) 1f else if (blink() > 0.5f) 1f else 0.15f }
                 )
                 Spacer(Modifier.height(4.dp))
-                Text(if (isFa) "نمایش روی صفحه" else "show on screen", color = Color.White.copy(alpha = 0.5f), fontSize = 9.sp)
+                Text(
+                    if (isFa) "نمایش روی صفحه" else "show on screen",
+                    color = Color.White.copy(alpha = 0.75f), fontSize = 11.sp, maxLines = 1
+                )
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.size(50.dp).clip(CircleShape).background(Color.Black).padding(3.dp).clip(CircleShape)
-                        .background(if (petActive) Color(0xFF7AF0BE) else Color(0xFF3DDC97)).clickable(onClick = onPet)
-                ) { Text("B", color = Color.Black, fontSize = 13.sp, fontFamily = DexSkinFonts.pixel) }
-            }
-            Spacer(Modifier.width(10.dp))
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.size(56.dp).clip(CircleShape).background(Color.Black).padding(3.dp).clip(CircleShape)
-                        .background(if (voiceRunning) Color(0xFFFF8FAB) else Color(0xFFFF4F79)).clickable(onClick = onMic)
-                ) {
-                    if (voiceRunning) micIcon(Color.Black, true) else Text("A", color = Color.Black, fontSize = 14.sp, fontFamily = DexSkinFonts.pixel)
-                }
-            }
+            ArcadeButton("B", active = petActive, onClick = onPet)
+            Spacer(Modifier.width(DexMetrics.Space.m))
+            ArcadeButton("A", active = voiceRunning, onClick = onMic, leading = if (voiceRunning) micIcon else null)
+        }
+    }
+}
+
+/**
+ * 2.1.5 — one ARCADE face button: a 64dp interactive box (well over the 48dp minimum) around a 52dp disc, with the
+ * letter in the pixel face at a size that is actually a size. `leading` lets the voice button show the mic while it
+ * is listening instead of a letter that means nothing in that state.
+ */
+@Composable
+private fun ArcadeButton(
+    letter: String,
+    active: Boolean,
+    onClick: () -> Unit,
+    leading: (@Composable (Color, Boolean) -> Unit)? = null
+) {
+    val disc = if (letter == "A") Color(0xFFFF4F79) else Color(0xFF3DDC97)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.size(64.dp).clip(CircleShape)
+            .semantics { contentDescription = if (letter == "A") "A" else "B"; role = Role.Button }
+            .clickable(role = Role.Button, onClick = onClick)
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(52.dp).clip(CircleShape).background(Color.Black).padding(3.dp).clip(CircleShape)
+                .background(if (active) disc.copy(alpha = 0.85f) else disc)
+        ) {
+            if (leading != null) leading(Color.Black, active)
+            else if (letter == "A") Text("A", color = Color.Black, fontSize = 15.sp, fontFamily = DexSkinFonts.pixel)
+            else Text("B", color = Color.Black, fontSize = 15.sp, fontFamily = DexSkinFonts.pixel)
         }
     }
 }

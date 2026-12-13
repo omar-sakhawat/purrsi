@@ -79,6 +79,9 @@ import java.util.Calendar
 internal val Ink = Color(0xFF111111)
 
 val CyberCut: Shape = CutCornerShape(topStart = 0.dp, topEnd = 14.dp, bottomEnd = 0.dp, bottomStart = 14.dp)
+
+/** CYBER's frame stroke — see the note in [skinSurface]. */
+private val CyberFrame = 0.75.dp
 internal val CyberSlant: Shape = GenericShape { size, _ ->
     moveTo(size.width * 0.06f, 0f)
     lineTo(size.width, 0f)
@@ -115,9 +118,21 @@ fun Modifier.brutalBox(fill: Color, radius: Dp = 18.dp, shadow: Color = Ink, off
 
 internal fun Modifier.glassBox(shape: Shape, strong: Boolean = false): Modifier = this
     .clip(shape)
+    // 2.1.5 — GLASS is the only theme whose backdrop is a bright purple/pink aurora, and white text on a 15%
+    // white wash over that aurora is white on light violet: the small Persian labels in chat and hub washed out.
+    // The wash now sits on a dark translucent base (rgba(15,10,30,.50)) so every label keeps its contrast, with
+    // the white sheen layered on top of it — the glass still reads as glass, it just has ink under it.
     .background(
         Brush.linearGradient(
-            listOf(Color.White.copy(alpha = if (strong) 0.22f else 0.15f), Color.White.copy(alpha = 0.04f))
+            listOf(
+                Color(0xFF0F0A1E).copy(alpha = 0.50f),
+                Color(0xFF0F0A1E).copy(alpha = 0.42f)
+            )
+        )
+    )
+    .background(
+        Brush.linearGradient(
+            listOf(Color.White.copy(alpha = if (strong) 0.20f else 0.12f), Color.White.copy(alpha = 0.03f))
         )
     )
     .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.40f), Color.White.copy(alpha = 0.07f))), shape)
@@ -131,11 +146,15 @@ fun Modifier.skinSurface(skin: DexSkin, role: SkinRole, active: Boolean = false)
     return when (skin) {
         DexSkin.CYBER -> when (role) {
             SkinRole.PRIMARY -> this.clip(CyberSlant).background(p.accent2)
-            SkinRole.CHIP -> this.clip(CyberCut).background(p.accent2.copy(alpha = 0.08f)).border(1.dp, p.accent2.copy(alpha = 0.5f), CyberCut)
-            SkinRole.BUTTON -> this.clip(CyberCut).background(p.primaryBright.copy(alpha = 0.10f)).border(1.dp, p.primaryBright, CyberCut)
+            // 2.1.5 — the yellow HUD frames were 1dp at 50-60% opacity over three different surfaces, and on the
+            // home screen they out-shouted the avatar in the middle of them. One hairline specification for the
+            // whole theme: a sub-pixel stroke (0.75dp) at 32%, and a dimmer fill on the tiles. The brackets still
+            // read as a HUD; the cat is now the brightest thing on the screen.
+            SkinRole.CHIP -> this.clip(CyberCut).background(p.accent2.copy(alpha = 0.05f)).border(CyberFrame, p.accent2.copy(alpha = 0.32f), CyberCut)
+            SkinRole.BUTTON -> this.clip(CyberCut).background(p.primaryBright.copy(alpha = 0.08f)).border(CyberFrame, p.primaryBright.copy(alpha = 0.45f), CyberCut)
             SkinRole.TILE -> this.clip(CyberCut)
-                .background(Brush.linearGradient(listOf((if (active) p.accent2 else p.accent).copy(alpha = if (active) 0.22f else 0.12f), Color.Transparent)))
-                .border(1.dp, (if (active) p.accent2 else p.accent).copy(alpha = 0.6f), CyberCut)
+                .background(Brush.linearGradient(listOf((if (active) p.accent2 else p.accent).copy(alpha = if (active) 0.16f else 0.07f), Color.Transparent)))
+                .border(CyberFrame, (if (active) p.accent2 else p.accent).copy(alpha = 0.38f), CyberCut)
         }
         DexSkin.GLASS -> when (role) {
             SkinRole.PRIMARY -> this.clip(RoundedCornerShape(26.dp))
@@ -241,7 +260,21 @@ fun Modifier.skinSurface(skin: DexSkin, role: SkinRole, active: Boolean = false)
                 .background(Brush.verticalGradient(listOf(p.primaryBright.copy(alpha = if (active) 0.26f else 0.10f), Color.Transparent)))
                 .border(1.dp, p.primaryBright.copy(alpha = if (active) 0.9f else 0.4f), RoundedCornerShape(14.dp))
         }
-        DexSkin.NOIR -> this.clip(RoundedCornerShape(16.dp)).background(p.card).border(1.dp, p.border, RoundedCornerShape(16.dp))
+        // 2.1.5 — NOIR painted every role the same charcoal card, so its primary CTA ("نمایش روی صفحه") was a
+        // charcoal plate like the chips around it and the theme read as one flat grey. The roles are separated the
+        // way the theme's own language separates them: the action gets a raised graphite surface with a crisp
+        // light hairline and a warm gold inner rule, while chips and tiles stay quiet.
+        DexSkin.NOIR -> when (role) {
+            SkinRole.PRIMARY -> this.clip(RoundedCornerShape(16.dp))
+                .background(Brush.verticalGradient(listOf(Color(0xFF232326), Color(0xFF17171A))))
+                .border(1.dp, p.text.copy(alpha = 0.55f), RoundedCornerShape(16.dp))
+            SkinRole.BUTTON -> this.clip(RoundedCornerShape(16.dp)).background(Color(0xFF1C1C1F))
+                .border(1.dp, p.border, RoundedCornerShape(16.dp))
+            SkinRole.CHIP -> this.clip(RoundedCornerShape(16.dp)).background(p.card)
+                .border(1.dp, p.border, RoundedCornerShape(16.dp))
+            SkinRole.TILE -> this.clip(RoundedCornerShape(16.dp)).background(p.card)
+                .border(1.dp, if (active) p.primaryBright.copy(alpha = 0.9f) else p.border, RoundedCornerShape(16.dp))
+        }
     }
 }
 
@@ -632,7 +665,7 @@ private fun HeroBox(height: Dp = HeroH, content: @Composable BoxScope.() -> Unit
 @Composable
 internal fun TagLabel(text: String, color: Color, modifier: Modifier, bg: Color = color.copy(alpha = 0.10f)) {
     Row(modifier = modifier.background(bg), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, color = color, fontSize = 9.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+        Text(text, color = color, fontSize = 11.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
         Box(Modifier.width(2.dp).height(16.dp).background(color))
     }
 }
@@ -697,7 +730,7 @@ private fun GlassHero(mood: String, energy: Int, isFa: Boolean, focusActive: Boo
 @Composable
 private fun GlassChip(text: String) {
     Text(
-        text, color = Color.White, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        text, color = Color.White, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
         modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.14f))
             .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 4.dp)
     )
@@ -819,7 +852,7 @@ private fun ArcadeHero(fx: Boolean, energy: Int, level: Int, isFa: Boolean, spri
             modifier = Modifier.align(Alignment.TopEnd).padding(12.dp).pixelBox(Color.White).padding(horizontal = 10.dp, vertical = 6.dp)
         )
         Text(
-            "LV" + level.coerceIn(0, 99), color = Color.Black, fontSize = 10.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace,
+            "LV" + level.coerceIn(0, 99), color = Color.Black, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace,
             modifier = Modifier.align(Alignment.TopStart).padding(12.dp).pixelBox(p.accent2).padding(horizontal = 8.dp, vertical = 4.dp)
         )
     }
@@ -862,12 +895,15 @@ private fun BrutalHero(fx: Boolean, energy: Int, level: Int, isFa: Boolean, spri
 @Composable
 internal fun HoloPanel(title: String, value: String, valueColor: Color, modifier: Modifier) {
     val p = DexSkin.HOLO.palette
+    // 2.1.5 — these four panels are the only *numbers* around the HUD, and they were 9sp/13sp on a 60% black
+    // plate that the rings ran straight through: the state was unreadable exactly where it mattered. The plate is
+    // 78% opaque (it still reads as glass over the rings), the title is 11sp and the value 16sp bold.
     Column(
-        modifier = modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xFF020617).copy(alpha = 0.6f))
-            .border(1.dp, p.primaryBright.copy(alpha = 0.28f), RoundedCornerShape(8.dp)).padding(horizontal = 9.dp, vertical = 5.dp)
+        modifier = modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xFF020617).copy(alpha = 0.78f))
+            .border(1.dp, p.primaryBright.copy(alpha = 0.34f), RoundedCornerShape(8.dp)).padding(horizontal = 9.dp, vertical = 5.dp)
     ) {
-        Text(title, color = p.primaryBright.copy(alpha = 0.7f), fontSize = 9.sp)
-        Text(value, color = valueColor, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, color = p.primaryBright.copy(alpha = 0.82f), fontSize = 11.sp)
+        Text(value, color = valueColor, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -879,27 +915,20 @@ private fun HoloHero(
     val p = DexSkin.HOLO.palette
     val r1 = rememberSpin(fx, if (live) 5000 else 14000)
     val r2 = rememberSpin(fx, 30000, reverse = true)
-    val r3 = rememberSpin(fx, if (live) 1600 else 5000)
     HeroBox(height = heroHeightFor(DexSkin.HOLO)) {
+        // 2.1.5 — three rotating rings at 250/220/186dp stacked into one blurry halo: at phone size the arcs
+        // overlapped into a grey circle and the eye had nothing to land on. Two rings now (one calibrated, one
+        // dashed) with a clear gap between them, and the redundant third trace is gone.
         Canvas(Modifier.size(250.dp).graphicsLayer { rotationZ = r1() }) {
-            drawCircle(p.primaryBright.copy(alpha = 0.18f), style = Stroke(1.dp.toPx()))
+            drawCircle(p.primaryBright.copy(alpha = 0.20f), style = Stroke(1.dp.toPx()))
             drawArc(p.primaryBright, -60f, 70f, false, style = Stroke(1.6.dp.toPx()))
             drawArc(p.primaryBright, 120f, 70f, false, style = Stroke(1.6.dp.toPx()))
         }
-        Canvas(Modifier.size(220.dp).graphicsLayer { rotationZ = r2() }) {
-            val n = 48
-            for (i in 0 until n) {
-                rotate(i * 360f / n) {
-                    drawCircle(p.accent.copy(alpha = 0.45f), radius = 2.6.dp.toPx(), center = Offset(size.width / 2, 4.dp.toPx()))
-                }
-            }
+        Canvas(Modifier.size(214.dp).graphicsLayer { rotationZ = r2() }) {
+            drawCircle(p.accent.copy(alpha = 0.30f), style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(3f, 7f))))
         }
-        Canvas(Modifier.size(186.dp).graphicsLayer { rotationZ = r3() }) {
-            drawArc(p.accent2, 200f, 60f, false, style = Stroke(2.dp.toPx()))
-            drawArc(p.accent2.copy(alpha = 0.5f), 20f, 60f, false, style = Stroke(2.dp.toPx()))
-        }
-        Canvas(Modifier.size(168.dp)) {
-            drawCircle(Brush.radialGradient(listOf(p.primaryBright.copy(alpha = 0.20f), Color.Transparent)))
+        Canvas(Modifier.size(186.dp)) {
+            drawCircle(Brush.radialGradient(listOf(p.primaryBright.copy(alpha = 0.22f), Color.Transparent)))
         }
         sprite()
         val stateLabel = when (liveState) {
@@ -958,15 +987,15 @@ private fun MatrixHero(fx: Boolean, mood: String, energy: Int, level: Int, isFa:
                 Box(Modifier.size(8.dp).clip(CircleShape).background(it)); Spacer(Modifier.width(5.dp))
             }
             Spacer(Modifier.width(6.dp))
-            Text("root@purrsi:~$ ./companion", color = p.primaryGlow, fontSize = 10.sp, fontFamily = FontFamily.Monospace, maxLines = 1)
+            Text("root@purrsi:~$ ./companion", color = p.primaryGlow, fontSize = 11.sp, fontFamily = FontFamily.Monospace, maxLines = 1)
             Box(Modifier.size(width = 7.dp, height = 12.dp).graphicsLayer { alpha = if (cursor() > 0.5f) 1f else 0f }.background(p.primaryGlow))
         }
         Box(Modifier.fillMaxWidth().height(206.dp), contentAlignment = Alignment.Center) {
             sprite()
             Column(Modifier.align(Alignment.TopStart).padding(10.dp)) {
-                Text("> mood: " + mood, color = p.primaryBright, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
-                Text("> energy: $energy%", color = p.primaryBright, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
-                Text("> level: $level", color = p.primaryBright, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
+                Text("> mood: " + mood, color = p.primaryBright, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                Text("> energy: $energy%", color = p.primaryBright, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                Text("> level: $level", color = p.primaryBright, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
             }
         }
     }
@@ -1047,9 +1076,17 @@ fun DexSkinTileRow(@Suppress("UNUSED_PARAMETER") skin: DexSkin, content: @Compos
     // 2.1.3 — one gap between tiles on every theme (it was 12dp on BRUTAL and 8dp on the other twelve, which
     // is a 4dp difference in the width of every tile on that screen). `skin` stays in the signature so call
     // sites keep reading as theme-aware.
+    // 2.1.5 — the gap is a shared 8dp *and* BRUTAL cannot spend it on its hard shadows: its cells draw a 5dp
+    // offset shadow, so an 8dp gutter left 3dp of real space and the four stickers of the row touched. The gutter
+    // widens by exactly the shadow the theme draws, which keeps the visible space at 8dp on BRUTAL and 8dp
+    // everywhere else, without giving the theme a different control width again.
+    val gutter = DexMetrics.Space.s + if (DexSkinState.skin == DexSkin.BRUTAL) 5.dp else 0.dp
     Row(
-        horizontalArrangement = Arrangement.spacedBy(DexMetrics.Space.s),
-        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(gutter),
+        modifier = Modifier.fillMaxWidth().then(
+            // the row's own end offset must be reserved too, or the last shadow runs past the screen edge
+            if (DexSkinState.skin == DexSkin.BRUTAL) Modifier.padding(end = 5.dp) else Modifier
+        ),
         content = content
     )
 }

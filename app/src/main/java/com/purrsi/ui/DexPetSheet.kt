@@ -199,7 +199,7 @@ fun DexPetSheet(
             Text(
                 if (isFa) "سکه فقط با تمرکز و بازی به دست می‌آید — چیزی فروخته نمی‌شود." else
                     "Coins come from focus and play. Nothing here is for sale.",
-                color = dexInk().copy(alpha = 0.6f), fontSize = 10.sp
+                color = dexInk().copy(alpha = 0.6f), fontSize = 11.sp
             )
             Spacer(Modifier.height(8.dp))
             val owned = remember(tick) { DexPetIdentity.owned(ctx) }
@@ -355,7 +355,7 @@ private fun PetSection(content: @Composable () -> Unit) {
 private fun Stat(label: String, value: String, tint: Color, modifier: Modifier = Modifier) {
     Column(modifier) {
         Text(value, color = tint, fontSize = 18.sp, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(label, color = dexInk().copy(alpha = 0.6f), fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, color = dexInk().copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

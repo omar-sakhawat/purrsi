@@ -121,7 +121,7 @@ fun DexOfflineCard(isFa: Boolean) {
             Spacer(Modifier.width(5.dp))
             Text(
                 if (online) (if (isFa) "آنلاین" else "Online") else (if (isFa) "آفلاین" else "Offline"),
-                color = if (online) DexTealDot else Color(0xFFF5A524), fontSize = 10.5.sp, fontWeight = FontWeight.Bold, style = style
+                color = if (online) DexTealDot else Color(0xFFF5A524), fontSize = 11.sp, fontWeight = FontWeight.Bold, style = style
             )
         }
         Spacer(Modifier.height(6.dp))
@@ -170,7 +170,7 @@ fun DexOfflineCard(isFa: Boolean) {
         Text(
             mlErr ?: if (isFa) "انگلیسی همیشه آماده است. پشتو آفلاین ندارد (آنلاین ترجمه می‌شود). برای حذف، نگه دارید."
             else "English is built in. Pashto has no offline pack (translated online). Long-press to remove.",
-            color = if (mlErr != null) Color(0xFFF5A524) else DexTextMuted, fontSize = 10.5.sp, lineHeight = 15.sp, style = style
+            color = if (mlErr != null) Color(0xFFF5A524) else DexTextMuted, fontSize = 11.sp, lineHeight = 15.sp, style = style
         )
 
         // --- offline voice lines
@@ -245,7 +245,7 @@ private fun PackRow(isFa: Boolean, p: OfflinePack, st: PackState, online: Boolea
                         st.downloading -> (if (isFa) "در حال دانلود… " else "Downloading… ") + offlinePercent(st.progress, isFa)
                         else -> if (isFa) "${faNum(p.megabytes, true)} مگابایت، یک بار" else "${p.megabytes} MB, once"
                     },
-                    color = if (st.installed) DexTealDot else DexTextMuted, fontSize = 10.5.sp, style = style
+                    color = if (st.installed) DexTealDot else DexTextMuted, fontSize = 11.sp, style = style
                 )
             }
             when {
@@ -262,7 +262,7 @@ private fun PackRow(isFa: Boolean, p: OfflinePack, st: PackState, online: Boolea
         }
         st.error?.let {
             Spacer(Modifier.height(4.dp))
-            Text(it, color = Color(0xFFF5A524), fontSize = 10.5.sp, style = style)
+            Text(it, color = Color(0xFFF5A524), fontSize = 11.sp, style = style)
         }
     }
 }
@@ -275,7 +275,7 @@ internal fun ToggleRow(title: String, sub: String, value: Boolean, style: TextSt
     ) {
         Column(Modifier.weight(1f)) {
             Text(title, color = DexTextPrimary, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, style = style)
-            Text(sub, color = DexTextMuted, fontSize = 10.5.sp, lineHeight = 15.sp, style = style)
+            Text(sub, color = DexTextMuted, fontSize = 11.sp, lineHeight = 15.sp, style = style)
         }
         Spacer(Modifier.width(8.dp))
         Switch(

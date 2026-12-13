@@ -94,7 +94,7 @@ fun DexPetCard(isFa: Boolean) {
         }
         note?.let {
             Spacer(Modifier.height(4.dp))
-            Text(it, color = Color(0xFFF5A524), fontSize = 10.5.sp, style = style)
+            Text(it, color = Color(0xFFF5A524), fontSize = 11.sp, style = style)
         }
 
         Spacer(Modifier.height(10.dp))

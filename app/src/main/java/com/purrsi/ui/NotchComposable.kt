@@ -1228,7 +1228,7 @@ fun FloatingPurrsiCommandBar(
                         Text(
                             text = routeBadge,
                             color = DexTextMuted,
-                            fontSize = 10.sp,
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Medium
                         )
                     }

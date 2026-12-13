@@ -101,10 +101,22 @@ fun DexSheet(
     }
 
     val shape = RoundedCornerShape(topStart = radius, topEnd = radius)
-    val panelBrush = remember(surface) {
+    // 2.1.5 — the sheet's default panel was a fixed near-black gradient, so on BRUTAL (the one light theme) every
+    // sheet — Settings, Studio, Themes — opened as a dark-mode island on a cream app. The default gradient is
+    // built from the *active palette* now: a raised `card` fading into `surface`, both of which BRUTAL defines as
+    // light. Bright themes keep the depth they had, because their card/surface are dark.
+    val panelPalette = com.purrsi.ui.skin.DexSkinState.palette
+    val panelBrush = remember(surface, panelPalette) {
         if (surface != null) Brush.verticalGradient(listOf(surface, surface))
-        else Brush.verticalGradient(listOf(dexSurf(Color(0xFF191A22)), dexSurf(Color(0xFF0B0C11))))
+        else Brush.verticalGradient(
+            listOf(
+                if (panelPalette.isLight) panelPalette.card else dexSurf(Color(0xFF191A22)),
+                if (panelPalette.isLight) panelPalette.bg else dexSurf(Color(0xFF0B0C11))
+            )
+        )
     }
+    // A sheet that opens over a scrim needs a hairline that survives both a cream card and a black one.
+    val panelEdge = if (panelPalette.isLight) panelPalette.border.copy(alpha = 0.85f) else dexInk().copy(alpha = 0.12f)
 
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         // ── scrim ─────────────────────────────────────────────────────────────────────────────────
@@ -135,7 +147,7 @@ fun DexSheet(
                 }
                 .clip(shape)
                 .background(panelBrush)
-                .border(1.dp, dexInk().copy(alpha = 0.12f), shape)
+                .border(1.dp, panelEdge, shape)
                 .padding(horizontal = DexMetrics.Space.m, vertical = DexMetrics.Space.m)
         ) {
             // ── grabber + drag-to-dismiss ─────────────────────────────────────────────────────────

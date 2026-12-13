@@ -97,7 +97,7 @@ fun ColumnScope.DexSkinBentoBlock(
             Text(
                 heroCaption.uppercase(),
                 color = muted,
-                fontSize = 9.sp,
+                fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 1.6.sp,
                 maxLines = 1,

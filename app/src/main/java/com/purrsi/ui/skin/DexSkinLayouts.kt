@@ -107,7 +107,7 @@ fun ColumnScope.MatrixLayout(s: DexHomeState, a: DexHomeActions, sprite: @Compos
     }
     Text(
         "[ " + skinTiles(DexSkin.MATRIX).joinToString("  ") { it.name.lowercase() } + " ]",
-        color = p.muted, fontSize = 10.sp, fontFamily = skinMono(DexSkin.MATRIX),
+        color = p.muted, fontSize = 11.sp, fontFamily = skinMono(DexSkin.MATRIX),
         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth()
     )
     // 2.1.1 — the four `./command` rows (4 × 44dp + hairlines ≈ 200dp) were the tallest control block of the
@@ -219,7 +219,7 @@ fun ColumnScope.EmberLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composa
         verticalArrangement = Arrangement.Center
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("حرارت", color = p.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp,
+            Text("حرارت", color = p.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp,
                 fontFamily = skinMono(DexSkin.EMBER))
             Spacer(Modifier.weight(1f))
             Text("${s.energy}%", color = p.accent2, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, fontFamily = skinMono(DexSkin.EMBER))
@@ -237,7 +237,7 @@ fun ColumnScope.EmberLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composa
                 )
                 Text(
                     if (s.isFa) "سطح ${s.level} · پیوند ${s.bondPoints}" else "LV ${s.level} · bond ${s.bondPoints}",
-                    color = p.muted, fontSize = 10.sp, fontFamily = skinMono(DexSkin.EMBER), maxLines = 1
+                    color = p.muted, fontSize = 11.sp, fontFamily = skinMono(DexSkin.EMBER), maxLines = 1
                 )
             }
         }
@@ -285,7 +285,7 @@ fun ColumnScope.OceanLayout(s: DexHomeState, a: DexHomeActions, sprite: @Composa
         // with nothing in it"). The text column now spreads its lines and the sprite sits in a disc that
         // fills the plate's height.
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceEvenly) {
-            Text("جریان", color = p.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp, fontFamily = skinMono(DexSkin.OCEAN))
+            Text("جریان", color = p.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp, fontFamily = skinMono(DexSkin.OCEAN))
             Text(s.mood, color = p.text, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(s.line(), color = p.text.copy(alpha = 0.7f), fontSize = 12.sp, maxLines = 4, overflow = TextOverflow.Ellipsis)
             // 2.1.0: the panel holds the sprite AND the two real meters, centred, so its height is used
@@ -364,7 +364,7 @@ private fun WideStat(label: String, value: String, p: DexPalette, modifier: Modi
         modifier = modifier.defaultMinSize(minHeight = 72.dp).skinSurface(skin, SkinRole.CHIP).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.Center
     ) {
-        Text(label, color = p.muted, fontSize = 9.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp)
+        Text(label, color = p.muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp)
         Text(value, color = p.text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -412,7 +412,7 @@ private fun ColumnScope.SakuraWeekPetals(s: DexHomeState) {
     ) {
         Text(
             if (s.isFa) "هفتهٔ باغ" else "GARDEN WEEK",
-            color = p.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp
+            color = p.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             labels.forEachIndexed { i, label ->
@@ -423,7 +423,7 @@ private fun ColumnScope.SakuraWeekPetals(s: DexHomeState) {
                             .background(if (on) p.accent.copy(alpha = 0.85f) else p.border.copy(alpha = 0.35f))
                     )
                     Spacer(Modifier.height(4.dp))
-                    Text(label, color = p.muted, fontSize = 9.sp)
+                    Text(label, color = p.muted, fontSize = 11.sp)
                 }
             }
         }
@@ -452,7 +452,7 @@ private fun ColumnScope.SynthHorizonDeck(skin: DexSkin, s: DexHomeState) {
     ) {
         Text(
             if (s.isFa) "مسیر هفته" else "WEEK TRACK",
-            color = p.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp, fontFamily = skinMono(skin)
+            color = p.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp, fontFamily = skinMono(skin)
         )
         Box(Modifier.fillMaxWidth().height(38.dp)) {
             // the track itself
@@ -477,7 +477,7 @@ private fun ColumnScope.SynthHorizonDeck(skin: DexSkin, s: DexHomeState) {
         }
         Text(
             if (s.isFa) "امروز · روز ${DexBidi.num(todayIdx + 1, true)} از هفته" else "today · day ${todayIdx + 1} of the week",
-            color = p.muted, fontSize = 10.sp, fontFamily = skinMono(skin)
+            color = p.muted, fontSize = 11.sp, fontFamily = skinMono(skin)
         )
     }
 }
@@ -516,12 +516,12 @@ private fun ColumnScope.SkinFiller(skin: DexSkin, s: DexHomeState) {
                     "mem=$mem  live=$live"
                 )).forEach { line ->
                     Text(
-                        "  $line", color = p.muted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        "  $line", color = p.muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         fontFamily = skinMono(DexSkin.MATRIX), modifier = Modifier.fillMaxWidth()
                     )
                 }
                 Text(
-                    "  > _", color = p.primaryGlow, fontSize = 10.sp, fontFamily = skinMono(DexSkin.MATRIX)
+                    "  > _", color = p.primaryGlow, fontSize = 11.sp, fontFamily = skinMono(DexSkin.MATRIX)
                 )
             }
         }
@@ -554,7 +554,7 @@ private fun ColumnScope.SkinFiller(skin: DexSkin, s: DexHomeState) {
         DexSkin.EMBER -> {
             Column(Modifier.fillMaxWidth().defaultMinSize(minHeight = 96.dp).skinSurface(DexSkin.EMBER, SkinRole.TILE).padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(if (s.isFa) "دفتر گرما" else "HEAT LOG", color = p.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold,
+                Text(if (s.isFa) "دفتر گرما" else "HEAT LOG", color = p.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold,
                     letterSpacing = 1.4.sp, fontFamily = skinMono(DexSkin.EMBER))
                 // 2.1.0 — these were invented numbers ("06:00 40%", "12:00 72%") printed in a log that
                 // looks like history, i.e. a lie the user can catch in a second, and the same one on every
@@ -569,14 +569,14 @@ private fun ColumnScope.SkinFiller(skin: DexSkin, s: DexHomeState) {
                     val t = entry.first
                     val v = entry.second
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(t, color = p.muted, fontSize = 10.sp, fontFamily = skinMono(DexSkin.EMBER))
+                        Text(t, color = p.muted, fontSize = 11.sp, fontFamily = skinMono(DexSkin.EMBER))
                         Spacer(Modifier.width(8.dp))
                         Box(Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(p.border.copy(alpha = 0.45f))) {
                             Box(Modifier.fillMaxWidth(v / 100f).height(6.dp).clip(RoundedCornerShape(3.dp))
                                 .background(androidx.compose.ui.graphics.lerp(p.primary, p.accent2, v / 100f)))
                         }
                         Spacer(Modifier.width(8.dp))
-                        Text("${v}%", color = p.text, fontSize = 10.sp, fontFamily = skinMono(DexSkin.EMBER))
+                        Text("${v}%", color = p.text, fontSize = 11.sp, fontFamily = skinMono(DexSkin.EMBER))
                     }
                 }
             }
@@ -585,7 +585,7 @@ private fun ColumnScope.SkinFiller(skin: DexSkin, s: DexHomeState) {
             // weekly tide: seven bars, today highlighted - real shape, no fake numbers in the label
             Column(Modifier.fillMaxWidth().defaultMinSize(minHeight = 96.dp).skinSurface(DexSkin.OCEAN, SkinRole.TILE).padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(if (s.isFa) "جزر و مد هفته" else "WEEKLY TIDE", color = p.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp, fontFamily = skinMono(DexSkin.OCEAN))
+                Text(if (s.isFa) "جزر و مد هفته" else "WEEKLY TIDE", color = p.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp, fontFamily = skinMono(DexSkin.OCEAN))
                 // 2.1.0 — the seven bars were a fixed decorative shape (0.35, 0.6, 0.45 …), so the "weekly
                 // tide" was the same picture every day. They are the real last seven days now, and the
                 // tallest real day is marked instead of "the last one".
@@ -613,7 +613,7 @@ private fun ColumnScope.SkinFiller(skin: DexSkin, s: DexHomeState) {
                 Text(
                     if (hasData) (if (s.isFa) "بلندترین روز این هفته" else "highest day this week")
                     else (if (s.isFa) "دسترسی مصرف روزانه روشن نیست — نمودار خالی می‌ماند" else "daily usage access is off — the chart stays empty"),
-                    color = p.muted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    color = p.muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     fontFamily = skinMono(DexSkin.OCEAN)
                 )
             }

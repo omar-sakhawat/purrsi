@@ -31,6 +31,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -241,14 +243,19 @@ fun DexDayCard(isFa: Boolean) {
         } else {
             if (h > 0) "${h}h ${m}m" else "${m}m"
         }
+        // 2.1.5 — OCEAN asked for a crisp 1dp cyan border on this card: the shared 12% accent wash read as
+        // "one more tinted box" against OCEAN's deep blue. The card is the same on every theme; OCEAN alone
+        // gets the solid cyan rule and a slightly deeper fill, so the countdown separates from the sheet.
+        val ocean = com.purrsi.ui.skin.DexSkinState.skin == com.purrsi.ui.skin.DexSkin.OCEAN
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(dexShape(14.dp))
-                .background(DexTealDot.copy(alpha = 0.12f))
-                .border(dexStroke(), DexTealDot.copy(alpha = 0.42f), dexShape(14.dp))
+                .background(DexTealDot.copy(alpha = if (ocean) 0.18f else 0.12f))
+                .border(if (ocean) 1.dp else dexStroke(), DexTealDot.copy(alpha = if (ocean) 1f else 0.42f), dexShape(14.dp))
                 .padding(horizontal = 13.dp, vertical = 10.dp)
+                .semantics { contentDescription = if (isFa) "نماز بعدی" else "Next prayer" }
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -356,7 +363,7 @@ fun DexTranslatorCard(
                 if (isFa) "مترجم زندهٔ صوتی" else "Live voice interpreter",
                 color = DexTextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)
             )
-            Text(if (isFa) "رایگان" else "FREE", color = DexTealDot, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Text(if (isFa) "رایگان" else "FREE", color = DexTealDot, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(6.dp))
         Text(
@@ -455,7 +462,7 @@ private fun DexAdhanSettingsBlock(isFa: Boolean, afghan: Boolean, cityId: String
                     Text(
                         text = if (isFa) "بعدی: ${ev.slot.label(true, afghan)}، ساعت $hhmm" + (if (ev.isPre) " (${fa(st.leadMinutes, true)} دقیقه قبل)" else "")
                         else "Next: ${ev.slot.en} · $hhmm" + (if (ev.isPre) " (${st.leadMinutes} min before)" else ""),
-                        color = DexTextMuted, fontSize = 10.sp,
+                        color = DexTextMuted, fontSize = 11.sp,
                         style = TextStyle(fontFamily = dexFontFamily(isFa), textDirection = TextDirection.Content)
                     )
                 }
@@ -477,7 +484,7 @@ private fun DexAdhanSettingsBlock(isFa: Boolean, afghan: Boolean, cityId: String
         }
         if (open && st.enabled) {
             Spacer(Modifier.height(8.dp))
-            Text(if (isFa) "نمازها:" else "Prayers:", color = DexTextMuted, fontSize = 10.5.sp)
+            Text(if (isFa) "نمازها:" else "Prayers:", color = DexTextMuted, fontSize = 11.sp)
             Spacer(Modifier.height(4.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 com.purrsi.feature.today.AdhanPrayers.forEach { slot ->
@@ -488,7 +495,7 @@ private fun DexAdhanSettingsBlock(isFa: Boolean, afghan: Boolean, cityId: String
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Text(if (isFa) "یادآور قبل از اذان:" else "Heads-up before adhan:", color = DexTextMuted, fontSize = 10.5.sp)
+            Text(if (isFa) "یادآور قبل از اذان:" else "Heads-up before adhan:", color = DexTextMuted, fontSize = 11.sp)
             Spacer(Modifier.height(4.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 com.purrsi.feature.today.DexAdhan.LEAD_OPTIONS.forEach { m ->
@@ -531,7 +538,7 @@ private fun DexAdhanSettingsBlock(isFa: Boolean, afghan: Boolean, cityId: String
                             else -> if (isFa) "در حال ضبط صدای پرسی: ${fa(ready, true)} از ${fa(total, true)} (اینترنت لازم است، فقط یک بار)"
                             else "Recording Purrsi's voice: $ready of $total (needs internet once)"
                         },
-                        color = if (ready >= total) DexTealDot else DexTextMuted, fontSize = 10.sp,
+                        color = if (ready >= total) DexTealDot else DexTextMuted, fontSize = 11.sp,
                         style = TextStyle(fontFamily = dexFontFamily(isFa), textDirection = TextDirection.Content)
                     )
                 }
@@ -540,7 +547,7 @@ private fun DexAdhanSettingsBlock(isFa: Boolean, afghan: Boolean, cityId: String
             Text(
                 text = if (isFa) "صدا فقط وقتی گوشی در حالت زنگ باشد پخش می‌شود. صدای پرسی یک بار با اینترنت ضبط می‌شود و بعد بدون اینترنت کار می‌کند."
                 else "Voice plays only when the ringer is on. Purrsi's voice is recorded once online, then works offline.",
-                color = DexTextMuted.copy(alpha = 0.8f), fontSize = 9.5.sp,
+                color = DexTextMuted.copy(alpha = 0.8f), fontSize = 11.sp,
                 style = TextStyle(fontFamily = dexFontFamily(isFa), textDirection = TextDirection.Content)
             )
         }
