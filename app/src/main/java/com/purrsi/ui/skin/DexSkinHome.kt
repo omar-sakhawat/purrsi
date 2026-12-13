@@ -379,13 +379,13 @@ fun DexSkinHeader(
 ) {
     val p = skin.palette
     val cfg = androidx.compose.ui.platform.LocalConfiguration.current
-    val compact = cfg.screenWidthDp < 380 || LocalDensity.current.fontScale > 1.15f
+    // 2.1.3 — there used to be a `compact` branch here that swallowed the themed header and handed the row to
+    // a stock «پرسی · settings · paw» bar whenever the screen was under 380dp or the font scale over 1.15.
+    // The effect was that NOIR, CYBER, MATRIX, HOLO… all lost their masthead on a 360dp phone or at a large
+    // font, and the screenshot matrix photographed the same generic header thirteen times under thirteen names.
+    // Every theme keeps its own header now; the compact case is handled by each header's own sizing.
     val headerAction = dexActionSize(cfg.screenWidthDp, 2, 0, reservedDp = 120)
-    if (compact) {
-        CompactSkinHeader(skin, isFa, onSettings, onStudio)
-    } else when (skin) {
-        // 2.1.3 — NOIR had no header at all in the compact branch (`when` fell through to nothing), so on a
-        // 360dp phone or a large system font the theme lost its masthead entirely instead of shrinking it.
+    when (skin) {
         DexSkin.NOIR -> NoirHeader(isFa, level, hasKey, onSettings, onStudio)
         DexSkin.CYBER -> Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Box(
@@ -660,39 +660,6 @@ private fun GoldSkinHeader(skin: DexSkin, isFa: Boolean, onSettings: () -> Unit,
                 .dexPress(accent = p.accent2, role = Role.Button, onClick = onStudio)
         ) { DexIconPaw(size = 18.dp, tint = p.primaryGlow) }
     }
-}
-
-@Composable
-private fun CompactSkinHeader(skin: DexSkin, isFa: Boolean, onSettings: () -> Unit, onStudio: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        CompactSkinHeaderAction(skin, if (isFa) "تنظیمات" else "Settings", onSettings) {
-            DexIconSettings(size = 18.dp, tint = skinContent(skin, SkinRole.BUTTON))
-        }
-        Text(
-            text = if (isFa) "پرسی" else "PURRSI",
-            color = skin.palette.primaryBright,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
-        )
-        CompactSkinHeaderAction(skin, if (isFa) "استودیو" else "Studio", onStudio) {
-            DexIconPaw(size = 18.dp, tint = skinContent(skin, SkinRole.BUTTON))
-        }
-    }
-}
-
-@Composable
-private fun CompactSkinHeaderAction(skin: DexSkin, label: String, onClick: () -> Unit, icon: @Composable () -> Unit) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier.size(48.dp)
-            .skinSurface(skin, SkinRole.BUTTON)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics(mergeDescendants = true) { contentDescription = label; role = Role.Button }
-    ) { icon() }
 }
 
 @Composable

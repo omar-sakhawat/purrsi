@@ -153,10 +153,6 @@ android {
                 it.maxHeapSize = "2048m"
                 it.setForkEvery(8L)
                 it.jvmArgs("-XX:MaxMetaspaceSize=320m", "-XX:+UseG1GC")
-                // 2.1.3 — the two slow QA classes that gate everything visual run first. They are also the ones
-                // that fail on a theme regression, and when one does, the remaining 400 tests used to run for ten
-                // more minutes before the job reported it (and a 35-minute ceiling would cancel the job instead).
-                it.include("**/V137SkinScreenshotTest.class", "**/V213SpriteFrameTest.class", "**/*Test.class")
                 // Robolectric downloads its android-all jars itself (not through Gradle). From CI runners the
                 // repo1.maven.org fetch often fails → use Google's Maven Central mirror (same artifacts + checksums).
                 it.systemProperty(

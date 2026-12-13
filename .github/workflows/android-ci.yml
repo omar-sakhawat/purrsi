@@ -60,7 +60,7 @@ jobs:
     runs-on: ubuntu-latest
     # 2.1.3 — the job hit the old 20-minute ceiling and was cancelled mid-test (the theme matrix plus the new
     # sprite-frame walk). 35 keeps a hung run from squatting a runner without cutting a slow but healthy build.
-    timeout-minutes: 35
+    timeout-minutes: 65
 
     steps:
       - name: Checkout Source
@@ -146,21 +146,66 @@ jobs:
           python3 -m py_compile tools/update-server/publish.py tools/update-server/deploy.py tools/audit_signed_apk.py
           python3 -c 'import runpy; v=runpy.run_path("tools/update-server/publish.py")["gradle_versions"](); assert v == (33, "2.1.3"), v'
           node --input-type=module --check < tools/update-server/worker.js
-      - name: Build Signed Release APK & Run Robolectric Runtime Tests
+      - name: Build Signed Release APKs
         # Public repo: the private relay URL is NEVER baked into a build (anyone can download releases).
         # Users may configure their own relay in Settings; requests otherwise go directly to Google's official API. Public proxy nodes are not used.
+        # 2.1.3: the APK and the Robolectric suite used to be a single step, so a slow or red *test* also meant
+        # no APK at all — three runs in a row produced nothing anyone could install. The APK is the cheap half
+        # (a few minutes); it comes first, and the suite gets its own later steps.
         run: |
           chmod +x gradlew
           # v14.3.6 security: only a manual TEST build carries the Tester channel; tag/main builds never do
           EXTRA=""
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.test_build }}" = "true" ]; then
-            EXTRA="-PdexQa=true :tester:assembleRelease :tester:testReleaseUnitTest"
+            EXTRA="-PdexQa=true :tester:assembleRelease"
           fi
-          ./gradlew :app:assembleRelease :app:testReleaseUnitTest $EXTRA \
+          ./gradlew :app:assembleRelease $EXTRA \
             -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseG1GC -Dfile.encoding=UTF-8" \
             -Dorg.gradle.workers.max=4 \
             -Dorg.gradle.parallel=true \
             --stacktrace
+
+      - name: Theme + cat QA gate (fast, names the broken theme)
+        # 2.1.3: the two classes that gate everything visual (13 themes x 6 screens, plus the cat frame walk)
+        # run on their own, first, under this step's ceiling. When a theme regresses the job names the theme in
+        # about ten minutes, instead of cancelling at 35 minutes while the other 400 tests run.
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testReleaseUnitTest \
+            --tests "com.purrsi.V137SkinScreenshotTest" --tests "com.purrsi.V213SpriteFrameTest" \
+            -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseG1GC -Dfile.encoding=UTF-8" \
+            -Dorg.gradle.workers.max=4 \
+            --stacktrace
+        timeout-minutes: 18
+
+      - name: Robolectric runtime suite
+        # The remaining ~400 tests, in their own step: their duration never costs the APK above, and their
+        # failure is clearly separated from a visual regression.
+        run: |
+          ./gradlew :app:testReleaseUnitTest \
+            -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseG1GC -Dfile.encoding=UTF-8" \
+            -Dorg.gradle.workers.max=4 \
+            -Dorg.gradle.parallel=true \
+            --stacktrace
+        timeout-minutes: 30
+
+      - name: Name the failing themes
+        if: failure()
+        run: |
+          python3 - <<'PYEOF'
+          import glob, re, html
+          rows = []
+          for f in glob.glob('app/build/test-results/**/*.xml', recursive=True):
+              try:
+                  text = open(f, encoding='utf-8', errors='replace').read()
+              except OSError:
+                  continue
+              for m in re.finditer(r'<testcase name="([^"]+)" classname="([^"]+)"[^>]*>\s*<failure message="([^"]{0,400})', text):
+                  rows.append((m.group(2).split('.')[-1], m.group(1), html.unescape(m.group(3))))
+          print(f'{len(rows)} failing test(s):')
+          for cls, name, msg in rows[:40]:
+              print(f'  {cls}.{name}: {msg.splitlines()[0][:300] if msg else ""}')
+          PYEOF
 
       - name: Audit and stage architecture-specific release APKs
         id: meta
