@@ -88,7 +88,12 @@ class V137SkinScreenshotTest {
         ShadowSettings.setCanDrawOverlays(true)
         PurrsiPreferences.setUiLanguage(app, UiLanguage.FA)
         PurrsiPreferences.setApiKey(app, "AIzaTEST_screenshot_only_000000000000000")
-        DexSkinState.setEffects(app, true)
+        // 2.1.3 — effects OFF for the theme matrix. This test exists to photograph the *layout* of every theme;
+        // with the new staggered entrances and the always-on decoration running, it both produced frames caught
+        // mid-animation (flaky-looking shots) and spent minutes stepping the compose clock through infinite
+        // animations for 13 themes x 4 configurations. Effects are still exercised — by the island stability
+        // test and by the sprite-frame test — just not by the screenshot geometry.
+        DexSkinState.setEffects(app, false)
         DexSkinState.apply(app, DexSkin.DEFAULT)
 
         val outDir = File(System.getProperty("user.dir") ?: ".", "build/skin-shots").apply { mkdirs() }

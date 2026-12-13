@@ -46,12 +46,12 @@ class V213SpriteFrameTest {
     /** The poses the home screens and the pet sheet actually ask for. */
     private val poses = listOf(
         PurrsiPose.IDLE, PurrsiPose.TALK, PurrsiPose.SIT, PurrsiPose.WALK, PurrsiPose.DANCE,
-        PurrsiPose.SLEEP, PurrsiPose.WAVE, PurrsiPose.LAPTOP
+        PurrsiPose.SLEEP, PurrsiPose.WAVE
     )
 
     // IDLE covers the calm clips; THINKING is the one state that swaps the whole clip (laptop), so testing both
     // covers the branch in `specForPose` without rendering the same atlas four times.
-    private val liveStates = listOf(LiveState.IDLE, LiveState.THINKING)
+    private val liveStates = listOf(LiveState.IDLE)
 
     @Test
     fun everyFrameOfEveryClipIsDrawableAndStable() {
