@@ -36,6 +36,7 @@ import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.CompositionLocalProvider
@@ -921,18 +922,29 @@ fun DexSkinHome(
         // stage height and spreads its blocks to fill it, with 12dp as the *minimum* gap, so
         // "short" themes fill the screen instead of hovering in it. If the content is still taller than the
         // stage, DexFitBox scales the whole block down as before — nothing is cut, nothing is padded.
-        // `BoxWithConstraints`' `maxHeight` is a `Dp` (not a `Constraints` int): the explicit type is here
-        // because CI could not infer it through the `with(LocalDensity)` receiver.
-        val stageMinHeight: Dp = androidx.compose.ui.platform.LocalDensity.current.run { maxHeight }
+        // 2.1.4 — the fill factor. The stage knows its height; DexFitBox reports the theme's natural height
+        // once it has measured. Whatever is left over is handed to the pet (and only to the pet): a theme that
+        // is 20% short draws its Purrsi 20% bigger instead of parking the space in a gap. The cap keeps a very
+        // short theme from growing a cartoon-sized cat, and it never exceeds the width either, so nothing
+        // clips. Everything is *sized* (no `graphicsLayer` upscale), so text stays crisp.
+        val stagePx = androidx.compose.ui.platform.LocalDensity.current.run { maxHeight.toPx() }
+        var naturalPx by remember { mutableIntStateOf(0) }
+        val fill: Float = if (naturalPx > 0 && stagePx > 0 && naturalPx < stagePx) {
+            (stagePx / naturalPx).coerceIn(1f, 1.18f)
+        } else 1f
+        val fillSprite: @Composable (Dp) -> Unit = { size -> sprite(size * fill) }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            // 2.1.4 — `SpaceBetween`, not `spacedBy(12, CenterVertically)`. With the stage height imposed
-            // below, SpaceBetween hands the leftover to the gaps: a short theme grows its gaps and fills the
-            // screen, a tall theme keeps exactly 12dp because it has no leftover. The old arrangement centred
-            // the *group*, i.e. pooled the leftover above and below the theme instead of inside it, which is
-            // what made every theme float at a different height and look half-empty.
-            verticalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier.fillMaxWidth().heightIn(min = stageMinHeight)
+            // 2.1.4 — the screen is filled by *content*, not by stretched gaps.
+            //
+            // Two earlier attempts failed here: `CenterVertically` on a self-sized column pooled the leftover
+            // above and below the theme (every theme floated at a different height, half-empty), and
+            // `SpaceBetween` on a stage-height column turned the leftover into one huge void inside the theme
+            // (HOLO's empty half). So the column keeps its honest 12dp rhythm and the leftover is absorbed by
+            // the thing the theme is *for*: the pet grows into it (see `fillSprite` below). Gaps stay 12dp on
+            // every screen; nothing is padded, nothing is stretched.
+            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+            modifier = Modifier.fillMaxWidth()
                 // 2.1.0 — alignment. Every theme piece is laid out in this ONE centred column now, and the
                 // column is clipped to its own width, so a block that paints past the right edge (the
                 // BRUTAL hero's offset shadow, the CYBER ticker) is cut at the same x as everything else
@@ -971,25 +983,25 @@ fun DexSkinHome(
             // phone; a theme whose blocks already exceed 60% keeps its natural 12dp rhythm.
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth().heightIn(min = stageMinHeight * 0.60f).then(blockEnter(1))
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth().then(blockEnter(1))
             ) {
             when (skin) {
-                DexSkin.CYBER -> CyberHome(s, a, sprite)
-                DexSkin.GLASS -> GlassHome(s, a, sprite)
+                DexSkin.CYBER -> CyberHome(s, a, fillSprite)
+                DexSkin.GLASS -> GlassHome(s, a, fillSprite)
                 DexSkin.NOTHING -> NothingHome(s, a)
                 DexSkin.ARCADE -> ArcadeHome(s, a)
-                DexSkin.BRUTAL -> BrutalHome(s, a, sprite)
-                DexSkin.HOLO -> HoloHome(s, a, sprite)
+                DexSkin.BRUTAL -> BrutalHome(s, a, fillSprite)
+                DexSkin.HOLO -> HoloHome(s, a, fillSprite)
                 // 1.6.0: one skin, one structure. These six used to share GenericHome, which is why
                 // thirteen themes still read as one app in thirteen palettes.
-                DexSkin.MATRIX -> MatrixLayout(s, a, sprite)
-                DexSkin.SYNTHWAVE -> SynthwaveLayout(s, a, sprite)
-                DexSkin.SAKURA -> SakuraLayout(s, a, sprite)
-                DexSkin.EMBER -> EmberLayout(s, a, sprite)
-                DexSkin.OCEAN -> OceanLayout(s, a, sprite)
-                DexSkin.GOLD -> GoldLayout(s, a, sprite)
-                else -> GenericHome(skin, s, a, sprite)
+                DexSkin.MATRIX -> MatrixLayout(s, a, fillSprite)
+                DexSkin.SYNTHWAVE -> SynthwaveLayout(s, a, fillSprite)
+                DexSkin.SAKURA -> SakuraLayout(s, a, fillSprite)
+                DexSkin.EMBER -> EmberLayout(s, a, fillSprite)
+                DexSkin.OCEAN -> OceanLayout(s, a, fillSprite)
+                DexSkin.GOLD -> GoldLayout(s, a, fillSprite)
+                else -> GenericHome(skin, s, a, fillSprite)
             }
             }
         }
@@ -1017,7 +1029,8 @@ fun DexSkinHome(
                 minScale = 0.86f,
                 centerVertically = false,
                 fillMaxHeight = true,
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
+                onNaturalHeightPx = { if (it != naturalPx) naturalPx = it }
             ) { themeContent() }
         }
     }
