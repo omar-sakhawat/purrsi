@@ -61,8 +61,8 @@ class V215StandardizationTest {
         assertTrue("caption", 11f <= DexMetrics.Type.caption.value)
         assertTrue("label", 11f <= DexMetrics.Type.label.value)
         assertTrue("body", 12f <= DexMetrics.Type.body.value)
-        assertEquals("secondary floor", 12, DexMetrics.DexText.Secondary.minSp)
-        assertEquals("meta floor", 11, DexMetrics.DexText.Meta.minSp)
+        assertEquals("secondary floor", 12, com.purrsi.ui.TypeFloor.Secondary.minSp)
+        assertEquals("meta floor", 11, com.purrsi.ui.TypeFloor.Meta.minSp)
     }
 
     @Test
