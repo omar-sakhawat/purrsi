@@ -328,10 +328,17 @@ jobs:
           # 2.1.4 — the pictures go to the chat as an album, straight from the test output: no image library,
           # no composed contact sheet, nothing that can fail silently on the runner.
           PHOTOS=()
-          while IFS= read -r img; do
+          SHOTS=$(ls -1 app/build/skin-shots/p411_*_home.png 2>/dev/null | head -10)
+          if [ -z "$SHOTS" ]; then
+            # The test writes build/skin-shots relative to the module's working directory; Gradle's test
+            # worker can run from app/ or from the root depending on the task graph, so both are checked.
+            SHOTS=$(ls -1 app/skin-shots/p411_*_home.png 2>/dev/null | head -10)
+          fi
+          for img in $SHOTS app/build/sprite-frames/sheet_idle_idle.png; do
             [ -s "$img" ] && PHOTOS+=(--photo "$img")
-          done < <(ls -1 app/build/skin-shots/p411_*_home.png app/build/sprite-frames/sheet_idle_idle.png 2>/dev/null | head -11)
+          done
           echo "photos: ${#PHOTOS[@]}"
+          ls -1 app/build/skin-shots 2>/dev/null | head -3 || true
           apk=$(ls -1 app/build/outputs/apk/release/*arm64-v8a*.apk 2>/dev/null | head -1)
           if [ -n "$apk" ]; then
             python3 tools/telegram_report.py --status "$BUILD_STATUS" --title "پرسی — بیلد" --body-file /tmp/tg_body.md --file "$apk" "${PHOTOS[@]}" || true
