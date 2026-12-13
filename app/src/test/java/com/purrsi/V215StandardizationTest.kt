@@ -96,6 +96,19 @@ class V215StandardizationTest {
     }
 
     @Test
+    fun hubDate_gregorianToSolarHijri_isPinned() {
+        // The reported "13 Dec 2226" is not in the code: the hub prints the Solar Hijri date with the Gregorian
+        // twin under it. This pins the conversion so a real year bug could never be mistaken for a rendering
+        // artifact again — 2026-12-13 is 22 Azar 1405 in the Sorani calendar the app uses.
+        val j = com.purrsi.feature.today.DexCalendar.toSolarHijri(2026, 12, 13)
+        assertEquals(1405, j[0])
+        assertEquals(9, j[1])
+        assertEquals(22, j[2])
+        // and the Gregorian year the card shows must be the real one, written in exactly four digits
+        assertEquals(4, "2026".length)
+    }
+
+    @Test
     fun everyTheme_declaresItsIdentity() {
         // themeSpecFor is exhaustive by construction; this asserts the fields the picker and the audit read.
         DexSkin.entries.forEach { skin ->

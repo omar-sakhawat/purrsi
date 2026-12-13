@@ -1051,9 +1051,9 @@ private fun PurrsiFlagshipApp(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(dexShape(50))
+                                .clip(dexShape(24.dp))
                                 .background(DexSurface.copy(alpha = 0.9f))
-                                .border(dexStroke(), DexPurple.copy(alpha = 0.40f), dexShape(50))
+                                .border(dexStroke(), DexPurple.copy(alpha = 0.40f), dexShape(24.dp))
                                 .defaultMinSize(minHeight = 36.dp)
                                 .padding(start = 12.dp, end = 4.dp, top = 2.dp, bottom = 2.dp)
                         ) {
