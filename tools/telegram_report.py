@@ -145,6 +145,10 @@ def main() -> int:
     ap.add_argument("--body", default="")
     ap.add_argument("--body-file", default="")
     ap.add_argument("--file", default="")
+    # 2.1.4 — photos go out as photos. The user judges everything by screenshots and a PNG sent as a
+    # *document* renders as a file card on a phone, which is why "عکس وجود ندارد" kept coming back even
+    # though the file had been uploaded. sendPhoto renders inline; the report text becomes its caption.
+    ap.add_argument("--photo", action="append", default=[], help="image to send inline (repeatable)")
     ap.add_argument("--chat", default=os.environ.get("TELEGRAM_CHAT_ID", ""))
     args = ap.parse_args()
 
@@ -159,6 +163,42 @@ def main() -> int:
         body = open(args.body_file, encoding="utf-8").read()
 
     text = build_text(args.status, args.title, body, args.file or None)
+
+    photos = [p for p in args.photo if p and os.path.exists(p)]
+    if photos:
+        sent = 0
+        for photo in photos:
+            caption = text if sent == 0 else ""
+            res = _post_multipart(
+                f"/bot{token}/sendPhoto",
+                {"chat_id": chat, "caption": caption[:1024]},
+                "photo",
+                photo,
+            )
+            if res.get("ok"):
+                sent += 1
+            else:
+                # A 10 MB PNG is outside sendPhoto's limit (and a wide contact sheet is not a "photo" for
+                # everyone), so fall back to a document rather than losing the image entirely.
+                res2 = _post_multipart(
+                    f"/bot{token}/sendDocument",
+                    {"chat_id": chat, "caption": caption[:1024]},
+                    "document",
+                    photo,
+                )
+                if res2.get("ok"):
+                    sent += 1
+                else:
+                    print(f"[telegram] {os.path.basename(photo)}: "
+                          f"{res.get('description')} / {res2.get('description')}", file=sys.stderr)
+        if sent == 0:
+            _call(token, "sendMessage", {"chat_id": chat, "text": text[:MAX_TEXT], "disable_web_page_preview": True})
+            return 1
+        if len(text) > 1024:
+            _call(token, "sendMessage", {"chat_id": chat, "text": text[:MAX_TEXT], "disable_web_page_preview": True})
+        print(f"[telegram] sent {sent}/{len(photos)} image(s)")
+        if not args.file:
+            return 0
 
     if args.file and os.path.exists(args.file):
         size = os.path.getsize(args.file)

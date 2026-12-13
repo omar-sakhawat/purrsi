@@ -303,6 +303,35 @@ jobs:
       # 1.9.0 — the phone-only report: every signed build announces itself in Telegram, with the APK
       # attached when the Bot API can carry it (<= 50 MB) and a short, human summary either way.
       # `always()` so a failed build also reports (that is exactly when the notice matters most).
+      - name: Compose the Telegram contact sheets
+        if: always()
+        run: |
+          python3 - <<'PYEOF'
+          import glob, os
+          try:
+              from PIL import Image
+          except ImportError:
+              os.system("python3 -m pip install --quiet pillow")
+              from PIL import Image
+
+          def sheet(files, out, cols, scale):
+              files = sorted(files)
+              if not files:
+                  return
+              ims = [Image.open(f).convert("RGB") for f in files]
+              tw, th = int(ims[0].width * scale), int(ims[0].height * scale)
+              rows = (len(ims) + cols - 1) // cols
+              canvas = Image.new("RGB", (cols * tw, rows * th), (10, 10, 12))
+              for k, im in enumerate(ims):
+                  canvas.paste(im.resize((tw, th)), ((k % cols) * tw, (k // cols) * th))
+              canvas.thumbnail((1800, 1800))
+              canvas.save(out, "JPEG", quality=88, optimize=True)
+              print(out, canvas.size)
+
+          sheet(glob.glob("app/build/skin-shots/p411_*_home.png"), "/tmp/tg_shots.png", 7, 0.34)
+          sheet(glob.glob("app/build/sprite-frames/*.png"), "/tmp/tg_frame.png", 1, 1.0)
+          PYEOF
+
       - name: Report build to Telegram
         if: always() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         env:
@@ -320,11 +349,16 @@ jobs:
             echo
             echo "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           } > /tmp/tg_body.md
+          # 2.1.4 — the user judges everything by screenshots and the chat is where they look, so the build
+          # sends the pictures themselves (rendered inline, not as file cards). `--photo` repeats.
+          PHOTOS=()
+          [ -f /tmp/tg_shots.png ] && PHOTOS+=(--photo /tmp/tg_shots.png)
+          [ -f /tmp/tg_frame.png ] && PHOTOS+=(--photo /tmp/tg_frame.png)
           apk=$(ls -1 app/build/outputs/apk/release/*arm64-v8a*.apk 2>/dev/null | head -1)
           if [ -n "$apk" ]; then
-            python3 tools/telegram_report.py --status "$BUILD_STATUS" --title "پرسی — بیلد" --body-file /tmp/tg_body.md --file "$apk" || true
+            python3 tools/telegram_report.py --status "$BUILD_STATUS" --title "پرسی — بیلد" --body-file /tmp/tg_body.md --file "$apk" "${PHOTOS[@]}" || true
           else
-            python3 tools/telegram_report.py --status "$BUILD_STATUS" --title "پرسی — بیلد" --body-file /tmp/tg_body.md || true
+            python3 tools/telegram_report.py --status "$BUILD_STATUS" --title "پرسی — بیلد" --body-file /tmp/tg_body.md "${PHOTOS[@]}" || true
           fi
 
       - name: Publish ABI-aware in-app OTA metadata
