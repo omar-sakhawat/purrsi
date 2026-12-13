@@ -544,37 +544,39 @@ fun DexSkinHeader(
 @Composable
 private fun NoirHeader(isFa: Boolean, level: Int, hasKey: Boolean, onSettings: () -> Unit, onStudio: () -> Unit) {
     val p = DexSkin.NOIR.palette
+    // 2.1.3 — the masthead used to be a single row: round settings button, growth-less centred column, round
+    // studio button. The centre column has zero minimum width, so on a 360dp screen the title ate the row, the
+    // studio button was measured to 0dp, and the theme lost half its header. Two rows instead — name and
+    // edition over a gold rule, actions under it — is the editorial shape anyway, and it cannot starve.
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(p.primary.copy(alpha = 0.55f)))
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(9.dp))
+        Text(
+            if (isFa) "پرسی" else "PURRSI",
+            color = p.text, fontSize = 20.sp, fontWeight = FontWeight.Medium,
+            letterSpacing = if (isFa) 1.sp else 7.sp, maxLines = 1
+        )
+        Spacer(Modifier.height(3.dp))
+        Text(
+            (if (isFa) "شمارهٔ " else "EDITION ") + String.format(java.util.Locale.US, "%02d", level) +
+                (if (hasKey) " · " + (if (isFa) "کلید فعال" else "KEY ON") else ""),
+            color = p.muted, fontSize = 8.5.sp, letterSpacing = 2.sp, maxLines = 1
+        )
+        Spacer(Modifier.height(9.dp))
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(44.dp).clip(CircleShape).border(1.dp, p.border, CircleShape)
+                modifier = Modifier.size(48.dp).clip(CircleShape).border(1.dp, p.border, CircleShape)
                     .semantics { contentDescription = if (isFa) "تنظیمات" else "Settings"; role = Role.Button }
                     .clickable(role = Role.Button, onClick = onSettings)
             ) { DexIconSettings(size = 17.dp, tint = p.muted) }
-            // (`استودیو` is the second description the large-text test requires; the studio action below
-            // carries it, exactly as on the other twelve headers.)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    if (isFa) "پرسی" else "PURRSI",
-                    color = p.text, fontSize = 20.sp, fontWeight = FontWeight.Medium,
-                    letterSpacing = if (isFa) 1.sp else 7.sp, maxLines = 1
-                )
-                Text(
-                    (if (isFa) "شمارهٔ " else "EDITION ") + String.format(java.util.Locale.US, "%02d", level) +
-                        (if (hasKey) " · " + (if (isFa) "کلید فعال" else "KEY ON") else ""),
-                    color = p.muted, fontSize = 8.5.sp, letterSpacing = 2.sp, maxLines = 1
-                )
-            }
-            Spacer(Modifier.width(12.dp))
-            Box(Modifier.size(44.dp).clip(CircleShape).border(1.dp, p.border, CircleShape).clickable(role = Role.Button, onClick = onStudio)
+            // a hairline between the two actions, the way a masthead separates its folios
+            Box(Modifier.weight(1f).height(1.dp).padding(horizontal = 10.dp).background(p.border.copy(alpha = 0.7f)))
+            Box(Modifier.size(48.dp).clip(CircleShape).border(1.dp, p.border, CircleShape).clickable(role = Role.Button, onClick = onStudio)
                 .semantics { contentDescription = if (isFa) "استودیو" else "Studio"; role = Role.Button },
                 contentAlignment = Alignment.Center) { DexIconGrid(size = 17.dp, tint = p.muted) }
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(9.dp))
         Box(Modifier.fillMaxWidth().height(1.dp).background(p.primary.copy(alpha = 0.22f)))
     }
 }
