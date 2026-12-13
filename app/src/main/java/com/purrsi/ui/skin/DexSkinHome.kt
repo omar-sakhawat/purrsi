@@ -914,10 +914,23 @@ fun DexSkinHome(
         // themes: each block is wrapped in the same stagger modifier, so the order is the reading order, the
         // step is `DexMotion.STAGGER_STEP_MS`, and reduce-motion / animated-off snap everything to its final
         // state instantly (see rememberStagger).
+        // 2.1.4 — "full screen, fitted to the phone" (the user's standing complaint). This column used to be
+        // `spacedBy(12.dp, CenterVertically)` and only `fillMaxWidth`, so it was exactly as tall as its
+        // content: a theme with fewer/shorter blocks sat in the middle of the stage with the leftover pooled
+        // above AND below it, and every theme floated by a different amount. The column now takes the whole
+        // stage height and spreads its blocks to fill it, with 12dp as the *minimum* gap, so
+        // "short" themes fill the screen instead of hovering in it. If the content is still taller than the
+        // stage, DexFitBox scales the whole block down as before — nothing is cut, nothing is padded.
+        val stageMinHeight = with(androidx.compose.ui.platform.LocalDensity.current) { maxHeight.toDp() }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
-            modifier = Modifier.fillMaxWidth()
+            // 2.1.4 — `SpaceBetween`, not `spacedBy(12, CenterVertically)`. With the stage height imposed
+            // below, SpaceBetween hands the leftover to the gaps: a short theme grows its gaps and fills the
+            // screen, a tall theme keeps exactly 12dp because it has no leftover. The old arrangement centred
+            // the *group*, i.e. pooled the leftover above and below the theme instead of inside it, which is
+            // what made every theme float at a different height and look half-empty.
+            verticalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxWidth().heightIn(min = stageMinHeight)
                 // 2.1.0 — alignment. Every theme piece is laid out in this ONE centred column now, and the
                 // column is clipped to its own width, so a block that paints past the right edge (the
                 // BRUTAL hero's offset shadow, the CYBER ticker) is cut at the same x as everything else
@@ -989,10 +1002,15 @@ fun DexSkinHome(
             // what you see is the whole screen, in all thirteen themes, on every phone.
             DexFitBox(
                 modifier = Modifier.fillMaxSize(),
-                // 0.72 is the floor where 11sp captions still read (~8sp at the smallest). It is only
-                // reached on a short screen with a large system font; a normal 20:9 phone lands at
-                // 0.95–1.0 in every theme.
-                minScale = 0.72f
+                // 2.1.4 — 0.72 was the floor for a *self-sized* block that had to be squeezed into the stage.
+                // The block now fills the stage by itself (see the column above), so the only scaling left is
+                // the "content is still taller than the phone" case, and 0.86 is the legibility floor for
+                // that (11sp captions stay ~9.5sp). A taller phone no longer scales anything up, and the
+                // block is no longer re-centred inside the stage: `fillMaxHeight` means it *is* the stage.
+                minScale = 0.86f,
+                centerVertically = false,
+                fillMaxHeight = true,
+                contentAlignment = Alignment.Center
             ) { themeContent() }
         }
     }
