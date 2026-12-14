@@ -30,7 +30,13 @@ enum class IslandEventKind {
     /** v14.0: «صفحه‌ام را ببین» — the answer is ready (full text in the bubble / notification). */
     SCREEN,
     /** v14.0: «ستاره بگیر» finished — score + best. */
-    GAME_OVER
+    GAME_OVER,
+    /** 2.2.0: an incoming call was answered / declined / missed. */
+    CALL,
+    /** 2.2.0: a code arrived and is on the clipboard. */
+    OTP,
+    /** 2.2.0: the clipboard has something worth acting on. */
+    CLIP
 }
 
 data class IslandEvent(
@@ -59,6 +65,9 @@ data class IslandEvent(
             IslandEventKind.VOICE_NOTE -> 4_200L
             IslandEventKind.SCREEN -> 6_500L
             IslandEventKind.GAME_OVER -> 4_800L
+            IslandEventKind.CALL -> 4_200L
+            IslandEventKind.OTP -> 4_600L
+            IslandEventKind.CLIP -> 3_400L
             else -> 2_600L
         }
     }
@@ -78,12 +87,21 @@ enum class IslandMode {
     RECORDING,
     /** v14.0: «ستاره بگیر» mini game — the whole island is the playfield. */
     GAME,
+    /** 2.2.0: someone is calling — answer / decline right on the island. */
+    CALL,
+    /** 2.2.0: a verification code just arrived; tap copies it. */
+    OTP,
+    /** 2.2.0: the clipboard has a link / long text worth acting on. */
+    CLIP,
+    /** 2.2.0: charging — the level and the measured time-to-full. */
+    CHARGING,
     MEDIA, STATUS, EVENT, EXPANDED;
 
     val isCompactActivity: Boolean
         get() = this == CONNECTING || this == LISTENING || this == THINKING || this == SPEAKING ||
             this == VOICE_ERROR || this == FOCUS || this == PRAYER || this == TASBIH || this == MEDIA || this == STATUS ||
-            this == NAV || this == CLOCK || this == DOWNLOAD || this == CAPTIONS || this == RECORDING
+            this == NAV || this == CLOCK || this == DOWNLOAD || this == CAPTIONS || this == RECORDING ||
+            this == CALL || this == OTP || this == CLIP || this == CHARGING
 }
 
 /**
@@ -109,6 +127,10 @@ fun islandAccessibilityLabel(mode: IslandMode, isFa: Boolean, expanded: Boolean 
         IslandMode.CAPTIONS -> if (isFa) "زیرنویس زنده فعال" else "Live captions active"
         IslandMode.RECORDING -> if (isFa) "ضبط یادداشت صوتی، لمس برای ذخیره" else "Recording a voice note, tap to save"
         IslandMode.GAME -> if (isFa) "بازی ستاره بگیر" else "Catch the star game"
+        IslandMode.CALL -> if (isFa) "تماس ورودی" else "Incoming call"
+        IslandMode.OTP -> if (isFa) "کد تأیید رسید" else "Verification code arrived"
+        IslandMode.CLIP -> if (isFa) "کلیپ‌بورد" else "Clipboard"
+        IslandMode.CHARGING -> if (isFa) "در حال شارژ" else "Charging"
         IslandMode.MEDIA -> if (isFa) "رسانه در حال پخش" else "Media playing"
         IslandMode.STATUS -> if (isFa) "وضعیت دستگاه" else "Device status"
         IslandMode.EVENT -> if (isFa) "اعلان یا رویداد جدید" else "New notification or event"
@@ -138,9 +160,18 @@ object DexIslandModel {
         downloadActive: Boolean = false,
         captionsActive: Boolean = false,
         recordingActive: Boolean = false,
-        gameActive: Boolean = false
+        gameActive: Boolean = false,
+        /** 2.2.0: a call is ringing — answer / decline right on the island. Beats everything but the game. */
+        callActive: Boolean = false,
+        /** 2.2.0: a fresh one-time code is on the clipboard. */
+        otpActive: Boolean = false,
+        /** 2.2.0: the clipboard holds a link / long text. */
+        clipActive: Boolean = false,
+        /** 2.2.0: charging with a measured time-to-full. */
+        chargingActive: Boolean = false
     ): IslandMode = when {
         gameActive -> IslandMode.GAME // v14.0: the user is playing — nothing else may steal the playfield
+        callActive -> IslandMode.CALL // 2.2.0: a ringing phone outranks everything, even the expanded card
         expanded -> IslandMode.EXPANDED
         hasEvent -> IslandMode.EVENT
         liveState == LiveState.ERROR -> IslandMode.VOICE_ERROR
@@ -148,6 +179,7 @@ object DexIslandModel {
         liveState == LiveState.SPEAKING -> IslandMode.SPEAKING
         liveState == LiveState.LISTENING -> IslandMode.LISTENING
         liveState == LiveState.THINKING || isLoadingChat -> IslandMode.THINKING
+        otpActive -> IslandMode.OTP // 2.2.0: a code just arrived — the most time-critical thing on a phone
         recordingActive -> IslandMode.RECORDING // v14.0: a voice note is being recorded
         tasbihActive -> IslandMode.TASBIH // v13.10: the user explicitly put the counter on the island
         navActive -> IslandMode.NAV // v13.12: the next turn matters most while driving / walking
@@ -156,8 +188,10 @@ object DexIslandModel {
         focusRemainingSecs > 0 -> IslandMode.FOCUS
         prayerSoon -> IslandMode.PRAYER // v13.9: adhan countdown (last 15 min)
         downloadActive -> IslandMode.DOWNLOAD // v13.12: transient, beats music
+        chargingActive -> IslandMode.CHARGING // 2.2.0: the level + time-to-full while plugged in
         mediaPlaying -> IslandMode.MEDIA
         hasStatus -> IslandMode.STATUS
+        clipActive -> IslandMode.CLIP // 2.2.0: a link on the clipboard, after media/status so it never hides them
         catInside -> IslandMode.CAT
         else -> IslandMode.IDLE
     }
@@ -171,11 +205,16 @@ object DexIslandModel {
         navActive: Boolean = false, clockActive: Boolean = false, downloadActive: Boolean = false,
         captionsActive: Boolean = false,
         recordingActive: Boolean = false,
-        tasbihActive: Boolean = false
+        tasbihActive: Boolean = false,
+        /** 2.2.0: a fresh one-time code gets its own bubble when the pill is busy. */
+        otpActive: Boolean = false,
+        /** 2.2.0: a clipboard link gets its own bubble when the pill is busy. */
+        clipActive: Boolean = false
     ): IslandMode? {
         if (!primary.isCompactActivity && primary != IslandMode.CAT && primary != IslandMode.IDLE) return null
         if (primary == IslandMode.CAT || primary == IslandMode.IDLE) return null
         return when {
+            primary != IslandMode.OTP && otpActive -> IslandMode.OTP
             primary != IslandMode.RECORDING && recordingActive -> IslandMode.RECORDING
             primary != IslandMode.TASBIH && tasbihActive -> IslandMode.TASBIH
             primary != IslandMode.NAV && navActive -> IslandMode.NAV
@@ -185,6 +224,7 @@ object DexIslandModel {
             primary != IslandMode.MEDIA && mediaPlaying -> IslandMode.MEDIA
             primary != IslandMode.PRAYER && prayerSoon -> IslandMode.PRAYER
             primary != IslandMode.DOWNLOAD && downloadActive -> IslandMode.DOWNLOAD
+            primary != IslandMode.CLIP && clipActive -> IslandMode.CLIP
             else -> null
         }
     }
@@ -204,11 +244,14 @@ object DexIslandModel {
         downloadActive: Boolean = false,
         captionsActive: Boolean = false,
         recordingActive: Boolean = false,
-        tasbihActive: Boolean = false
+        tasbihActive: Boolean = false,
+        otpActive: Boolean = false,
+        clipActive: Boolean = false
     ): IslandMode? {
         if (secondary == null) return null
         if (!primary.isCompactActivity) return null
         val candidates = listOf(
+            IslandMode.OTP to otpActive,
             IslandMode.RECORDING to recordingActive,
             IslandMode.TASBIH to tasbihActive,
             IslandMode.NAV to navActive,
@@ -217,7 +260,8 @@ object DexIslandModel {
             IslandMode.FOCUS to (focusRemainingSecs > 0),
             IslandMode.MEDIA to mediaPlaying,
             IslandMode.PRAYER to prayerSoon,
-            IslandMode.DOWNLOAD to downloadActive
+            IslandMode.DOWNLOAD to downloadActive,
+            IslandMode.CLIP to clipActive
         )
         return candidates.firstOrNull { (mode, on) -> on && mode != primary && mode != secondary }?.first
     }
@@ -230,6 +274,8 @@ object DexIslandModel {
         IslandMode.CLOCK, IslandMode.DOWNLOAD, IslandMode.CAPTIONS, IslandMode.RECORDING -> IslandSize(232f, 36f)
         IslandMode.GAME -> IslandSize(336f, 68f)
         IslandMode.NAV -> IslandSize(276f, 40f)
+        IslandMode.CALL -> IslandSize(330f, 44f)
+        IslandMode.OTP, IslandMode.CLIP, IslandMode.CHARGING -> IslandSize(232f, 36f)
         IslandMode.STATUS -> IslandSize(256f, 36f)
         IslandMode.EVENT -> IslandSize(336f, 68f)
         IslandMode.EXPANDED -> {

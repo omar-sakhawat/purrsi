@@ -211,6 +211,19 @@ fun DynamicIslandNotchBar(
     game: com.purrsi.feature.pet.StarGameState? = null,
     onGameTap: (Float, Float) -> Unit = { _, _ -> },
     onGameLongPress: () -> Unit = {},
+    /** 2.2.0: a ringing call — the island becomes the call card with answer / decline. */
+    call: com.purrsi.feature.island.v22.CallState? = null,
+    onCallAnswer: () -> Unit = {},
+    onCallDecline: () -> Unit = {},
+    /** 2.2.0: a one-time code just arrived; tap copies it, long-press dismisses. */
+    otp: com.purrsi.feature.island.SmartAlert? = null,
+    onOtpCopy: () -> Unit = {},
+    /** 2.2.0: the clipboard holds a link / long text worth a glance. */
+    clipAlert: com.purrsi.feature.island.SmartAlert? = null,
+    onClipTap: () -> Unit = {},
+    /** 2.2.0: charging with a measured time-to-full (the compact pill shows the level and the estimate). */
+    charging: com.purrsi.feature.island.SmartAlert? = null,
+    onDismissAlert: (String) -> Unit = {},
     onToggleExpand: () -> Unit,
     onCatDropOut: () -> Unit,
     onRecallCatInside: () -> Unit,
@@ -244,6 +257,12 @@ fun DynamicIslandNotchBar(
         }
     }
 
+    // 2.2.0: only honour a call while it is actually ringing (the caller expires stale states)
+    val callNow = call?.takeIf { it.alive(System.currentTimeMillis()) }
+    val otpNow = otp?.takeIf { it.kind == com.purrsi.feature.island.SmartAlertKind.OTP }
+    val clipNow = clipAlert?.takeIf { it.kind == com.purrsi.feature.island.SmartAlertKind.CLIP }
+    val chargingNow = charging?.takeIf { it.kind == com.purrsi.feature.island.SmartAlertKind.CHARGING_ETA && isCharging }
+
     val primary = DexIslandModel.primaryMode(
         expanded = isExpanded,
         hasEvent = islandEvent != null,
@@ -260,14 +279,20 @@ fun DynamicIslandNotchBar(
         downloadActive = download != null,
         captionsActive = captions?.active == true,
         recordingActive = recording?.recording == true,
-        gameActive = game?.active == true
+        gameActive = game?.active == true,
+        callActive = callNow != null,
+        otpActive = otpNow != null,
+        clipActive = clipNow != null,
+        chargingActive = chargingNow != null
     )
     val secondary = DexIslandModel.secondaryMode(
         primary, focusRemainingSecs, mediaPlaying, prayerCountdown != null,
         navActive = nav != null, clockActive = clock?.active == true, downloadActive = download != null,
         captionsActive = captions?.active == true,
         recordingActive = recording?.recording == true,
-        tasbihActive = tasbih?.onIsland == true
+        tasbihActive = tasbih?.onIsland == true,
+        otpActive = otpNow != null,
+        clipActive = clipNow != null
     )
     // v14.4: iOS 27 lets the island show three live activities — the third one gets its own bubble.
     val tertiary = DexIslandModel.tertiaryMode(
@@ -276,7 +301,9 @@ fun DynamicIslandNotchBar(
         navActive = nav != null, clockActive = clock?.active == true, downloadActive = download != null,
         captionsActive = captions?.active == true,
         recordingActive = recording?.recording == true,
-        tasbihActive = tasbih?.onIsland == true
+        tasbihActive = tasbih?.onIsland == true,
+        otpActive = otpNow != null,
+        clipActive = clipNow != null
     )
     val islandSize = DexIslandModel.sizeFor(primary, hasMedia, hasFocus)
     // v13.6.1: never wider than the screen, and give large system fonts room so tiles never clip
@@ -426,6 +453,10 @@ fun DynamicIslandNotchBar(
                                         IslandMode.TASBIH -> onTasbihTap()
                                         IslandMode.CLOCK -> onClockTap()
                                         IslandMode.NAV -> onNavTap()
+                                        IslandMode.OTP -> onOtpCopy()
+                                        IslandMode.CLIP -> onClipTap()
+                                        // 2.2.0: the call card has its own buttons; a tap on the pill body opens the dialer
+                                        IslandMode.CALL -> onToggleExpand()
                                         else -> onToggleExpand()
                                     }
                                     true
@@ -452,6 +483,8 @@ fun DynamicIslandNotchBar(
                                             IslandMode.TASBIH -> onTasbihTap()
                                             IslandMode.CLOCK -> onClockTap()
                                             IslandMode.NAV -> onNavTap()
+                                            IslandMode.OTP -> onOtpCopy()
+                                            IslandMode.CLIP -> onClipTap()
                                             else -> onToggleExpand()
                                         }
                                     },
@@ -462,6 +495,10 @@ fun DynamicIslandNotchBar(
                                             IslandMode.CAPTIONS -> onCaptionsLongPress()
                                             IslandMode.RECORDING -> onRecordingLongPress()
                                             IslandMode.GAME -> onGameLongPress()
+                                            // 2.2.0: dismissing a smart alert must never start a voice turn by accident
+                                            IslandMode.OTP -> onDismissAlert(otpNow?.id.orEmpty())
+                                            IslandMode.CLIP -> onDismissAlert(clipNow?.id.orEmpty())
+                                            IslandMode.CALL -> onCallDecline()
                                             else -> onLongPressVoice()
                                         }
                                     }
@@ -518,6 +555,7 @@ fun DynamicIslandNotchBar(
                                 )
                                 IslandMode.EVENT -> EventIsland(islandEvent ?: lastEvent.value, isFa)
                                 IslandMode.GAME -> GameIsland(game, isFa)
+                                IslandMode.CALL -> CallIsland(callNow, isFa, onCallAnswer, onCallDecline)
                                 else -> CompactIsland(
                                     mode = mode, isFa = isFa, liveState = liveState,
                                     amplitude = amplitude, focusRemainingSecs = focusRemainingSecs,
@@ -528,6 +566,7 @@ fun DynamicIslandNotchBar(
                                     clock = clock, nav = nav, download = download, downloadCount = downloadCount,
                                     captions = captions, interpreterLabel = interpreterLabel,
                                     recording = recording,
+                                    otp = otpNow, clipAlert = clipNow, charging = chargingNow,
                                     contextHead = { w, h, listening ->
                                         Canvas(modifier = Modifier.size(width = w, height = h)) {
                                             drawIntoCanvas { c ->
@@ -568,6 +607,8 @@ fun DynamicIslandNotchBar(
                                 prayerCountdown = prayerCountdown, clock = clock, nav = nav,
                                 download = download, captions = captions, mediaPlaying = mediaPlaying,
                                 tasbih = tasbih, onTasbihTap = onTasbihTap,
+                                otp = otpNow, clipAlert = clipNow,
+                                onOtpCopy = onOtpCopy, onClipTap = onClipTap,
                                 onClick = onToggleExpand
                             )
                             if (tertiary != null) {
@@ -578,6 +619,8 @@ fun DynamicIslandNotchBar(
                                     prayerCountdown = prayerCountdown, clock = clock, nav = nav,
                                     download = download, captions = captions, mediaPlaying = mediaPlaying,
                                     tasbih = tasbih, onTasbihTap = onTasbihTap,
+                                    otp = otpNow, clipAlert = clipNow,
+                                    onOtpCopy = onOtpCopy, onClipTap = onClipTap,
                                     onClick = onToggleExpand
                                 )
                             }
@@ -605,6 +648,12 @@ private fun IslandBubble(
     mediaPlaying: Boolean,
     tasbih: com.purrsi.feature.today.TasbihState?,
     onTasbihTap: () -> Unit,
+    /** 2.2.0: a fresh one-time code as its own bubble when the pill is busy. */
+    otp: com.purrsi.feature.island.SmartAlert? = null,
+    /** 2.2.0: a clipboard link as its own bubble when the pill is busy. */
+    clipAlert: com.purrsi.feature.island.SmartAlert? = null,
+    onOtpCopy: () -> Unit = {},
+    onClipTap: () -> Unit = {},
     onClick: () -> Unit
 ) {
     Box(
@@ -621,6 +670,8 @@ private fun IslandBubble(
                     IslandMode.CAPTIONS -> if (isFa) "زیرنویس زنده" else "Live captions"
                     IslandMode.RECORDING -> if (isFa) "ضبط صدا" else "Voice recording"
                     IslandMode.TASBIH -> if (isFa) "ذکر، شمارنده ${DexBidi.num(tasbih?.count ?: 0, isFa)}، لمس برای شمارش" else "Tasbih, count ${tasbih?.count ?: 0}, tap to increment"
+                    IslandMode.OTP -> if (isFa) "کد تأیید رسید، لمس برای کپی" else "Verification code arrived, tap to copy"
+                    IslandMode.CLIP -> if (isFa) "متن کلیپ‌بورد، لمس برای باز کردن" else "Clipboard text, tap to open"
                     else -> if (isFa) "فعالیت زنده" else "Live activity"
                 }
                 role = Role.Button
@@ -629,7 +680,12 @@ private fun IslandBubble(
                 role = Role.Button,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                onClick = if (mode == IslandMode.TASBIH) onTasbihTap else onClick
+                onClick = when (mode) {
+                    IslandMode.TASBIH -> onTasbihTap
+                    IslandMode.OTP -> onOtpCopy
+                    IslandMode.CLIP -> onClipTap
+                    else -> onClick
+                }
             )
             .padding(9.dp)
             .clip(CircleShape)
@@ -666,6 +722,16 @@ private fun IslandBubble(
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold
             )
+            // 2.2.0: the code itself in the bubble — small, but the full code is readable in the pill centre
+            IslandMode.OTP -> Text(
+                text = otp?.primary.orEmpty(),
+                color = IslandBlue,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Black,
+                fontFamily = FontFamily.Monospace,
+                maxLines = 1
+            )
+            IslandMode.CLIP -> DexIconCopy(size = 14.dp, tint = IslandViolet)
             else -> {}
         }
     }
@@ -685,6 +751,10 @@ private fun accentFor(mode: IslandMode, eventKind: IslandEventKind?): Color = wh
     IslandMode.CAPTIONS -> IslandTeal
     IslandMode.RECORDING -> IslandRed
     IslandMode.GAME -> IslandAmber
+    IslandMode.CALL -> IslandGreen
+    IslandMode.OTP -> IslandBlue
+    IslandMode.CLIP -> IslandViolet
+    IslandMode.CHARGING -> IslandGreen
     IslandMode.MEDIA -> IslandBlue
     IslandMode.STATUS -> IslandPurple
     IslandMode.EVENT -> eventAccent(eventKind)
@@ -711,6 +781,9 @@ private fun eventAccent(kind: IslandEventKind?): Color = when (kind) {
     IslandEventKind.VOICE_NOTE -> IslandRed
     IslandEventKind.SCREEN -> IslandViolet
     IslandEventKind.GAME_OVER -> IslandAmber
+    IslandEventKind.CALL -> IslandGreen
+    IslandEventKind.OTP -> IslandBlue
+    IslandEventKind.CLIP -> IslandViolet
 }
 
 // ============================================================================================
@@ -736,6 +809,10 @@ private fun CompactIsland(
     captions: com.purrsi.feature.translate.CaptionState? = null,
     interpreterLabel: String? = null,
     recording: com.purrsi.feature.voicenotes.RecState? = null,
+    /** 2.2.0: smart alerts that earned the compact pill. */
+    otp: com.purrsi.feature.island.SmartAlert? = null,
+    clipAlert: com.purrsi.feature.island.SmartAlert? = null,
+    charging: com.purrsi.feature.island.SmartAlert? = null,
     contextHead: @Composable (Dp, Dp, Boolean) -> Unit
 ) {
     val context = LocalContext.current
@@ -788,6 +865,21 @@ private fun CompactIsland(
                 modifier = Modifier.size(22.dp).clip(CircleShape).background(IslandRed.copy(alpha = 0.20f)),
                 contentAlignment = Alignment.Center
             ) { RecDot(9.dp) }
+            // 2.2.0: OTP — a key glyph in the accent circle; the code itself is the centre line
+            IslandMode.OTP -> Box(
+                modifier = Modifier.size(22.dp).clip(CircleShape).background(IslandBlue.copy(alpha = 0.22f)),
+                contentAlignment = Alignment.Center
+            ) { DexIconKey(size = 12.dp, tint = IslandBlue) }
+            // 2.2.0: clipboard — link glyph
+            IslandMode.CLIP -> Box(
+                modifier = Modifier.size(22.dp).clip(CircleShape).background(IslandViolet.copy(alpha = 0.22f)),
+                contentAlignment = Alignment.Center
+            ) { DexIconCopy(size = 12.dp, tint = IslandViolet) }
+            // 2.2.0: charging — bolt in the accent circle
+            IslandMode.CHARGING -> Box(
+                modifier = Modifier.size(22.dp).clip(CircleShape).background(IslandGreen.copy(alpha = 0.20f)),
+                contentAlignment = Alignment.Center
+            ) { DexIconBolt(size = 12.dp, tint = IslandGreen) }
             else -> contextHead(30.dp, 23.dp, mode == IslandMode.LISTENING)
         }
 
@@ -806,6 +898,10 @@ private fun CompactIsland(
             IslandMode.DOWNLOAD -> download?.let { d -> d.title.ifBlank { d.app } }.orEmpty()
             IslandMode.CAPTIONS -> if (isFa) "زیرنویس زنده" else "Live captions"
             IslandMode.RECORDING -> if (isFa) "یادداشت صوتی" else "Voice note"
+            // 2.2.0: the code is the label (big, monospace, wide tracking reads as a code)
+            IslandMode.OTP -> otp?.primary.orEmpty()
+            IslandMode.CLIP -> clipAlert?.primary.orEmpty()
+            IslandMode.CHARGING -> charging?.secondary.orEmpty()
             IslandMode.MEDIA -> nowPlaying?.title.orEmpty()
             IslandMode.STATUS -> statusText.orEmpty()
             IslandMode.CAT -> if (isFa) "پرسی" else "Purrsi"
@@ -913,6 +1009,20 @@ private fun CompactIsland(
                     color = IslandRed, fontSize = 12.sp, fontWeight = FontWeight.Bold, fontFamily = if (isFa) dexFontFamily(true) else FontFamily.Monospace
                 )
             }
+            // 2.2.0: OTP — "کپی" hint; CLIP — "باز کن"; CHARGING — the level
+            IslandMode.OTP -> Text(
+                text = if (isFa) "کپی" else "Copy",
+                color = IslandBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                style = TextStyle(fontFamily = islandFont(isFa), textDirection = TextDirection.Content)
+            )
+            IslandMode.CLIP -> Text(
+                text = if (isFa) "‹" else "›",
+                color = IslandViolet, fontSize = 15.sp, fontWeight = FontWeight.Black
+            )
+            IslandMode.CHARGING -> Text(
+                text = charging?.let { a -> a.primary } ?: (if (batteryPct in 0..100) "$batteryPct%" else ""),
+                color = IslandGreen, fontSize = 12.sp, fontWeight = FontWeight.Bold
+            )
             // v14.4: a charging phone shows the level right on the resting island (no event needed).
             IslandMode.CAT, IslandMode.IDLE -> if (isCharging && batteryPct in 0..100) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -969,6 +1079,9 @@ private fun EventIsland(event: IslandEvent?, isFa: Boolean) {
                 IslandEventKind.VOICE_NOTE -> DexIconMic(size = 18.dp, tint = accent)
                 IslandEventKind.SCREEN -> DexIconEye(size = 18.dp, tint = accent)
                 IslandEventKind.GAME_OVER -> DexIconSparkle(size = 18.dp, tint = accent)
+                IslandEventKind.CALL -> DexIconPhoneCall(size = 18.dp, tint = accent)
+                IslandEventKind.OTP -> DexIconKey(size = 16.dp, tint = accent)
+                IslandEventKind.CLIP -> DexIconCopy(size = 16.dp, tint = accent)
             }
         }
         Spacer(modifier = Modifier.width(12.dp))
@@ -1816,4 +1929,142 @@ private fun IslandMomentCard(moment: IslandMoment, isFa: Boolean) {
             }
         }
     }
+}
+
+// ============================================================================================
+// 2.2.0 — Incoming call card (answer / decline right on the island)
+// ============================================================================================
+/**
+ * The island's new highest-priority live activity: a ringing phone.
+ *
+ * Layout: pulsing handset, the caller's name, the elapsed ring time (mm:ss, ticking), then two
+ * 48 dp targets — decline (red, left) and answer (green, right) — with the same thumb reach the
+ * phone's own in-call UI uses. The two buttons have their own `clickable` so tapping "answer"
+ * never falls through to the pill's expand gesture; the pill body still expands, which is how the
+ * user reaches the full HUD.
+ *
+ * If the notification gave no answer/decline action (some VoIP apps do not), the corresponding
+ * button is simply not drawn — never a dead tap.
+ */
+@Composable
+private fun CallIsland(
+    call: com.purrsi.feature.island.v22.CallState?,
+    isFa: Boolean,
+    onAnswer: () -> Unit,
+    onDecline: () -> Unit
+) {
+    val c = call ?: return
+    val font = TextStyle(fontFamily = islandFont(isFa), textDirection = TextDirection.Content)
+    // tick the elapsed time every second while the card is on screen
+    val now by produceState(initialValue = System.currentTimeMillis(), key1 = c.key) {
+        while (true) {
+            value = System.currentTimeMillis()
+            kotlinx.coroutines.delay(1_000L)
+        }
+    }
+    val elapsed = c.elapsedSec(now)
+    val clock = "%d:%02d".format(elapsed / 60, elapsed % 60)
+
+    // breathing ring around the handset — the only movement, so it reads as "ringing"
+    val pulse = rememberInfiniteTransition(label = "callPulse")
+    val ringScale by pulse.animateFloat(
+        initialValue = 0.86f, targetValue = 1.16f,
+        animationSpec = infiniteRepeatable(tween(1_050, easing = LinearEasing), repeatMode = RepeatMode.Reverse),
+        label = "callRing"
+    )
+
+    Row(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // ---- pulsing handset
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(34.dp)) {
+            Canvas(Modifier.fillMaxSize()) {
+                drawCircle(IslandGreen.copy(alpha = 0.22f * (1.2f - ringScale).coerceIn(0f, 1f)), size.minDimension * 0.5f * ringScale)
+                drawCircle(IslandGreen.copy(alpha = 0.30f), size.minDimension * 0.40f)
+            }
+            DexIconPhoneCall(size = 15.dp, tint = IslandGreen)
+        }
+        Spacer(Modifier.width(9.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = c.name,
+                color = Color.White,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                style = font,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = if (isFa) "تماس ورودی" else "Incoming call",
+                    color = IslandMuted,
+                    fontSize = 11.sp,
+                    style = font,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (c.appLabel.isNotBlank() && c.appLabel != c.name) {
+                    Text(
+                        text = " · ${c.appLabel}",
+                        color = IslandMuted.copy(alpha = 0.85f),
+                        fontSize = 11.sp,
+                        style = font,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = DexBidi.ltr(if (isFa) DexBidi.toPersianDigits(clock) else clock),
+                    color = IslandMuted,
+                    fontSize = 11.sp,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+        // ---- decline
+        if (c.canDecline) {
+            CallButton(
+                label = if (isFa) "رد" else "Decline",
+                tone = IslandRed,
+                icon = { DexIconClose(size = 13.dp, tint = Color.White) },
+                onClick = onDecline
+            )
+            Spacer(Modifier.width(7.dp))
+        }
+        // ---- answer
+        if (c.canAnswer) {
+            CallButton(
+                label = if (isFa) "جواب" else "Answer",
+                tone = IslandGreen,
+                icon = { DexIconPhoneCall(size = 13.dp, tint = com.purrsi.ui.skin.DexContrast.onColor(IslandGreen)) },
+                onClick = onAnswer
+            )
+        }
+    }
+}
+
+/** 44 dp round call button with a 48 dp touch target and a spoken state description. */
+@Composable
+private fun CallButton(
+    label: String,
+    tone: Color,
+    icon: @Composable () -> Unit,
+    onClick: () -> Unit
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(tone)
+            .semantics {
+                contentDescription = label
+                role = Role.Button
+            }
+            .clickable(role = Role.Button, onClick = onClick)
+    ) { icon() }
 }

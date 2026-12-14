@@ -186,6 +186,12 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
     private val clockState = mutableStateOf<com.purrsi.feature.island.ClockState?>(null)
     private val navState = mutableStateOf<com.purrsi.feature.island.DexNav?>(null)
     private val downloadsState = mutableStateOf<List<com.purrsi.feature.island.DexDownload>>(emptyList())
+    // 2.2.0: the island's new live activities — a ringing call, a fresh code, a clipboard link, charging ETA
+    private val callState = mutableStateOf<com.purrsi.feature.island.v22.CallState?>(null)
+    private val otpAlertState = mutableStateOf<com.purrsi.feature.island.SmartAlert?>(null)
+    private val clipAlertState = mutableStateOf<com.purrsi.feature.island.SmartAlert?>(null)
+    private val chargingAlertState = mutableStateOf<com.purrsi.feature.island.SmartAlert?>(null)
+    private var lastClipboardSeen: String? = null
     private var liveActivitiesJob: Job? = null
 
     private fun startLiveActivitiesMirror() {
@@ -196,6 +202,41 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
             launch { com.purrsi.feature.island.DexTimers.state.collect { clockState.value = it } }
             launch { la.nav.collect { navState.value = it } }
             launch { la.downloads.collect { downloadsState.value = it } }
+            // 2.2.0: call / OTP / clipboard / charging smart activities
+            launch {
+                com.purrsi.feature.island.v22.DexCallWatch.state.collect { c ->
+                    val was = callState.value
+                    callState.value = c
+                    if (c != null && was?.key != c.key) {
+                        val fa = isFaState.value
+                        pushIslandEvent(IslandEventKind.CALL, if (fa) "تماس ورودی" else "Incoming call", c.name)
+                        if (!catInsideNotch.value) runCatching { hapticTick() }
+                    }
+                }
+            }
+            launch { com.purrsi.feature.island.v22.IslandAlertBus.otp.collect { otpAlertState.value = it } }
+            launch { com.purrsi.feature.island.v22.IslandAlertBus.clip.collect { clipAlertState.value = it } }
+            launch { com.purrsi.feature.island.v22.IslandAlertBus.charging.collect { chargingAlertState.value = it } }
+            // expire a ringing call the dialer forgot to clear (3 min), and read the clipboard while the
+            // screen is on and the app is in front (the only time Android allows it in the background)
+            launch {
+                while (isActive) {
+                    delay(5_000L)
+                    com.purrsi.feature.island.v22.DexCallWatch.expire()
+                    if (isScreenInteractive && !com.purrsi.core.DexAppVisibility.isAppInForeground) {
+                        runCatching {
+                            val cm = getSystemService(CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+                            if (cm != null && cm.hasPrimaryClip()) {
+                                val t = cm.primaryClip?.getItemAt(0)?.coerceToText(this@NotchOverlayService)?.toString()
+                                if (!t.isNullOrBlank() && t != lastClipboardSeen) {
+                                    lastClipboardSeen = t
+                                    com.purrsi.feature.island.v22.IslandAlertBus.refreshClipboardText(t, isFaState.value)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             launch {
                 var lastId = la.events.value?.id ?: 0L
                 la.events.collect { ev ->
@@ -834,6 +875,10 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
                         val pct = (level * 100) / scale
                         batteryPctState.intValue = pct
                         isChargingState.value = plugged
+                        // 2.2.0: charging ETA — the same broadcast the island already receives feeds the rate
+                        runCatching {
+                            com.purrsi.feature.island.v22.IslandAlertBus.onBattery(pct, plugged, isFaState.value)
+                        }
                         if (plugged && pct >= 100 && !fullBatteryNotified && pastInitialSticky) {
                             fullBatteryNotified = true
                             com.purrsi.diag.DexDiagLog.record("ISLAND", "battery full event")
@@ -1535,6 +1580,42 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
                         pushIslandEvent(IslandEventKind.INFO, if (isFaState.value) "یادداشت لغو شد" else "Voice note cancelled")
                     },
                     game = starGameState.value,
+                    // 2.2.0: the new live activities
+                    call = callState.value,
+                    onCallAnswer = {
+                        hapticTick()
+                        val ok = com.purrsi.feature.island.v22.DexCallWatch.answer(this@NotchOverlayService)
+                        if (!ok) pushIslandEvent(IslandEventKind.INFO, if (isFaState.value) "جواب دادن ممکن نشد" else "Couldn't answer")
+                    },
+                    onCallDecline = {
+                        hapticTick()
+                        val ok = com.purrsi.feature.island.v22.DexCallWatch.decline(this@NotchOverlayService)
+                        if (!ok) pushIslandEvent(IslandEventKind.INFO, if (isFaState.value) "رد کردن ممکن نشد" else "Couldn't decline")
+                    },
+                    otp = otpAlertState.value,
+                    onOtpCopy = {
+                        hapticTick()
+                        val code = otpAlertState.value?.primary.orEmpty()
+                        if (code.isNotEmpty()) {
+                            runCatching {
+                                val cm = getSystemService(CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+                                cm?.setPrimaryClip(android.content.ClipData.newPlainText("code", code))
+                            }
+                            pushIslandEvent(IslandEventKind.OTP, if (isFaState.value) "کد کپی شد" else "Code copied", code)
+                            com.purrsi.feature.island.v22.IslandAlertBus.dismiss(otpAlertState.value?.id.orEmpty())
+                        }
+                    },
+                    clipAlert = clipAlertState.value,
+                    onClipTap = {
+                        hapticTick()
+                        isNotchExpanded.value = true
+                        scheduleIslandAutoCollapse(true)
+                    },
+                    charging = chargingAlertState.value,
+                    onDismissAlert = { id ->
+                        hapticTick()
+                        com.purrsi.feature.island.v22.IslandAlertBus.dismiss(id)
+                    },
                     onGameTap = { fx, fy -> com.purrsi.feature.pet.DexStarGame.tap(fx, fy) },
                     onGameLongPress = {
                         hapticTick()

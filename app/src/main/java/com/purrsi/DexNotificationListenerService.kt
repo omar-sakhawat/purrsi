@@ -57,6 +57,14 @@ class DexNotificationListenerService : NotificationListenerService() {
         // v13.12: island live activities (downloads incl. the system download manager, Google Maps navigation)
         if (pkg != ctx.packageName) {
             runCatching { com.purrsi.feature.island.DexLiveActivities.onPosted(ctx, sbn) { resolveAppLabel(ctx, pkg) } }
+            // 2.2.0: the island's incoming-call card + one-time-code alert (memory only, nothing on disk)
+            runCatching { com.purrsi.feature.island.v22.DexCallWatch.onPosted(ctx, sbn, resolveAppLabel(ctx, pkg)) }
+            runCatching {
+                com.purrsi.feature.island.v22.IslandAlertBus.onNotification(
+                    ctx, sbn, resolveAppLabel(ctx, pkg),
+                    com.purrsi.data.PurrsiPreferences.getUiLanguage(ctx) == com.purrsi.data.UiLanguage.FA
+                )
+            }
         }
         if (pkg == ctx.packageName || pkg in ignoredPackages) return
 
@@ -135,6 +143,7 @@ class DexNotificationListenerService : NotificationListenerService() {
         val ctx = applicationContext ?: return
         if (sbn != null) runCatching { com.purrsi.feature.island.DexLiveActivities.onRemoved(sbn) }
         if (sbn != null) runCatching { com.purrsi.feature.control.DexMessaging.onRemoved(sbn) }
+        if (sbn != null) runCatching { com.purrsi.feature.island.v22.DexCallWatch.onRemoved(sbn) }
         val key = sbn?.key
         if (!key.isNullOrBlank()) {
             replyActionCache.remove(key)

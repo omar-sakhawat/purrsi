@@ -3,6 +3,48 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.2.0 (`versionCode 35`)
+
+The "the island answers the phone" pass — new live activities for the Dynamic Island, and a UI/UX polish sweep.
+
+### Incoming call card
+A ringing call turns the island into a wide 330×44 card: the caller's name (Persian or English), the app that owns
+the ring, a running elapsed timer, and **Answer / Decline** buttons. The call is recognised from the notification's
+answer/decline actions, never from a hard-coded package list, so any dialer works. A "call ended" or a swipe-away
+clears the card; a ring that has gone stale for three minutes expires by itself. Robolectric builds a real
+`Notification` to check it.
+
+### One-time codes, one tap
+Any notification that reads like a verification code (six or so digits near "code", "OTP", «کد», «رمز») becomes an
+**OTP** pill: the code in monospace, tap to copy. The matcher folds Persian digits, so a code written «۵۵۱۲۰۴» is
+found and copied as digits.
+
+### Clipboard with manners
+Copying a link surfaces a **CLIP** bubble showing the host (`example.com`) — tap to copy again/open, and it stays
+quiet for repeated copies of the same text. Nothing is shown for a plain word or a number.
+
+### Charging, honestly
+Plugging in shows a **CHARGING** pill with the current percentage and, once there is enough slope to trust it, the
+estimated minutes to full, computed from an EMA of the battery readings rather than from a fixed guess. "Full" is
+said when it is full.
+
+### Priority ladder
+Only one thing can occupy the pill. The island decides per frame, most urgent first: game > call > expanded >
+event > voice > thinking > OTP > recording > tasbih > nav > captions > clock > focus > next prayer > download >
+charging > media > status > clipboard > cat > idle. Anything that loses still sits in the side bubble when it is
+compact-friendly (OTP, clipboard, charging).
+
+### No new permissions
+Call state, OTPs and the clipboard are all derived from access the app already holds (notification listener,
+clipboard listener). Nothing is requested in the manifest for this release.
+
+### Everything else
+* Version `2.2.0` / `versionCode 35`; OTA notes and the CI version assertion follow.
+* CI stages and audits the permanent-key APKs only when a real signing key is present; a dev push with no key
+  now uploads a `dev-debugsigned` APK instead of failing the audit.
+* New unit tests: `IslandSmartAlertsTest` (pure alert rules) and `V220IslandLiveTest` (call detection, expiry,
+  priority ladder).
+
 ## 2.1.4 (`versionCode 34`)
 
 The "fill the phone" pass.

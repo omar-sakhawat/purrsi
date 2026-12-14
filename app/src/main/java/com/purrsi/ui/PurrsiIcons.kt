@@ -819,3 +819,35 @@ fun DexIconGlobe(
 
 
 
+
+/**
+ * 2.2.0 — handset icon for the island's incoming-call card (answer / decline buttons).
+ * Drawn as a rounded receiver: the classic tilted handset reads instantly at 13 dp on every theme.
+ */
+@Composable
+fun DexIconPhoneCall(
+    modifier: Modifier = Modifier,
+    size: Dp = 15.dp,
+    tint: Color = Color(0xFF4ADE80)
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val w = this.size.width
+        val sw = w * 0.13f
+        val stroke = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        // receiver body: an arc from top-left ear to bottom-right mouthpiece
+        val path = Path().apply {
+            moveTo(w * 0.20f, w * 0.14f)
+            lineTo(w * 0.36f, w * 0.14f)
+            quadraticTo(w * 0.30f, w * 0.44f, w * 0.56f, w * 0.64f)
+            quadraticTo(w * 0.72f, w * 0.78f, w * 0.86f, w * 0.70f)
+            lineTo(w * 0.86f, w * 0.86f)
+            quadraticTo(w * 0.60f, w * 0.92f, w * 0.34f, w * 0.66f)
+            quadraticTo(w * 0.12f, w * 0.42f, w * 0.20f, w * 0.14f)
+            close()
+        }
+        drawPath(path, tint)
+        // ear / mouth pads
+        drawCircle(tint, radius = w * 0.085f, center = Offset(w * 0.255f, w * 0.20f))
+        drawCircle(tint, radius = w * 0.085f, center = Offset(w * 0.80f, w * 0.755f))
+    }
+}

@@ -1,0 +1,208 @@
+package com.purrsi
+
+import android.app.Notification
+import android.app.PendingIntent
+import android.content.Intent
+import androidx.test.core.app.ApplicationProvider
+import com.purrsi.feature.island.IslandSmartAlerts
+import com.purrsi.feature.island.SmartAlertKind
+import com.purrsi.feature.island.v22.CallState
+import com.purrsi.feature.island.v22.DexCallWatch
+import com.purrsi.ui.DexIslandModel
+import com.purrsi.ui.IslandMode
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * 2.2.0 — the island's new live activities: the call card, the priority ladder they sit in, and the
+ * call-watch registry that feeds them. Robolectric only for building a real Notification.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = DexApplication::class)
+class V220IslandLiveTest {
+
+    @Before
+    fun reset() {
+        DexCallWatch.clear()
+    }
+
+    private fun ctx() = ApplicationProvider.getApplicationContext<android.content.Context>()
+
+    private fun callNotification(title: String, actions: List<String>): Notification {
+        val b = Notification.Builder(ctx(), "test")
+            .setContentTitle(title)
+            .setContentText("Incoming call")
+            .setSmallIcon(android.R.drawable.sym_call_incoming)
+            .setCategory(Notification.CATEGORY_CALL)
+        actions.forEachIndexed { i, label ->
+            val pi = PendingIntent.getBroadcast(
+                ctx(), i + 10,
+                Intent("com.purrsi.TEST_$i").setPackage("com.purrsi"),
+                PendingIntent.FLAG_IMMUTABLE
+            )
+            b.addAction(Notification.Action.Builder(null, label, pi).build())
+        }
+        return b.build()
+    }
+
+    // ------------------------------------------------------------------ call detection
+
+    @Test
+    fun call_isDetectedFromAnswerAction_andOffersBothButtons() {
+        val n = callNotification("Ali", listOf("Decline", "Answer"))
+        assertTrue(CallState.isRinging(n))
+        val c = CallState.fromParts("call-key", "com.android.dialer", n, "Phone", now = 1_000L)
+        assertNotNull(c)
+        assertEquals("Ali", c!!.name)
+        assertTrue(c.canAnswer && c.canDecline)
+        assertEquals("call-key", c.key)
+        assertEquals("Phone", c.appLabel)
+    }
+
+    @Test
+    fun persianCaller_actionsAreRecognised() {
+        val n = callNotification("سارا", listOf("رد کردن", "پاسخ"))
+        val c = CallState.fromParts("k2", "com.android.dialer", n, "تلفن", 1_000L)
+        assertNotNull(c)
+        assertEquals("سارا", c!!.name)
+        assertTrue(c.canAnswer && c.canDecline)
+    }
+
+    @Test
+    fun call_withoutAnswerAction_isNotRinging_andMissedCallIsRecognised() {
+        val n = Notification.Builder(ctx(), "test")
+            .setContentTitle("Missed call")
+            .setContentText("Ali")
+            .setSmallIcon(android.R.drawable.sym_call_incoming)
+            .setCategory(Notification.CATEGORY_CALL)
+            .build()
+        assertFalse(CallState.isRinging(n))
+        assertTrue(CallState.isMissedCall(n))
+        assertNull(CallState.fromParts("k3", "com.android.dialer", n, "Phone", 1_000L))
+    }
+
+    @Test
+    fun callerName_prefersTheNonGenericField() {
+        assertEquals("Ali", CallState.callerName("Ali", "Incoming call", "Phone"))
+        assertEquals("Ali", CallState.callerName("Incoming call", "Ali", "Phone"))
+        assertEquals("Phone", CallState.callerName("Incoming call", "calling", "Phone"))
+        assertEquals("?", CallState.callerName("", "", ""))
+    }
+
+    @Test
+    fun call_expiresAfterThreeMinutes_andElapsedCountsUp() {
+        val n = callNotification("Ali", listOf("Decline", "Answer"))
+        val c = CallState.fromParts("k", "p", n, "Phone", now = 1_000L)!!
+        assertEquals(0, c.elapsedSec(1_000L))
+        assertEquals(65, c.elapsedSec(66_000L))
+        assertTrue(c.alive(1_000L + 179_000L))
+        assertFalse(c.alive(1_000L + 181_000L))
+    }
+
+    @Test
+    fun callWatch_publishesClearsAndExpires() {
+        val n = callNotification("Ali", listOf("Decline", "Answer"))
+        DexCallWatch.onPostedParts("call-key", "com.android.dialer", n, "Phone", now = 5_000L)
+        assertNotNull(DexCallWatch.state.value)
+        assertEquals("Ali", DexCallWatch.state.value?.name)
+
+        // a "call ended" notification with the same key clears the ring
+        val ended = Notification.Builder(ctx(), "test")
+            .setContentTitle("Call ended").setSmallIcon(android.R.drawable.sym_call_incoming)
+            .setCategory(Notification.CATEGORY_CALL).build()
+        DexCallWatch.onPostedParts("call-key", "com.android.dialer", ended, "Phone", now = 9_000L)
+        assertNull(DexCallWatch.state.value)
+
+        // and a stale ring is dropped by expire() after 3 minutes
+        DexCallWatch.onPostedParts("call-key", "com.android.dialer", n, "Phone", now = 20_000L)
+        DexCallWatch.expire(now = 20_000L + 60_000L)
+        assertNotNull(DexCallWatch.state.value)
+        DexCallWatch.expire(now = 20_000L + 181_000L)
+        assertNull(DexCallWatch.state.value)
+
+        DexCallWatch.onPostedParts("call-key", "com.android.dialer", n, "Phone", now = 300_000L)
+        DexCallWatch.onRemovedKey("call-key")
+        assertNull(DexCallWatch.state.value)
+    }
+
+    // ------------------------------------------------------------------ island priority ladder
+
+    @Test
+    fun callOutranksEverythingExceptTheGame() {
+        fun mode(call: Boolean, game: Boolean = false, expanded: Boolean = false) = DexIslandModel.primaryMode(
+            expanded = expanded, hasEvent = false, liveState = com.purrsi.live.LiveState.LISTENING,
+            isLoadingChat = false, focusRemainingSecs = 300, mediaPlaying = true, hasStatus = true,
+            catInside = true, callActive = call, gameActive = game
+        )
+        assertEquals(IslandMode.CALL, mode(call = true))
+        assertEquals(IslandMode.CALL, mode(call = true, expanded = true))
+        assertEquals(IslandMode.GAME, mode(call = true, game = true))
+        assertEquals(IslandMode.LISTENING, mode(call = false))
+    }
+
+    @Test
+    fun otpBeatsRecording_butLosesToVoice() {
+        fun mode(live: com.purrsi.live.LiveState, otp: Boolean) = DexIslandModel.primaryMode(
+            expanded = false, hasEvent = false, liveState = live, isLoadingChat = false,
+            focusRemainingSecs = 0, mediaPlaying = false, hasStatus = false, catInside = false,
+            recordingActive = true, otpActive = otp
+        )
+        assertEquals(IslandMode.OTP, mode(com.purrsi.live.LiveState.IDLE, otp = true))
+        assertEquals(IslandMode.LISTENING, mode(com.purrsi.live.LiveState.LISTENING, otp = true))
+        assertEquals(IslandMode.RECORDING, mode(com.purrsi.live.LiveState.IDLE, otp = false))
+    }
+
+    @Test
+    fun chargingShowsOnlyWhenNothingMoreUrgentIsRunning() {
+        fun mode(charging: Boolean, media: Boolean = false) = DexIslandModel.primaryMode(
+            expanded = false, hasEvent = false, liveState = com.purrsi.live.LiveState.IDLE,
+            isLoadingChat = false, focusRemainingSecs = 0, mediaPlaying = media, hasStatus = false,
+            catInside = true, chargingActive = charging
+        )
+        assertEquals(IslandMode.CHARGING, mode(charging = true, media = false))
+        assertEquals(IslandMode.MEDIA, mode(charging = true, media = true))
+        assertEquals(IslandMode.CAT, mode(charging = false))
+    }
+
+    @Test
+    fun clipIsASplitBubble_whenSomethingElseHoldsThePill() {
+        val secondary = DexIslandModel.secondaryMode(
+            IslandMode.LISTENING, 0, mediaPlaying = false, clipActive = true
+        )
+        assertEquals(IslandMode.CLIP, secondary)
+        assertTrue(IslandMode.CLIP.isCompactActivity)
+        assertTrue(IslandMode.OTP.isCompactActivity)
+        assertTrue(IslandMode.CHARGING.isCompactActivity)
+        assertTrue(IslandMode.CALL.isCompactActivity)
+    }
+
+    @Test
+    fun newModes_haveSizesAndLabels() {
+        val otp = DexIslandModel.sizeFor(IslandMode.OTP, false, false)
+        val call = DexIslandModel.sizeFor(IslandMode.CALL, false, false)
+        assertTrue(call.widthDp > otp.widthDp)
+        assertTrue(call.heightDp >= 44f)
+        listOf(IslandMode.CALL, IslandMode.OTP, IslandMode.CLIP, IslandMode.CHARGING).forEach { m ->
+            assertTrue(com.purrsi.ui.islandAccessibilityLabel(m, true).isNotBlank())
+            assertTrue(com.purrsi.ui.islandAccessibilityLabel(m, false).isNotBlank())
+        }
+    }
+
+    // ------------------------------------------------------------------ alert plumbing
+
+    @Test
+    fun otpAlertFromRealNotificationText() {
+        val a = IslandSmartAlerts.otpAlert("Telegram", "Your login code: 551204", "Telegram", false, now = 1L)
+        assertNotNull(a)
+        assertEquals(SmartAlertKind.OTP, a!!.kind)
+        assertEquals("551204", a.primary)
+    }
+}

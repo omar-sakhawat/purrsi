@@ -85,6 +85,7 @@ jobs:
           restore-keys: robolectric-
 
       - name: Decode Permanent Signing Keystore from Encrypted Secrets
+        id: sign
         env:
           SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
@@ -102,14 +103,18 @@ jobs:
             printf "storeFile=signing/purrsi-permanent-key.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n" \
               "$SIGNING_STORE_PASSWORD" "$SIGNING_KEY_ALIAS" "$SIGNING_KEY_PASSWORD" > keystore.properties
             echo "[CI] Permanent signing keystore configured ($(wc -c < signing/purrsi-permanent-key.jks) bytes)."
+            echo "signed=1" >> "$GITHUB_OUTPUT"
           elif [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "signed=0" >> "$GITHUB_OUTPUT"
             echo "::warning::SIGNING_KEYSTORE_BASE64 not set for this pull request — building DEBUG-signed. PR builds are never published."
           elif [ "${GITHUB_REF}" = "refs/heads/dev" ]; then
+            echo "signed=0" >> "$GITHUB_OUTPUT"
             # dev is development code: it is built and tested on every push but never published, so a
             # debug-signed APK here is correct. Without this branch the merge of main's strict rule into
             # dev refused every dev build ("never ship an official release with the debug key").
             echo "::warning::dev push — building DEBUG-signed for verification only."
           elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.publish_release }}" != "true" ]; then
+            echo "signed=0" >> "$GITHUB_OUTPUT"
             echo "::warning::SIGNING_KEYSTORE_BASE64 not set — manual test build will be DEBUG-signed (not installable over official builds)."
           else
             # Audit M1: a push to main / a release tag must never ship a debug-signed APK.
@@ -144,7 +149,7 @@ jobs:
       - name: Validate OTA worker and publisher
         run: |
           python3 -m py_compile tools/update-server/publish.py tools/update-server/deploy.py tools/audit_signed_apk.py
-          python3 -c 'import runpy; v=runpy.run_path("tools/update-server/publish.py")["gradle_versions"](); assert v == (34, "2.1.4"), v'
+          python3 -c 'import runpy; v=runpy.run_path("tools/update-server/publish.py")["gradle_versions"](); assert v == (35, "2.2.0"), v'
           node --input-type=module --check < tools/update-server/worker.js
       - name: Build Signed Release APKs
         # Public repo: the private relay URL is NEVER baked into a build (anyone can download releases).
@@ -213,6 +218,7 @@ jobs:
 
       - name: Audit and stage architecture-specific release APKs
         id: meta
+        if: steps.sign.outputs.signed == '1'
         run: |
           set -euo pipefail
           VER_NAME=$(grep 'versionName =' app/build.gradle.kts | head -1 | sed -E 's/.*"([^"]+)".*/\1/')
@@ -236,6 +242,19 @@ jobs:
           echo "universal_name=$UNIVERSAL_NAME" >> "$GITHUB_OUTPUT"
           echo "arm64_name=$ARM64_NAME" >> "$GITHUB_OUTPUT"
           echo "armv7_name=$ARMV7_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Stage debug-signed dev APKs (no permanent key on this ref)
+        id: meta_debug
+        if: steps.sign.outputs.signed != '1'
+        run: |
+          set -euo pipefail
+          APK_DIR="app/build/outputs/apk/release"
+          test -s "$APK_DIR/app-universal-release.apk"
+          cp "$APK_DIR/app-universal-release.apk" "Purrsi-dev-debugsigned-universal.apk"
+          echo "ver_name=dev-${GITHUB_SHA:0:7}" >> "$GITHUB_OUTPUT"
+          echo "universal_name=Purrsi-dev-debugsigned-universal.apk" >> "$GITHUB_OUTPUT"
+          echo "arm64_name=" >> "$GITHUB_OUTPUT"
+          echo "armv7_name=" >> "$GITHUB_OUTPUT"
 
       - name: Upload R8 Mapping (crash-trace retrace)
         if: always()
@@ -272,12 +291,13 @@ jobs:
       - name: Upload Signed ABI APKs as workflow artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: Purrsi-v${{ steps.meta.outputs.ver_name }}-Signed-APKs
+          name: Purrsi-v${{ steps.meta.outputs.ver_name || steps.meta_debug.outputs.ver_name }}-APKs
           path: |
             ${{ steps.meta.outputs.universal_name }}
             ${{ steps.meta.outputs.arm64_name }}
             ${{ steps.meta.outputs.armv7_name }}
-          retention-days: 1
+            ${{ steps.meta_debug.outputs.universal_name }}
+          retention-days: 7
 
       - name: Upload Purrsi Tester APK (test builds only)
         if: github.event_name == 'workflow_dispatch' && inputs.test_build
@@ -345,6 +365,7 @@ jobs:
           echo "photos: ${#PHOTOS[@]}"
           ls -1 app/build/skin-shots 2>/dev/null | head -3 || true
           apk=$(ls -1 app/build/outputs/apk/release/*arm64-v8a*.apk 2>/dev/null | head -1)
+          if [ -z "$apk" ]; then apk=$(ls -1 app/build/outputs/apk/release/app-universal-release.apk 2>/dev/null | head -1); fi
           if [ -n "$apk" ]; then
             python3 tools/telegram_report.py --status "$BUILD_STATUS" --title "پرسی — بیلد" --body-file /tmp/tg_body.md --file "$apk" "${PHOTOS[@]}" || true
           else
