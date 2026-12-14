@@ -32,17 +32,46 @@ android {
         vectorDrawables.useSupportLibrary = true
     }
 
+    // 2.1.5 precedent (see :app): a release APK with no signingConfig is *unsigned*, i.e. not installable at all.
+    // Signing with the debug key when no keystore.properties is present keeps every build installable on the
+    // owner's phone, while CI refuses to publish without the permanent key. The warning is deliberate.
+    val keystoreFile = rootProject.file("keystore.properties")
+    val hasPermanentKey = keystoreFile.exists()
+
+    signingConfigs {
+        if (hasPermanentKey) {
+            val props = java.util.Properties().apply { keystoreFile.inputStream().use { load(it) } }
+            create("permanent") {
+                storeFile = rootProject.file(props.getProperty("storeFile"))
+                storePassword = props.getProperty("storePassword")
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
+    }
+
     buildTypes {
         debug {
-            // A debug suffix is right for development, but it also means a debug build cannot upgrade a release
-            // install — which is exactly what "test the upgrade path" needs. Flip this with -PdexQa=true style
-            // properties if that test is ever required.
-            applicationIdSuffix = ".debug"
+            // A .debug suffix lets a dev build sit beside a release install. It also means the debug build is a
+            // *different application* and can never upgrade the shipped one — so it is behind a property, and the
+            // default is off: `./gradlew assembleDebug` produces app.purrsi and upgrades in place.
+            if ((project.findProperty("liteDevSuffix") as String?) == "true") {
+                applicationIdSuffix = ".debug"
+            }
             isMinifyEnabled = false
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = if (hasPermanentKey) {
+                signingConfigs.getByName("permanent")
+            } else {
+                logger.warn("[Purrsi Lite] keystore.properties missing -> RELEASE APK SIGNED WITH THE DEBUG KEY (installable, not publishable)")
+                signingConfigs.getByName("debug")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
