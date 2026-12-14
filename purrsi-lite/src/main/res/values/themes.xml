@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+      One Material 3 theme, defined in the platform's own attribute space.
+
+      The 2.1.5 app carried thirteen skins as thirteen `DexPalette` objects painted by Compose, plus a per-theme
+      `when (skin)` in five different files. In Views the same thing is a theme overlay: one base theme, and one
+      `values/themes.xml` per palette that overrides five colour attributes. Switching a skin becomes
+      `setTheme(R.style.Theme_Purrsi_Brutal)` before `setContentView`, which costs nothing at runtime and is
+      understood by every Material widget without a single `when`.
+    -->
+    <style name="Theme.Purrsi" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">?attr/colorSurface</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
+        <item name="android:enforceStatusBarContrast" tools:targetApi="29">false</item>
+        <item name="android:enforceNavigationBarContrast" tools:targetApi="29">false</item>
+        <item name="materialButtonStyle">@style/Purrsi.Button</item>
+        <item name="materialCardViewStyle">@style/Purrsi.Card</item>
+    </style>
+
+    <!-- Touch target floors are theme-level, not per-screen: 48dp and 8dp are the numbers the 2.1.5 audit proved. -->
+    <style name="Purrsi.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
+
+    <style name="Purrsi.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="contentPadding">0dp</item>
+    </style>
+
+</resources>

@@ -22,4 +22,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "Purrsi"
 include(":app")
+include(":purrsi-lite")
 include(":tester")

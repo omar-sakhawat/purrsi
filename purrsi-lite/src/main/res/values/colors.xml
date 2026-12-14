@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      One palette per skin, as *theme overlays* rather than objects. These are the five colours the 2.1.5 contrast
+      audit actually measured (text, muted, background, card, accent) mapped onto Material's slots, so every widget
+      in the app inherits a passing pair without knowing which skin is on.
+    -->
+    <color name="noir_bg">#0E0E10</color>
+    <color name="noir_card">#1A1A1E</color>
+    <color name="noir_text">#F2F0EA</color>
+    <color name="noir_muted">#A9A49A</color>
+    <color name="noir_accent">#C9A227</color>
+
+    <color name="brutal_bg">#FFF4E0</color>
+    <color name="brutal_card">#FFFFFF</color>
+    <color name="brutal_text">#111111</color>
+    <color name="brutal_muted">#55524B</color>
+    <color name="brutal_accent">#D7263D</color>
+</resources>

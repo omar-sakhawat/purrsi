@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Purrsi</string>
+    <string name="home_title">Purrsi</string>
+    <string name="home_subtitle">رفیقِ همیشه بیدار</string>
+    <string name="action_chat">گفتگو</string>
+    <string name="action_focus">تمرکز</string>
+    <string name="action_see">ببین و بپرس</string>
+    <string name="action_clipboard">کلیپ‌بورد</string>
+    <string name="status_ready">آماده</string>
+    <string name="status_working">در حال کار…</string>
+    <string name="theme_label">تم</string>
+</resources>

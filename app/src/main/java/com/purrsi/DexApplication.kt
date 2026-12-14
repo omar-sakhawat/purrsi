@@ -46,9 +46,12 @@ class DexApplication : Application() {
     }
 
     private fun startupBackground(context: Context) {
-        val app = context.applicationContext
+        // `DexTestBuild.install` takes an Application (the QA agent walks Application-scoped state), so the
+        // context is narrowed once here rather than widened at the call site.
+        val application = if (context is Application) context else this
+        val app = application.applicationContext
         DexExecutors.ioTask("test-build") {
-            com.purrsi.diag.DexTestBuild.install(app) // no-op in official builds
+            com.purrsi.diag.DexTestBuild.install(application) // no-op in official builds
         }
         DexExecutors.ioTask("legacy-prefs") {
             com.purrsi.data.PurrsiPreferences.clearLegacyGitHub(app) // 1.1: the app no longer talks to GitHub

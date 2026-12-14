@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+      Two skins wired end-to-end to prove the mechanism, not to ship thirteen yet. Adding a skin is now: copy this
+      block, change four colours. No Kotlin, no `when`, no palette object.
+    -->
+    <style name="Theme.Purrsi.Noir" parent="Theme.Purrsi">
+        <item name="colorPrimary">@color/noir_accent</item>
+        <item name="colorOnPrimary">@color/noir_bg</item>
+        <item name="colorSurface">@color/noir_bg</item>
+        <item name="colorOnSurface">@color/noir_text</item>
+        <item name="colorSurfaceVariant">@color/noir_card</item>
+        <item name="colorOnSurfaceVariant">@color/noir_muted</item>
+        <item name="isLightTheme">false</item>
+    </style>
+
+    <style name="Theme.Purrsi.Brutal" parent="Theme.Purrsi">
+        <item name="colorPrimary">@color/brutal_accent</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSurface">@color/brutal_bg</item>
+        <item name="colorOnSurface">@color/brutal_text</item>
+        <item name="colorSurfaceVariant">@color/brutal_card</item>
+        <item name="colorOnSurfaceVariant">@color/brutal_muted</item>
+        <item name="isLightTheme">true</item>
+    </style>
+
+</resources>
