@@ -5,13 +5,7 @@
     <string name="home_title">Purrsi</string>
     <string name="home_subtitle">رفیقِ همیشه بیدار</string>
     <string name="action_chat">گفتگو</string>
-    <string name="action_focus">تمرکز</string>
-    <string name="action_see">ببین و بپرس</string>
-    <string name="action_clipboard">کلیپ‌بورد</string>
-    <string name="status_ready">آماده</string>
-    <string name="status_working">در حال کار…</string>
     <string name="theme_label">تم</string>
-    <string name="chat_title">گفتگو</string>
     <string name="chat_hint">پیامت را بنویس…</string>
     <string name="chat_send">بفرست</string>
     <string name="chat_sending">…</string>
@@ -26,4 +20,20 @@
     <string name="settings_key_saved">کلید ذخیره شد</string>
     <string name="settings_key_cleared">کلید پاک شد</string>
     <string name="action_settings">تنظیمات</string>
+    <string name="lite_version">نسخهٔ لایت ۱.۰</string>
+    <string name="tab_voice">صدا</string>
+    <string name="tab_chat">چت</string>
+    <string name="tab_hub">هاب</string>
+    <string name="voice_title">پرسی</string>
+    <string name="voice_subtitle">رفیقِ همیشه بیدار</string>
+    <string name="focus_title">تمرکز</string>
+    <string name="focus_start">شروع</string>
+    <string name="focus_pause">توقف</string>
+    <string name="focus_reset">از نو</string>
+    <string name="focus_done_count">جلسه‌های تمام‌شده: %1$d</string>
+    <string name="notes_title">یادداشت‌های سریع</string>
+    <string name="notes_hint">یک یادداشت…</string>
+    <string name="notes_add">افزودن</string>
+    <string name="notes_delete">حذف</string>
+    <string name="notes_clear_done">پاک کردن تمام‌شده‌ها</string>
 </resources>

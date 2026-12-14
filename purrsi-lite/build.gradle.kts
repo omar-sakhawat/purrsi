@@ -45,8 +45,11 @@ android {
         applicationId = appId
         minSdk = 26
         targetSdk = 36
-        versionCode = if (isUpgradeBuild) 35 else 2
-        versionName = "3.0.0-lite.2"
+        // Purrsi Lite has its OWN version line, starting at 1: it is not a newer Purrsi, it is the
+        // same app delivered with a different implementation. Version numbers do not talk across the
+        // two builds — only behaviour does.
+        versionCode = if (isUpgradeBuild) 35 else 1
+        versionName = "1.0.0-lite.1"
         // One label per mode: the separate build says "Purrsi Lite" so it is tellable apart on the home screen;
         // the upgrade build must say "Purrsi" like the app it is replacing.
         manifestPlaceholders["appLabel"] = if (isUpgradeBuild) "Purrsi" else "Purrsi Lite"
