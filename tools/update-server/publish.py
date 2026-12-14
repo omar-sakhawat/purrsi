@@ -38,7 +38,7 @@ def main():
     channel = sys.argv[5] if len(sys.argv) == 6 else "stable"
     if channel not in ("stable", "beta"):
         sys.exit("invalid channel")
-    repo = os.environ.get("GITHUB_REPOSITORY", "omar-sakhavat/purrsi")
+    repo = os.environ.get("GITHUB_REPOSITORY", "omar-sakhawat/purrsi")
     vc, vn = gradle_versions()
     notes_path = os.path.join(ROOT, "tools", "update-server", "notes", f"{vn}.json")
     notes = json.load(open(notes_path, encoding="utf-8")) if os.path.exists(notes_path) else {}

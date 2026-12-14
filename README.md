@@ -48,3 +48,9 @@ Changes per release are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 MIT — see [LICENSE](LICENSE).
+
+## Source code
+
+`https://github.com/omar-sakhawat/purrsi` — private repository, `dev` is the working branch and `main` is the last released version.
+
+Releases: `https://github.com/omar-sakhawat/purrsi/releases` (signed APKs).

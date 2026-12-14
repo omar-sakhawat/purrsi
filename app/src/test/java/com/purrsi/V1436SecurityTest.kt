@@ -70,7 +70,7 @@ class V1436SecurityTest {
     }
 
     @Test fun updateServerAnswerIsStrictlyValidated() {
-        fun j(url: String = "https://github.com/omar-sakhavat/purrsi/releases/download/v1.1.0/Purrsi-v1.1.0-arm64-v8a-Signed.apk",
+        fun j(url: String = "https://github.com/omar-sakhawat/purrsi/releases/download/v1.1.0/Purrsi-v1.1.0-arm64-v8a-Signed.apk",
               sha: String = "a".repeat(64), size: Long = 40_000_000L, vc: Long = 3, abi: String = "arm64-v8a") =
             org.json.JSONObject().put("versionCode", vc).put("versionName", "1.1.0").put("url", url)
                 .put("sha256", sha).put("size", size).put("abi", abi).put("notes_fa", "تازه").put("notes_en", "new")

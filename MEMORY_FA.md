@@ -137,7 +137,7 @@
 6. `GOOGLEDRIVE_TRASH_FILE` روی فایل قبلی.
 
 ### حساب‌ها و شناسه‌ها
-- GitHub: `github_suety-azured` — مخزن `omar-sakhavat/purrsi`.
+- GitHub: `omar-sakhawat/purrsi` (حساب جدید؛ حساب قدیمی `omar-sakhavat` مسدود است).
 - Google Drive: `googledrive_macaw-facula`.
 - پوشهٔ QA در Drive: `1fflL6sAnBQOaD77_bRegWp78tlUggnGo` (نام: Purrsi QA).
 
