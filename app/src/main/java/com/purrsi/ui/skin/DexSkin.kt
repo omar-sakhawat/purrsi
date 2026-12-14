@@ -523,11 +523,26 @@ object DexSkinState {
 
     private var loaded = false
 
+    /**
+     * 2.1.5 — the three SharedPreferences reads happen once each, in one pass.
+     *
+     * `getAppSkinId` / `getIslandSkinId` / `isSkinEffectsEnabled` each called `getPrefs()` on their own, which is
+     * three `getSharedPreferences()` lookups (cheap, but three file-handle resolutions) on the cold-start path.
+     * They are also the only three keys this snapshot needs, so a single `all` read replaces them.
+     */
     fun load(context: Context) {
         runCatching {
-            skin = DexSkin.fromId(PurrsiPreferences.getAppSkinId(context))
-            islandSkin = IslandSkin.fromId(PurrsiPreferences.getIslandSkinId(context))
-            userEffects = PurrsiPreferences.isSkinEffectsEnabled(context)
+            val prefs = PurrsiPreferences.getPrefs(context)
+            val all = prefs.all
+            // Keep the same defaults the three getters used: absent key → "classic" (which `fromId` maps to OCEAN
+            // through RETIRED) and "match". Defaulting to null here would silently hand a first run a different theme.
+            skin = DexSkin.fromId(
+                (all[com.purrsi.data.PurrsiPreferences.KEY_APP_SKIN] as? String) ?: "classic"
+            )
+            islandSkin = IslandSkin.fromId(
+                (all[com.purrsi.data.PurrsiPreferences.KEY_ISLAND_SKIN] as? String) ?: "match"
+            )
+            userEffects = (all[com.purrsi.data.PurrsiPreferences.KEY_SKIN_EFFECTS] as? Boolean) ?: true
             loaded = true
         }
     }

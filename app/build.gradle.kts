@@ -132,6 +132,10 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true // v13.13: DEX_RELAY_URL
+        // 2.1.5: the nine RemoteViews widgets (and the QA capture activity) have XML layouts and resolved their ids
+        // by hand. ViewBinding replaces that with a generated, type-safe binding class — no reflection, no
+        // findViewById, and a compile error instead of a null when a layout id is renamed.
+        viewBinding = true
     }
 
     lint {
@@ -199,6 +203,12 @@ dependencies {
     implementation(composeBom)
 
     implementation("androidx.core:core-ktx:1.18.0")
+    // 2.1.5: coroutines were only ever on the classpath transitively (via lifecycle/compose). Declaring them makes
+    // the version we compile `DexExecutors` against explicit instead of "whatever BOM day it is".
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    // 2.1.5: lifecycle-aware state holder for the new viewModel() call sites. `viewmodel-compose` also brings
+    // `lifecycle-viewmodel-ktx` (viewModelScope), so both the Compose screens and the XML widgets resolve.
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")
     // Audit L5: aligned with the lifecycle 2.9.4 that activity-compose 1.13.0 already resolves at runtime
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4")
     implementation("androidx.activity:activity-compose:1.13.0")

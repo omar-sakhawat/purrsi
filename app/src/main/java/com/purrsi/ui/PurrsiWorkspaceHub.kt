@@ -33,6 +33,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.purrsi.ui.hub.HubViewModel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -115,8 +119,20 @@ fun PurrsiWorkspaceHub(
 
     // Shared reactive states inside Hub
     val activeSoundscape by FocusSoundscapeEngine.activeSoundscape
-    var reminders by remember { mutableStateOf(PurrsiPreferences.getSmartReminders(context)) }
-    var customRoutines by remember { mutableStateOf(PurrsiPreferences.getCustomRoutines(context)) }
+
+    // 2.1.5 — both of these used to be `remember { PurrsiPreferences.get...() }`, i.e. a SharedPreferences read and
+    // an org.json parse running inside composition on every Hub open. The view model owns them now: one read on
+    // IO, published as state, and it survives a rotation instead of repeating the parse.
+    val hub = viewModel<HubViewModel>()
+    // bind() is idempotent: the first composition starts the read, later ones just get the same instance back.
+    LaunchedEffect(hub) { hub.bind(context) }
+    val hubState by hub.state.collectAsStateWithLifecycle()
+    val reminders = hubState.reminders
+    val customRoutines = hubState.routines
+
+    // The reminder/routine lists are re-read from four more places below (after add/remove). They now ask the view
+    // model, which does the read on IO, instead of blocking the click's frame with a JSON parse.
+    val reloadLists: () -> Unit = remember(hub) { { hub.reload() } }
     // Keep the dashboard indicator tied to the executor's authoritative state, including voice/agent changes.
     val torchOn by produceState(initialValue = PurrsiActionExecutor.isTorchCurrentlyOn) {
         while (true) {
@@ -881,7 +897,7 @@ fun PurrsiWorkspaceHub(
                                         if (reminderDraft.isNotBlank()) {
                                             DexReminderReceiver.scheduleInMinutes(context, selectedReminderMins, reminderDraft)
                                             reminderDraft = ""
-                                            reminders = PurrsiPreferences.getSmartReminders(context)
+                                            reloadLists()
                                         }
                                     }
                                     .padding(horizontal = 14.dp)
@@ -946,7 +962,9 @@ fun PurrsiWorkspaceHub(
                                                 .background(DexCard)
                                                 .clickable {
                                                     DexReminderReceiver.cancelScheduled(context, r.id, r.title)
-                                                    reminders = PurrsiPreferences.getSmartReminders(context)
+                                                    // The cancelled row is already on screen; re-reading the whole list from
+                                                    // disk for it would be a parse per tap. The view model is told instead.
+                                                    hub.markRemoved(r.id)
                                                 }
                                         ) {
                                             DexIconClose(size = 10.dp, tint = DexTextMuted)
@@ -1189,17 +1207,18 @@ fun PurrsiWorkspaceHub(
                                     )
                                     .clickable {
                                         if (routinePhraseDraft.isNotBlank()) {
-                                            PurrsiPreferences.addCustomRoutine(
-                                                context = context,
+                                            // Same call, same clamping and dedupe — the write now happens on IO and the
+                                            // list comes back as state instead of a second disk read on this frame.
+                                            hub.addRoutine(
                                                 triggerPhrase = routinePhraseDraft,
                                                 title = routinePhraseDraft,
                                                 focusMins = routineFocusMins,
                                                 soundscape = routineSound,
                                                 accessory = PurrsiAccessory.DEV_HEADSET,
-                                                pose = if (routineFocusMins > 0) PurrsiPose.LAPTOP else PurrsiPose.IDEA
+                                                pose = if (routineFocusMins > 0) PurrsiPose.LAPTOP else PurrsiPose.IDEA,
+                                                actionCommand = ""
                                             )
                                             routinePhraseDraft = ""
-                                            customRoutines = PurrsiPreferences.getCustomRoutines(context)
                                         }
                                     }
                                     .padding(horizontal = 13.dp)
@@ -1225,8 +1244,7 @@ fun PurrsiWorkspaceHub(
                                             onRoutineExecuted(r.cleanReply)
                                         },
                                         onDelete = {
-                                            PurrsiPreferences.removeCustomRoutine(context, item.id)
-                                            customRoutines = PurrsiPreferences.getCustomRoutines(context)
+                                            hub.removeRoutine(item.id)
                                         }
                                     )
                                 }
