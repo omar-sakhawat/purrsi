@@ -94,7 +94,8 @@ class V220IslandLiveTest {
         assertEquals("Ali", CallState.callerName("Ali", "Incoming call", "Phone"))
         assertEquals("Ali", CallState.callerName("Incoming call", "Ali", "Phone"))
         assertEquals("Phone", CallState.callerName("Incoming call", "calling", "Phone"))
-        assertEquals("?", CallState.callerName("", "", ""))
+        // both fields generic/blank → the fallback wins; nothing at all stays blank (the card renders "Unknown")
+        assertEquals("", CallState.callerName("", "", ""))
     }
 
     @Test
@@ -161,14 +162,16 @@ class V220IslandLiveTest {
     }
 
     @Test
-    fun chargingShowsOnlyWhenNothingMoreUrgentIsRunning() {
+    fun chargingOutranksMedia_butYieldsToEverythingAboveIt() {
         fun mode(charging: Boolean, media: Boolean = false) = DexIslandModel.primaryMode(
             expanded = false, hasEvent = false, liveState = com.purrsi.live.LiveState.IDLE,
             isLoadingChat = false, focusRemainingSecs = 0, mediaPlaying = media, hasStatus = false,
             catInside = true, chargingActive = charging
         )
         assertEquals(IslandMode.CHARGING, mode(charging = true, media = false))
-        assertEquals(IslandMode.MEDIA, mode(charging = true, media = true))
+        // 2.2.0 ladder: charging sits above media, so the pill shows the charge while a track plays
+        assertEquals(IslandMode.CHARGING, mode(charging = true, media = true))
+        assertEquals(IslandMode.MEDIA, mode(charging = false, media = true))
         assertEquals(IslandMode.CAT, mode(charging = false))
     }
 
