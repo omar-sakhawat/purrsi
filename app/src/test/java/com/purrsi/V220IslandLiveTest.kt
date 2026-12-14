@@ -8,6 +8,7 @@ import com.purrsi.feature.island.IslandSmartAlerts
 import com.purrsi.feature.island.SmartAlertKind
 import com.purrsi.feature.island.v22.CallState
 import com.purrsi.feature.island.v22.DexCallWatch
+import com.purrsi.feature.island.v22.IslandAlertBus
 import com.purrsi.ui.DexIslandModel
 import com.purrsi.ui.IslandMode
 import org.junit.Assert.assertEquals
@@ -32,6 +33,7 @@ class V220IslandLiveTest {
     @Before
     fun reset() {
         DexCallWatch.clear()
+        IslandAlertBus.resetForTest()
     }
 
     private fun ctx() = ApplicationProvider.getApplicationContext<android.content.Context>()
@@ -200,6 +202,19 @@ class V220IslandLiveTest {
     }
 
     // ------------------------------------------------------------------ alert plumbing
+
+    @Test
+    fun batteryBusPublishesLowBatteryOnlyWhileUnplugged() {
+        IslandAlertBus.onBattery(12, charging = false, isFa = true, now = 10_000L)
+        assertEquals(SmartAlertKind.LOW_BATTERY, IslandAlertBus.charging.value?.kind)
+        assertEquals("12%", IslandAlertBus.charging.value?.primary)
+
+        IslandAlertBus.onBattery(16, charging = false, isFa = true, now = 11_000L)
+        assertNull(IslandAlertBus.charging.value)
+
+        IslandAlertBus.onBattery(12, charging = true, isFa = true, now = 12_000L)
+        assertNull(IslandAlertBus.charging.value) // no measured rate yet; not a low-battery warning while plugged
+    }
 
     @Test
     fun otpAlertFromRealNotificationText() {
