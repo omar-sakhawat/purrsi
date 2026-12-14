@@ -128,12 +128,14 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4")  // viewModelScope
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4")    // repeatOnLifecycle
     implementation("androidx.activity:activity-ktx:1.11.0")         // viewModels(), onBackPressedDispatcher
-    implementation("androidx.fragment:fragment-ktx:1.8.9")          // fragments + by viewModels()
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("androidx.recyclerview:recyclerview:1.4.0")      // the chat list; flat, no Compose
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")            // WebSocket voice path only
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")            // the only network client (chat + voice)
 
     // Tests. JVM-only, no Robolectric, so `./gradlew :purrsi-lite:testDebugUnitTest` stays under a minute.
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")   // engine tests run against a real socket
+    // android.jar's org.json is stubs; tests need a working implementation. Test-only — not in the APK.
+    testImplementation("org.json:json:20240303")
 }

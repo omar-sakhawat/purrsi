@@ -1,5 +1,6 @@
 package com.purrsi.lite.chat
 
+import com.purrsi.lite.engine.ChatEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -39,7 +40,7 @@ class ChatViewModelTest {
 
     @Test
     fun sending_appendsTheUserBubbleImmediately_beforeAnyWork() = runTest(dispatcher) {
-        val vm = ChatViewModel(ChatTransport { "reply" }, dispatcher)
+        val vm = ChatViewModel(ChatEngine { "reply" }, dispatcher)
         vm.send("hello")
 
         // Not advanced yet: the user must already see their own message. This is the "tap is acknowledged in the
@@ -53,7 +54,7 @@ class ChatViewModelTest {
 
     @Test
     fun reply_settlesTheUserBubble_andAppendsTheAnswer() = runTest(dispatcher) {
-        val vm = ChatViewModel(ChatTransport { "pong" }, dispatcher)
+        val vm = ChatViewModel(ChatEngine { "pong" }, dispatcher)
         vm.send("ping")
         advanceUntilIdle()
 
@@ -67,7 +68,7 @@ class ChatViewModelTest {
 
     @Test
     fun aFailedSend_keepsTheUsersText_andMarksItFailed() = runTest(dispatcher) {
-        val vm = ChatViewModel(ChatTransport { null }, dispatcher)
+        val vm = ChatViewModel(ChatEngine { throw java.io.IOException("offline") }, dispatcher)
         vm.send("keep me")
         advanceUntilIdle()
 
@@ -80,7 +81,7 @@ class ChatViewModelTest {
 
     @Test
     fun aThrowingTransport_isTreatedAsFailure_notACash() = runTest(dispatcher) {
-        val vm = ChatViewModel(ChatTransport { error("network down") }, dispatcher)
+        val vm = ChatViewModel(ChatEngine { error("network down") }, dispatcher)
         vm.send("hello")
         advanceUntilIdle()
 
@@ -91,7 +92,7 @@ class ChatViewModelTest {
     @Test
     fun retry_resendsTheFailedText_once() = runTest(dispatcher) {
         var attempts = 0
-        val vm = ChatViewModel(ChatTransport { if (attempts++ == 0) null else "ok" }, dispatcher)
+        val vm = ChatViewModel(ChatEngine { if (attempts++ == 0) throw java.io.IOException("offline") else "ok" }, dispatcher)
         vm.send("again")
         advanceUntilIdle()
         assertTrue(vm.state.value.messages[0].failed)
@@ -107,7 +108,7 @@ class ChatViewModelTest {
 
     @Test
     fun blankInput_isIgnored() = runTest(dispatcher) {
-        val vm = ChatViewModel(ChatTransport { "reply" }, dispatcher)
+        val vm = ChatViewModel(ChatEngine { "reply" }, dispatcher)
         vm.send("   ")
         advanceUntilIdle()
         assertTrue(vm.state.value.messages.isEmpty())
@@ -116,7 +117,7 @@ class ChatViewModelTest {
 
     @Test
     fun aSecondSendWhileSending_isIgnored_soOrderIsPreserved() = runTest(dispatcher) {
-        val vm = ChatViewModel(ChatTransport { "reply" }, dispatcher)
+        val vm = ChatViewModel(ChatEngine { "reply" }, dispatcher)
         vm.send("first")
         vm.send("second")
         advanceUntilIdle()
@@ -126,7 +127,7 @@ class ChatViewModelTest {
 
     @Test
     fun theDraft_survives_becauseItIsState() = runTest(dispatcher) {
-        val vm = ChatViewModel(ChatTransport { "reply" }, dispatcher)
+        val vm = ChatViewModel(ChatEngine { "reply" }, dispatcher)
         vm.onDraftChanged("half-typed")
         assertEquals("half-typed", vm.state.value.draft)
     }

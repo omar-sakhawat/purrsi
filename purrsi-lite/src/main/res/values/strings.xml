@@ -18,4 +18,12 @@
     <string name="chat_empty">هنوز چیزی نگفته‌ایم. یک پیام بفرست.</string>
     <string name="themes_title">تم‌ها</string>
     <string name="themes_subtitle">هر کدوم رو بزنی همون لحظه اعمال می‌شه</string>
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_api_section">کلید Gemini</string>
+    <string name="settings_api_hint">از Google AI Studio یک کلید رایگان بگیر و اینجا بگذار. فقط روی همین گوشی ذخیره می‌شود.</string>
+    <string name="settings_api_hint_field">کلید API</string>
+    <string name="settings_save">ذخیره</string>
+    <string name="settings_key_saved">کلید ذخیره شد</string>
+    <string name="settings_key_cleared">کلید پاک شد</string>
+    <string name="action_settings">تنظیمات</string>
 </resources>

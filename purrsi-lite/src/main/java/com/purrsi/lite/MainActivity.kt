@@ -9,6 +9,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.purrsi.lite.databinding.ActivityMainBinding
 import com.purrsi.lite.home.HomeAction
 import com.purrsi.lite.home.HomeViewModel
+import com.purrsi.lite.settings.SettingsActivity
 import com.purrsi.lite.ui.SkinActivity
 import com.purrsi.lite.ui.ThemedActivity
 import kotlinx.coroutines.launch
@@ -65,6 +66,9 @@ class MainActivity : ThemedActivity() {
         }
         binding.skinButton.setOnClickListener {
             startActivity(android.content.Intent(this, SkinActivity::class.java))
+        }
+        binding.settingsButton.setOnClickListener {
+            startActivity(android.content.Intent(this, SettingsActivity::class.java))
         }
     }
 

@@ -10,8 +10,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.purrsi.lite.chat.ChatAdapter
-import com.purrsi.lite.chat.ChatTransport
 import com.purrsi.lite.chat.ChatViewModel
+import com.purrsi.lite.engine.ApiKeyStore
+import com.purrsi.lite.engine.GeminiEngine
 import com.purrsi.lite.databinding.ActivityChatBinding
 import com.purrsi.lite.ui.ThemedActivity
 import kotlinx.coroutines.launch
@@ -25,20 +26,6 @@ import kotlinx.coroutines.launch
  */
 class ChatActivity : ThemedActivity() {
 
-    private companion object {
-        /**
-         * Placeholder transport: echoes the prompt back after a short, cancellable pause.
-         *
-         * Written as a `val` outside the factory on purpose — the factory can be asked to create the view model
-         * more than once (process death restore), and a transport that allocates per call would be a different
-         * object each time, which matters the moment the real one holds a socket.
-         */
-        val ECHO_TRANSPORT = ChatTransport { prompt ->
-            kotlinx.coroutines.delay(350)
-            prompt
-        }
-    }
-
     private lateinit var binding: ActivityChatBinding
     private val adapter = ChatAdapter()
 
@@ -49,7 +36,12 @@ class ChatActivity : ThemedActivity() {
         object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T =
-                ChatViewModel(ECHO_TRANSPORT) as T
+                ChatViewModel(
+                    GeminiEngine(
+                        apiKey = { ApiKeyStore.load(applicationContext) },
+                        io = com.purrsi.lite.core.LiteExecutors.io
+                    )
+                ) as T
         }
     }
 

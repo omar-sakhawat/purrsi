@@ -19,15 +19,26 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:text="@string/home_title"
-        app:layout_constraintEnd_toStartOf="@id/skinButton"
+        app:layout_constraintEnd_toStartOf="@id/settingsButton"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/settingsButton"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:text="@string/action_settings"
+        app:layout_constraintBottom_toBottomOf="@id/title"
+        app:layout_constraintEnd_toStartOf="@id/skinButton"
+        app:layout_constraintTop_toTopOf="@id/title" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/skinButton"
         style="@style/Widget.Material3.Button.TonalButton"
         android:layout_width="wrap_content"
         android:layout_height="48dp"
+        android:layout_marginStart="8dp"
         android:text="@string/theme_label"
         app:layout_constraintBottom_toBottomOf="@id/title"
         app:layout_constraintEnd_toEndOf="parent"
