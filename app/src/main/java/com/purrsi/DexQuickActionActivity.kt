@@ -295,7 +295,7 @@ private fun DexQuickActionSheetScreen(
                             else -> if (isFa) "پردازش فوری متن یا لینک انتخابی" else "Instant AI tools for selected text or link"
                         },
                         color = DexTextMuted,
-                        fontSize = 10.5.sp
+                        fontSize = 11.sp
                     )
                 }
 
@@ -570,7 +570,7 @@ private fun DexQuickActionSheetScreen(
                             Text(
                                 text = activeActionTitle!!,
                                 color = DexPurpleGlow,
-                                fontSize = 10.5.sp,
+                                fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }

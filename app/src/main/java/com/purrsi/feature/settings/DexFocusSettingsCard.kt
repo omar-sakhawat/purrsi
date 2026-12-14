@@ -81,7 +81,7 @@ internal fun DexFocusSettingsCard(isFa: Boolean) {
         Text(
             if (isFa) "فقط با ۲۵ دقیقه تمرکز فعال می‌شود. برای بستن اپ‌ها به سرویس دسترس‌پذیری پرسس نیاز است."
             else "Active only inside a 25-minute focus session. Blocking needs Purrsi's accessibility service.",
-            color = DexTextMuted, fontSize = 10.sp
+            color = DexTextMuted, fontSize = 11.sp
         )
 
         val list = if (showAll) installed else installed.take(6)
@@ -107,7 +107,7 @@ internal fun DexFocusSettingsCard(isFa: Boolean) {
                 Text(
                     if (on) (if (isFa) "بسته" else "paused") else (if (isFa) "باز" else "open"),
                     color = if (on) DexPurpleBright else DexTextMuted,
-                    fontSize = 10.sp, fontWeight = FontWeight.Bold
+                    fontSize = 11.sp, fontWeight = FontWeight.Bold
                 )
             }
         }
@@ -145,7 +145,7 @@ internal fun DexFocusSettingsCard(isFa: Boolean) {
                     } else {
                         if (isFa) "دسترسی استفاده از برنامه لازم است (فقط محلی)" else "Needs usage access (local only)"
                     },
-                    color = DexTextMuted, fontSize = 10.sp
+                    color = DexTextMuted, fontSize = 11.sp
                 )
             }
             Text(
@@ -164,7 +164,7 @@ internal fun DexFocusSettingsCard(isFa: Boolean) {
                 )
                 Text(
                     if (isFa) "$shots مورد ذخیره شده · پاک‌سازی خودکار بعد از $retention روز" else "$shots saved · auto-deleted after $retention days",
-                    color = DexTextMuted, fontSize = 10.sp
+                    color = DexTextMuted, fontSize = 11.sp
                 )
             }
             listOf(30, 90, 365).forEach { d ->
@@ -187,7 +187,7 @@ internal fun DexFocusSettingsCard(isFa: Boolean) {
         Text(
             if (isFa) "هیچ اسکرین‌شاتی خودکار خوانده نمی‌شود — فقط آن‌هایی که خودت با «ببین و بپرس» اضافه می‌کنی."
             else "No screenshot is read automatically — only the ones you add with “See & ask”.",
-            color = DexTextMuted, fontSize = 9.sp
+            color = DexTextMuted, fontSize = 11.sp
         )
     }
 }

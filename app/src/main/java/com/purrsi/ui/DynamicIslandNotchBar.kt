@@ -1369,7 +1369,7 @@ private fun IslandTile(
             contentAlignment = Alignment.Center
         ) { icon() }
         Spacer(modifier = Modifier.height(if (compact) 2.dp else 3.dp))
-        Text(label, color = if (active) Color.White else Color(0xFFD1D5DB), fontSize = if (compact) 9.sp else 10.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, color = if (active) Color.White else Color(0xFFD1D5DB), fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

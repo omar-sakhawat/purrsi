@@ -520,11 +520,11 @@ fun PurrsiSettingsSheet(
                 }
                 DexVoicePreview.error.value?.let { err ->
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(text = err, color = Color(0xFFF87171), fontSize = 10.sp)
+                    Text(text = err, color = Color(0xFFF87171), fontSize = 11.sp)
                 }
                 Text(
                     text = if (isFa) "▶ = شنیدن نمونه (یک بار ساخته می‌شود و بعد آفلاین می‌ماند)" else "▶ = hear a sample (made once, then kept offline)",
-                    color = DexTextMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp)
+                    color = DexTextMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp)
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -769,9 +769,9 @@ fun PurrsiSettingsSheet(
                     )
                 )
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp)) {
-                    Text(if (isFa) "کوچک" else "Small", color = DexTextMuted, fontSize = 10.sp)
+                    Text(if (isFa) "کوچک" else "Small", color = DexTextMuted, fontSize = 11.sp)
                     Spacer(Modifier.weight(1f))
-                    Text(if (isFa) "بزرگ" else "Large", color = DexTextMuted, fontSize = 10.sp)
+                    Text(if (isFa) "بزرگ" else "Large", color = DexTextMuted, fontSize = 11.sp)
                 }
 
                 Text(

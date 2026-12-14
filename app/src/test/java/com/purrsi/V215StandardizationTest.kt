@@ -88,8 +88,14 @@ class V215StandardizationTest {
 
     @Test
     fun onlyBrutal_isLight_soEveryOtherSheetStaysDark() {
-        // The sheet gradient is built from the palette; the light-theme fix depends on this being exactly one theme.
+        // The sheet gradient is built from the palette, the island's inverted body from ThemeSpec.light; both have to
+        // agree on which theme is the light one, so this reads the palette *and* the spec.
         assertEquals(listOf(DexSkin.BRUTAL), DexSkin.entries.filter { it.palette.isLight })
+        assertEquals(
+            "ThemeSpec.light and DexPalette.isLight disagree",
+            DexSkin.entries.filter { it.palette.isLight },
+            DexSkin.entries.filter { themeSpecFor(it).light }
+        )
         val light = DexSkin.BRUTAL.palette
         assertTrue("brutal card is light", DexContrast.ratio(light.card, light.bg) < 2.0)
         assertTrue("brutal text is ink", DexContrast.ratio(light.text, light.card) >= 7.0)
@@ -104,8 +110,11 @@ class V215StandardizationTest {
         assertEquals(1405, j[0])
         assertEquals(9, j[1])
         assertEquals(22, j[2])
-        // and the Gregorian year the card shows must be the real one, written in exactly four digits
-        assertEquals(4, "2026".length)
+        // A leap-day anchor too, so the conversion's month lengths are pinned and not just its start point.
+        val leap = com.purrsi.feature.today.DexCalendar.toSolarHijri(2027, 3, 21)
+        assertEquals(1406, leap[0])
+        assertEquals(1, leap[1])
+        assertEquals(1, leap[2])
     }
 
     @Test

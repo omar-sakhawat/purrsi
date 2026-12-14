@@ -67,7 +67,7 @@ object DexMetrics {
 
     // ── type ladder ───────────────────────────────────────────────────────────────────────────────
     object Type {
-        val caption: TextUnit = 10.sp
+        val caption: TextUnit = 11.sp
         val label: TextUnit = 11.sp
         val body: TextUnit = 13.sp
         val bodyStrong: TextUnit = 14.sp
@@ -87,7 +87,7 @@ object DexMetrics {
     /**
      * 2.1.5 — the readability floor for *secondary* text.
      *
-     * The ladder above starts at 10sp, and thirteen themes had each drifted below it: 8.5sp captions in CYBER,
+     * The ladder's smallest rung is now 11sp, and thirteen themes had each drifted below it: 8.5sp captions in CYBER,
      * 9sp labels in EMBER/OCEAN/GOLD/SAKURA, 9sp state chips, 8.5sp units. At 1.0x on a 411dp phone that is
      * legible in a mockup and unreadable in a hand; at 1.8x it is the text the user cannot grow because it was
      * never on the ladder. Secondary text is now floored at 12sp and metadata never goes below 11sp, which is
