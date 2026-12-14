@@ -1,0 +1,4 @@
+{
+  "fa": "رفع باگ هشدار باتری کم؛ هشدار در حالت بدون شارژ و زیر ۱۶٪ به‌درستی نمایش داده می‌شود. نمایش شمارش قدم‌ها هم با رقم و جداکنندهٔ فارسی هماهنگ شد.",
+  "en": "Fixed low-battery alerts so they appear while unplugged at 15% or below. Step counts now use Persian digits and decimal separators in Persian."
+}

@@ -113,9 +113,17 @@ class IslandSmartAlertsTest {
 
     @Test
     fun lowBatteryOnlyWhenNotCharging() {
-        assertNotNull(IslandSmartAlerts.lowBatteryAlert(9, charging = false, isFa = true, now = 1L))
+        val warning = IslandSmartAlerts.lowBatteryAlert(9, charging = false, isFa = true, now = 1L)
+        assertNotNull(warning)
+        assertEquals(SmartAlertKind.LOW_BATTERY, warning!!.kind)
         assertNull(IslandSmartAlerts.lowBatteryAlert(9, charging = true, isFa = true, now = 1L))
         assertNull(IslandSmartAlerts.lowBatteryAlert(20, charging = false, isFa = true, now = 1L))
+    }
+
+    @Test
+    fun formatSteps_usesPersianDigitsWhenRequested() {
+        assertEquals("۴٫۲k", IslandSmartAlerts.formatSteps(4200, isFa = true))
+        assertEquals("4.2k", IslandSmartAlerts.formatSteps(4200, isFa = false))
     }
 
     // ------------------------------------------------------------------ steps

@@ -3,6 +3,13 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.2.1 (`versionCode 36`)
+
+Bug-fix release after a source and integration review of 2.2.0.
+
+- Fixed low-battery alerts: the battery observer previously cleared state before the unplugged low-battery rule could run, and the island filtered that alert out while unplugged. Low battery now appears only at 15% or below and remains dismissible.
+- Localized step counts with Persian digits and decimal separators when Persian is selected.
+
 ## 2.2.0 (`versionCode 35`)
 
 The "the island answers the phone" pass — new live activities for the Dynamic Island, and a UI/UX polish sweep.

@@ -103,10 +103,19 @@ object IslandAlertBus {
      * over the whole window, and the alert is published only when the rate is not noise.
      */
     fun onBattery(pct: Int, charging: Boolean, isFa: Boolean, now: Long = System.currentTimeMillis()) {
-        if (!charging || pct < 0) {
+        if (pct !in 0..100) {
             lastPct = -1
+            lastAtMs = 0L
             ratePctPerHour = 0f
             _charging.value = null
+            return
+        }
+        if (!charging) {
+            lastPct = -1
+            lastAtMs = 0L
+            ratePctPerHour = 0f
+            val lowBattery = IslandSmartAlerts.lowBatteryAlert(pct, charging = false, isFa = isFa, now = now)
+            _charging.value = lowBattery?.takeIf { !memory.isDismissed(it.id) }
             return
         }
         if (lastPct >= 0 && now > lastAtMs) {

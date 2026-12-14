@@ -20,13 +20,14 @@ package com.purrsi.feature.island
  * a dismissed activity stays quiet for the rest of its cycle.
  */
 enum class SmartAlertKind {
-    CALL, CHARGING_ETA, OTP, CLIP, UP_NEXT, STEPS;
+    CALL, CHARGING_ETA, LOW_BATTERY, OTP, CLIP, UP_NEXT, STEPS;
 
     /** How long this activity is allowed to hold the island before it retreats on its own (ms, 0 = until dismissed). */
     val holdMs: Long
         get() = when (this) {
             CALL -> 0L           // while it rings; DexCallWatch expires it after 3 minutes
             CHARGING_ETA -> 0L   // while plugged in
+            LOW_BATTERY -> 0L   // until the battery recovers or the user dismisses it
             OTP -> 45_000L
             CLIP -> 30_000L
             UP_NEXT -> 0L        // while the event is the next one
@@ -216,7 +217,7 @@ object IslandSmartAlerts {
     fun lowBatteryAlert(pct: Int, charging: Boolean, isFa: Boolean, now: Long): SmartAlert? {
         if (charging || pct !in 1..15) return null
         return SmartAlert(
-            kind = SmartAlertKind.CHARGING_ETA,
+            kind = SmartAlertKind.LOW_BATTERY,
             primary = "$pct%",
             secondary = if (isFa) "باتری کم — برای روشن ماندن گوشی صرفه‌جویی کن" else "Low battery — save some if this phone must last",
             progress = pct / 100f,
@@ -248,10 +249,18 @@ object IslandSmartAlerts {
     }
 
     /** 12 345 → "12.3k" (en) / "۱۲٬۳۴۵" (fa, kept short as a plain grouped number). */
-    fun formatSteps(steps: Int, isFa: Boolean = false): String = when {
-        steps >= 10_000 -> "%.1fk".format(steps / 1000f).replace(".0k", "k")
-        steps >= 1_000 -> "%.1fk".format(steps / 1000f).replace(".0k", "k")
-        else -> steps.toString()
+    fun formatSteps(steps: Int, isFa: Boolean = false): String {
+        val raw = when {
+            steps >= 1_000 -> "%.1fk".format(java.util.Locale.US, steps / 1000f).replace(".0k", "k")
+            else -> steps.toString()
+        }
+        return if (isFa) raw.map { c ->
+            when (c) {
+                in '0'..'9' -> '۰' + (c - '0')
+                '.' -> '٫'
+                else -> c
+            }
+        }.joinToString("") else raw
     }
 
     /**

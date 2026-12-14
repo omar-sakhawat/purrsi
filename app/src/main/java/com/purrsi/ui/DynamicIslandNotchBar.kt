@@ -261,7 +261,10 @@ fun DynamicIslandNotchBar(
     val callNow = call?.takeIf { it.alive(System.currentTimeMillis()) }
     val otpNow = otp?.takeIf { it.kind == com.purrsi.feature.island.SmartAlertKind.OTP }
     val clipNow = clipAlert?.takeIf { it.kind == com.purrsi.feature.island.SmartAlertKind.CLIP }
-    val chargingNow = charging?.takeIf { it.kind == com.purrsi.feature.island.SmartAlertKind.CHARGING_ETA && isCharging }
+    val chargingNow = charging?.takeIf {
+        (it.kind == com.purrsi.feature.island.SmartAlertKind.CHARGING_ETA && isCharging) ||
+            it.kind == com.purrsi.feature.island.SmartAlertKind.LOW_BATTERY
+    }
 
     val primary = DexIslandModel.primaryMode(
         expanded = isExpanded,
