@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One drawable for both bubble sides; the tint comes from the theme, so a skin change recolours the chat too. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="16dp" />
+    <solid android:color="?attr/colorSurfaceVariant" />
+</shape>

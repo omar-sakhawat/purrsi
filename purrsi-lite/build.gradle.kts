@@ -21,10 +21,12 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.purrsi.lite"
+        // 2.1.5 shipped as app.purrsi / versionCode 34. The rebuild keeps the same id and starts above it, so an
+        // install upgrades in place instead of sitting beside the old app under a second icon.
+        applicationId = "app.purrsi"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
+        versionCode = 35
         versionName = "3.0.0-lite.1"
         resourceConfigurations += listOf("fa", "en")
         vectorDrawables.useSupportLibrary = true
@@ -32,6 +34,9 @@ android {
 
     buildTypes {
         debug {
+            // A debug suffix is right for development, but it also means a debug build cannot upgrade a release
+            // install — which is exactly what "test the upgrade path" needs. Flip this with -PdexQa=true style
+            // properties if that test is ever required.
             applicationIdSuffix = ".debug"
             isMinifyEnabled = false
         }
@@ -75,6 +80,7 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.11.0")         // viewModels(), onBackPressedDispatcher
     implementation("androidx.fragment:fragment-ktx:1.8.9")          // fragments + by viewModels()
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("androidx.recyclerview:recyclerview:1.4.0")      // the chat list; flat, no Compose
     implementation("com.squareup.okhttp3:okhttp:4.12.0")            // WebSocket voice path only
 
     // Tests. JVM-only, no Robolectric, so `./gradlew :purrsi-lite:testDebugUnitTest` stays under a minute.

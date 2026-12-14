@@ -10,4 +10,9 @@
     <string name="status_ready">آماده</string>
     <string name="status_working">در حال کار…</string>
     <string name="theme_label">تم</string>
+    <string name="chat_title">گفتگو</string>
+    <string name="chat_hint">پیامت را بنویس…</string>
+    <string name="chat_send">بفرست</string>
+    <string name="chat_sending">…</string>
+    <string name="chat_empty">هنوز چیزی نگفته‌ایم. یک پیام بفرست.</string>
 </resources>

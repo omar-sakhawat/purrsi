@@ -53,6 +53,9 @@ class LiteExecutors private constructor() {
         suspend fun <T> awaitIo(block: () -> T): T = withContext(io) { block() }
         suspend fun <T> awaitCpu(block: () -> T): T = withContext(cpu) { block() }
 
+        /** Same as [awaitIo] for work that is itself suspending (a network call, a streamed reply). */
+        suspend fun <T> awaitIoSuspend(block: suspend () -> T): T = withContext(io) { block() }
+
         private suspend fun guarded(tag: String, block: suspend () -> Unit) {
             try {
                 block()

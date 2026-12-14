@@ -51,7 +51,16 @@ class MainActivity : AppCompatActivity() {
             binding.tileClipboard to HomeAction.CLIPBOARD
         )
         buttons.forEach { (button, action) ->
-            button.setOnClickListener { viewModel.onAction(action) }
+            button.setOnClickListener {
+                when (action) {
+                    // The one tile that has a destination already. The other three still route through the view
+                    // model so the busy/status contract is exercised (and so nothing here is guesswork).
+                    HomeAction.CHAT -> startActivity(
+                        android.content.Intent(this, ChatActivity::class.java)
+                    )
+                    else -> viewModel.onAction(action)
+                }
+            }
         }
         binding.skinButton.setOnClickListener { viewModel.cycleSkin() }
     }
