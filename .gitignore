@@ -25,3 +25,6 @@ __pycache__/
 # Purrsi Lite build outputs (introduced with the rebuilt module)
 purrsi-lite/build/
 tester/build/
+
+# Permanent signing key — never committed. Present only in this workspace / CI secrets.
+signing/
