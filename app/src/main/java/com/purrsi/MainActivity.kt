@@ -522,10 +522,27 @@ private fun PurrsiFlagshipApp(
     var accessory by remember { mutableStateOf(PurrsiPreferences.getAccessory(context)) }
     var beatSync by remember { mutableStateOf(PurrsiPreferences.isBeatSyncEnabled(context)) }
     var notifReaderEnabled by remember { mutableStateOf(PurrsiPreferences.isNotifReaderEnabled(context)) }
-    var memories by remember { mutableStateOf(PurrsiPreferences.getMemories(context)) }
-    var quickNotes by remember { mutableStateOf(PurrsiPreferences.getQuickNotes(context)) }
-    var recentNotifs by remember { mutableStateOf(PurrsiPreferences.getRecentNotifications(context)) }
-    var focusRemainingSecs by remember { mutableIntStateOf(PurrsiPreferences.getRemainingFocusSeconds(context)) }
+    // 2.1.5 — these four were the expensive half of this screen's first frame: two `org.json` parses, a vault
+    // decode, a secret re-seal, and a focus-timer read that can *write*. They now arrive from BootState on IO.
+    // The cheap scalar reads around them (booleans, enums, a String out of an open SharedPreferences) stay
+    // synchronous on purpose: deferring those would draw the wrong switch for a frame.
+    // Their defaults are what the screen draws for the first frames; BootState fills them in when the IO read lands.
+    var memories by remember { mutableStateOf<List<String>>(emptyList()) }
+    var quickNotes by remember { mutableStateOf<List<com.purrsi.data.QuickNoteItem>>(emptyList()) }
+    var recentNotifs by remember { mutableStateOf<List<com.purrsi.data.CompanionNotifItem>>(emptyList()) }
+    var focusRemainingSecs by remember { mutableIntStateOf(0) }
+    // Kick the read once per activity creation; when it lands, this effect copies it into the local state the rest
+    // of the screen already writes to, so every existing assignment below keeps working unchanged.
+    LaunchedEffect(Unit) { com.purrsi.ui.state.BootState.load(context) }
+    LaunchedEffect(com.purrsi.ui.state.BootState.loaded) {
+        val boot = com.purrsi.ui.state.BootState
+        if (boot.loaded) {
+            memories = boot.memories
+            quickNotes = boot.quickNotes
+            recentNotifs = boot.recentNotifs
+            focusRemainingSecs = boot.focusRemainingSecs
+        }
+    }
     var focusDurationMins by remember { mutableIntStateOf(PurrsiPreferences.getFocusDurationMinutes(context)) }
     var focusLabel by remember { mutableStateOf(PurrsiPreferences.getFocusLabel(context)) }
     var focusSessionsCount by remember { mutableIntStateOf(PurrsiPreferences.getFocusSessionsCount(context)) }
@@ -602,15 +619,18 @@ private fun PurrsiFlagshipApp(
                 }
                 PurrsiPreferences.KEY_CAT_INSIDE_NOTCH -> catInsideNotch = PurrsiPreferences.isCatInsideNotch(context)
                 PurrsiPreferences.KEY_DYNAMIC_NOTCH -> dynamicNotch = PurrsiPreferences.isDynamicNotchEnabled(context)
-                PurrsiPreferences.KEY_MEMORIES_JSON -> memories = PurrsiPreferences.getMemories(context)
+                // 2.1.5 — a preference write fires this listener on the *writing* thread. Reparsing here put the
+                // JSON work back on whichever thread touched the pref; BootState re-reads on IO and the effect above
+                // copies the result in. `widget` refresh is already async internally.
+                PurrsiPreferences.KEY_MEMORIES_JSON -> com.purrsi.ui.state.BootState.refreshAsync(context)
                 PurrsiPreferences.KEY_QUICK_NOTES_JSON -> {
-                    quickNotes = PurrsiPreferences.getQuickNotes(context)
+                    com.purrsi.ui.state.BootState.refreshAsync(context)
                     com.purrsi.widget.DexHomeWidgetProvider.refreshAllWidgets(context)
                 }
                 PurrsiPreferences.KEY_SMART_REMINDERS_JSON -> {
                     com.purrsi.widget.DexHomeWidgetProvider.refreshAllWidgets(context)
                 }
-                PurrsiPreferences.KEY_RECENT_NOTIFS_JSON -> recentNotifs = PurrsiPreferences.getRecentNotifications(context)
+                PurrsiPreferences.KEY_RECENT_NOTIFS_JSON -> com.purrsi.ui.state.BootState.refreshAsync(context)
                 PurrsiPreferences.KEY_FOCUS_END_MS,
                 PurrsiPreferences.KEY_FOCUS_DURATION_MINS,
                 PurrsiPreferences.KEY_FOCUS_SESSIONS_COUNT,
