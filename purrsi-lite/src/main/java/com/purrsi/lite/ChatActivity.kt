@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -14,6 +13,7 @@ import com.purrsi.lite.chat.ChatAdapter
 import com.purrsi.lite.chat.ChatTransport
 import com.purrsi.lite.chat.ChatViewModel
 import com.purrsi.lite.databinding.ActivityChatBinding
+import com.purrsi.lite.ui.ThemedActivity
 import kotlinx.coroutines.launch
 
 /**
@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
  * The transport is injected through a factory rather than constructed here, so this Activity has no idea whether
  * replies come from Gemini, a fake, or a queue.
  */
-class ChatActivity : AppCompatActivity() {
+class ChatActivity : ThemedActivity() {
 
     private companion object {
         /**

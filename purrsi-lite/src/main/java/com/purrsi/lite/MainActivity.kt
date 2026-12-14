@@ -3,13 +3,14 @@ package com.purrsi.lite
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.purrsi.lite.databinding.ActivityMainBinding
 import com.purrsi.lite.home.HomeAction
 import com.purrsi.lite.home.HomeViewModel
+import com.purrsi.lite.ui.SkinActivity
+import com.purrsi.lite.ui.ThemedActivity
 import kotlinx.coroutines.launch
 
 /**
@@ -22,7 +23,7 @@ import kotlinx.coroutines.launch
  * without it, a chat reply that arrives while the app is backgrounded touches views that are not on screen, which
  * is both a leak and a crash waiting for a slow device.
  */
-class MainActivity : AppCompatActivity() {
+class MainActivity : ThemedActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private val viewModel: HomeViewModel by viewModels()
@@ -32,7 +33,7 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Skin is applied from a theme overlay before anything is drawn — see ui/Skin.kt.
+        // The theme overlay is already set by ThemedActivity before setContentView — see ui/ThemeActivity.kt.
         bindActions()
 
         lifecycleScope.launch {
@@ -62,7 +63,21 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-        binding.skinButton.setOnClickListener { viewModel.cycleSkin() }
+        binding.skinButton.setOnClickListener {
+            startActivity(android.content.Intent(this, SkinActivity::class.java))
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Coming back from the picker with a different theme: re-read it and rebuild the window so
+        // every widget re-inflates against the new overlay. One SharedPreferences read on resume.
+        val saved = com.purrsi.lite.ui.SkinStore.load(this)
+        if (saved != skin) {
+            skin = saved
+            refreshTheme()
+            recreate()
+        }
     }
 
     private fun render(state: HomeViewModel.UiState) {

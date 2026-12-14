@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shape family corners (2.1.5 ThemeShape): one radius per family, used by rows and cards. -->
+    <dimen name="skin_row_radius">14dp</dimen>
+    <dimen name="card_radius">16dp</dimen>
+    <dimen name="bubble_radius">16dp</dimen>
+</resources>

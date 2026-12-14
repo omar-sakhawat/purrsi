@@ -42,10 +42,10 @@ class ChatAdapter : ListAdapter<ChatMessage, ChatAdapter.Holder>(DIFF) {
                 message.pending -> com.google.android.material.R.attr.colorPrimaryContainer
                 else -> com.google.android.material.R.attr.colorSurfaceVariant
             }
-            val tint = com.purrsi.lite.ui.Skin.themeColor(context, attr)
+            val tint = com.purrsi.lite.ui.SkinStore.color(context, attr)
             binding.bubble.background.setTint(tint)
             binding.bubble.setTextColor(
-                com.purrsi.lite.ui.Skin.themeColor(
+                com.purrsi.lite.ui.SkinStore.color(
                     context,
                     if (message.failed) com.google.android.material.R.attr.colorOnErrorContainer
                     else com.google.android.material.R.attr.colorOnSurface

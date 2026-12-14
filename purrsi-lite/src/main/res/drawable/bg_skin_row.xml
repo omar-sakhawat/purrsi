@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The row's own surface: it reads the theme, not the theme's colours by name. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:inset="0dp">
+    <shape android:shape="rectangle">
+        <corners android:radius="@dimen/skin_row_radius" />
+        <solid android:color="?attr/colorSurfaceContainer" />
+    </shape>
+</inset>

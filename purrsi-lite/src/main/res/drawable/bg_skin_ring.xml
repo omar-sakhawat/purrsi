@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Selection ring: a 2dp stroke in the row's accent, transparent fill. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="@dimen/skin_row_radius" />
+    <stroke android:width="2dp" android:color="?attr/colorPrimaryContainer" />
+    <solid android:color="@android:color/transparent" />
+</shape>

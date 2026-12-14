@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      The two pieces of a 2.1.5 ThemeSpec that Material 3 has no slot for: the shape family's corner radius and
+      outline weight.  A theme overlay sets them; the two drawables that build cards and bubbles read them.
+    -->
+    <attr name="shapeCornerRadius" format="dimension" />
+    <attr name="shapeStrokeWidth" format="dimension" />
+</resources>

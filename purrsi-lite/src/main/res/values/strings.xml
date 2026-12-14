@@ -16,4 +16,6 @@
     <string name="chat_send">بفرست</string>
     <string name="chat_sending">…</string>
     <string name="chat_empty">هنوز چیزی نگفته‌ایم. یک پیام بفرست.</string>
+    <string name="themes_title">تم‌ها</string>
+    <string name="themes_subtitle">هر کدوم رو بزنی همون لحظه اعمال می‌شه</string>
 </resources>

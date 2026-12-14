@@ -25,10 +25,7 @@ class HomeViewModel : ViewModel() {
 
     data class UiState(
         val busy: Boolean = false,
-        val statusRes: Int = R.string.status_ready,
-        val skin: Skin = Skin.NOIR,
-        /** Set when a skin change needs the Activity to recreate itself to pick up its theme overlay. */
-        val skinChanged: Boolean = false
+        val statusRes: Int = R.string.status_ready
     )
 
     private val _state = MutableStateFlow(UiState())
@@ -50,11 +47,6 @@ class HomeViewModel : ViewModel() {
             kotlinx.coroutines.delay(WORK_MS)
             _state.update { it.copy(busy = false, statusRes = label) }
         }
-    }
-
-    fun cycleSkin() {
-        val next = if (_state.value.skin == Skin.NOIR) Skin.BRUTAL else Skin.NOIR
-        _state.update { it.copy(skin = next, skinChanged = true) }
     }
 
     private companion object {

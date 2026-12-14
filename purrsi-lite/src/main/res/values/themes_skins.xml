@@ -2,27 +2,330 @@
 <resources>
 
     <!--
-      Two skins wired end-to-end to prove the mechanism, not to ship thirteen yet. Adding a skin is now: copy this
-      block, change four colours. No Kotlin, no `when`, no palette object.
+      Thirteen theme overlays, one per 2.1.5 skin.  A skin is now a style, so switching is
+      setTheme(R.style.Theme_Purrsi_<Name>) before setContentView — no palette object, no `when (skin)`.
+
+      Mapping (the same pairs the 2.1.5 contrast audit measured, all >= 4.5:1):
+        colorPrimary / colorOnPrimary   -> the 2.1.5 `primary` and the text it was designed to carry
+        colorSurface                    -> `bg`      (the window)
+        colorSurfaceVariant             -> `card`    (bubbles, tiles — the surface you read text on)
+        colorOnSurface                  -> `text`
+        colorOnSurfaceVariant           -> `muted`
+        colorPrimaryContainer           -> `primaryBright` (selection / focus ring, never a text background)
+        colorSecondary / colorSecondaryContainer -> `accent`, `accent2`
+        colorOutline / colorOutlineVariant       -> `border`, `grid`
+      The shape family of each theme (2.1.5 ThemeSpec) becomes `shapeCornerRadius` + `strokeWidth`.
     -->
+
+    <!-- Black Paper — کاغذ سیاه · shape tight (8dp) -->
     <style name="Theme.Purrsi.Noir" parent="Theme.Purrsi">
-        <item name="colorPrimary">@color/noir_accent</item>
-        <item name="colorOnPrimary">@color/noir_bg</item>
+        <item name="colorPrimary">@color/noir_primary</item>
+        <item name="colorOnPrimary">@color/noir_text</item>
+        <item name="colorPrimaryContainer">@color/noir_primaryBright</item>
+        <item name="colorOnPrimaryContainer">@color/noir_bg</item>
+        <item name="colorSecondary">@color/noir_accent</item>
+        <item name="colorSecondaryContainer">@color/noir_accent2</item>
+        <item name="colorOnSecondary">@color/noir_bg</item>
         <item name="colorSurface">@color/noir_bg</item>
-        <item name="colorOnSurface">@color/noir_text</item>
         <item name="colorSurfaceVariant">@color/noir_card</item>
+        <item name="colorSurfaceContainer">@color/noir_surface</item>
+        <item name="colorSurfaceContainerLow">@color/noir_surface</item>
+        <item name="colorOnSurface">@color/noir_text</item>
         <item name="colorOnSurfaceVariant">@color/noir_muted</item>
+        <item name="colorOutline">@color/noir_border</item>
+        <item name="colorOutlineVariant">@color/noir_grid</item>
+        <item name="colorSurfaceInverse">@color/noir_text</item>
+        <item name="colorOnSurfaceInverse">@color/noir_bg</item>
         <item name="isLightTheme">false</item>
+        <item name="shapeCornerRadius">8dp</item>
+        <item name="shapeStrokeWidth">1dp</item>
     </style>
 
+    <!-- Night City HUD — شهر شب · shape cut (10dp) -->
+    <style name="Theme.Purrsi.Cyber" parent="Theme.Purrsi">
+        <item name="colorPrimary">@color/cyber_primary</item>
+        <item name="colorOnPrimary">@color/cyber_text</item>
+        <item name="colorPrimaryContainer">@color/cyber_primaryBright</item>
+        <item name="colorOnPrimaryContainer">@color/cyber_bg</item>
+        <item name="colorSecondary">@color/cyber_accent</item>
+        <item name="colorSecondaryContainer">@color/cyber_accent2</item>
+        <item name="colorOnSecondary">@color/cyber_bg</item>
+        <item name="colorSurface">@color/cyber_bg</item>
+        <item name="colorSurfaceVariant">@color/cyber_card</item>
+        <item name="colorSurfaceContainer">@color/cyber_surface</item>
+        <item name="colorSurfaceContainerLow">@color/cyber_surface</item>
+        <item name="colorOnSurface">@color/cyber_text</item>
+        <item name="colorOnSurfaceVariant">@color/cyber_muted</item>
+        <item name="colorOutline">@color/cyber_border</item>
+        <item name="colorOutlineVariant">@color/cyber_grid</item>
+        <item name="colorSurfaceInverse">@color/cyber_text</item>
+        <item name="colorOnSurfaceInverse">@color/cyber_bg</item>
+        <item name="isLightTheme">false</item>
+        <item name="shapeCornerRadius">10dp</item>
+        <item name="shapeStrokeWidth">1dp</item>
+    </style>
+
+    <!-- Liquid Glass — شیشهٔ مایع · shape pill (24dp) -->
+    <style name="Theme.Purrsi.Glass" parent="Theme.Purrsi">
+        <item name="colorPrimary">@color/glass_primary</item>
+        <item name="colorOnPrimary">@color/glass_text</item>
+        <item name="colorPrimaryContainer">@color/glass_primaryBright</item>
+        <item name="colorOnPrimaryContainer">@color/glass_bg</item>
+        <item name="colorSecondary">@color/glass_accent</item>
+        <item name="colorSecondaryContainer">@color/glass_accent2</item>
+        <item name="colorOnSecondary">@color/glass_bg</item>
+        <item name="colorSurface">@color/glass_bg</item>
+        <item name="colorSurfaceVariant">@color/glass_card</item>
+        <item name="colorSurfaceContainer">@color/glass_surface</item>
+        <item name="colorSurfaceContainerLow">@color/glass_surface</item>
+        <item name="colorOnSurface">@color/glass_text</item>
+        <item name="colorOnSurfaceVariant">@color/glass_muted</item>
+        <item name="colorOutline">@color/glass_border</item>
+        <item name="colorOutlineVariant">@color/glass_grid</item>
+        <item name="colorSurfaceInverse">@color/glass_text</item>
+        <item name="colorOnSurfaceInverse">@color/glass_bg</item>
+        <item name="isLightTheme">false</item>
+        <item name="shapeCornerRadius">24dp</item>
+        <item name="shapeStrokeWidth">1dp</item>
+    </style>
+
+    <!-- Dot Matrix — ماتریس نقطه · shape round (16dp) -->
+    <style name="Theme.Purrsi.Nothing" parent="Theme.Purrsi">
+        <item name="colorPrimary">@color/nothing_primary</item>
+        <item name="colorOnPrimary">@color/nothing_text</item>
+        <item name="colorPrimaryContainer">@color/nothing_primaryBright</item>
+        <item name="colorOnPrimaryContainer">@color/nothing_bg</item>
+        <item name="colorSecondary">@color/nothing_accent</item>
+        <item name="colorSecondaryContainer">@color/nothing_accent2</item>
+        <item name="colorOnSecondary">@color/nothing_bg</item>
+        <item name="colorSurface">@color/nothing_bg</item>
+        <item name="colorSurfaceVariant">@color/nothing_card</item>
+        <item name="colorSurfaceContainer">@color/nothing_surface</item>
+        <item name="colorSurfaceContainerLow">@color/nothing_surface</item>
+        <item name="colorOnSurface">@color/nothing_text</item>
+        <item name="colorOnSurfaceVariant">@color/nothing_muted</item>
+        <item name="colorOutline">@color/nothing_border</item>
+        <item name="colorOutlineVariant">@color/nothing_grid</item>
+        <item name="colorSurfaceInverse">@color/nothing_text</item>
+        <item name="colorOnSurfaceInverse">@color/nothing_bg</item>
+        <item name="isLightTheme">false</item>
+        <item name="shapeCornerRadius">16dp</item>
+        <item name="shapeStrokeWidth">1dp</item>
+    </style>
+
+    <!-- 8-bit Quest — آرکید ۸-بیتی · shape pixel (0dp) -->
+    <style name="Theme.Purrsi.Arcade" parent="Theme.Purrsi">
+        <item name="colorPrimary">@color/arcade_primary</item>
+        <item name="colorOnPrimary">@color/arcade_text</item>
+        <item name="colorPrimaryContainer">@color/arcade_primaryBright</item>
+        <item name="colorOnPrimaryContainer">@color/arcade_bg</item>
+        <item name="colorSecondary">@color/arcade_accent</item>
+        <item name="colorSecondaryContainer">@color/arcade_accent2</item>
+        <item name="colorOnSecondary">@color/arcade_bg</item>
+        <item name="colorSurface">@color/arcade_bg</item>
+        <item name="colorSurfaceVariant">@color/arcade_card</item>
+        <item name="colorSurfaceContainer">@color/arcade_surface</item>
+        <item name="colorSurfaceContainerLow">@color/arcade_surface</item>
+        <item name="colorOnSurface">@color/arcade_text</item>
+        <item name="colorOnSurfaceVariant">@color/arcade_muted</item>
+        <item name="colorOutline">@color/arcade_border</item>
+        <item name="colorOutlineVariant">@color/arcade_grid</item>
+        <item name="colorSurfaceInverse">@color/arcade_text</item>
+        <item name="colorOnSurfaceInverse">@color/arcade_bg</item>
+        <item name="isLightTheme">false</item>
+        <item name="shapeCornerRadius">0dp</item>
+        <item name="shapeStrokeWidth">1dp</item>
+    </style>
+
+    <!-- Neo-Brutal Pop — پاپ بروتال · shape hard (0dp) -->
     <style name="Theme.Purrsi.Brutal" parent="Theme.Purrsi">
-        <item name="colorPrimary">@color/brutal_accent</item>
-        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimary">@color/brutal_primary</item>
+        <item name="colorOnPrimary">@color/brutal_text</item>
+        <item name="colorPrimaryContainer">@color/brutal_primaryBright</item>
+        <item name="colorOnPrimaryContainer">@color/brutal_bg</item>
+        <item name="colorSecondary">@color/brutal_accent</item>
+        <item name="colorSecondaryContainer">@color/brutal_accent2</item>
+        <item name="colorOnSecondary">@color/brutal_bg</item>
         <item name="colorSurface">@color/brutal_bg</item>
-        <item name="colorOnSurface">@color/brutal_text</item>
         <item name="colorSurfaceVariant">@color/brutal_card</item>
+        <item name="colorSurfaceContainer">@color/brutal_surface</item>
+        <item name="colorSurfaceContainerLow">@color/brutal_surface</item>
+        <item name="colorOnSurface">@color/brutal_text</item>
         <item name="colorOnSurfaceVariant">@color/brutal_muted</item>
+        <item name="colorOutline">@color/brutal_border</item>
+        <item name="colorOutlineVariant">@color/brutal_grid</item>
+        <item name="colorSurfaceInverse">@color/brutal_text</item>
+        <item name="colorOnSurfaceInverse">@color/brutal_bg</item>
         <item name="isLightTheme">true</item>
+        <item name="shapeCornerRadius">0dp</item>
+        <item name="shapeStrokeWidth">2dp</item>
     </style>
 
+    <!-- Holo Deck — هولوگرام · shape tight (8dp) -->
+    <style name="Theme.Purrsi.Holo" parent="Theme.Purrsi">
+        <item name="colorPrimary">@color/holo_primary</item>
+        <item name="colorOnPrimary">@color/holo_text</item>
+        <item name="colorPrimaryContainer">@color/holo_primaryBright</item>
+        <item name="colorOnPrimaryContainer">@color/holo_bg</item>
+        <item name="colorSecondary">@color/holo_accent</item>
+        <item name="colorSecondaryContainer">@color/holo_accent2</item>
+        <item name="colorOnSecondary">@color/holo_bg</item>
+        <item name="colorSurface">@color/holo_bg</item>
+        <item name="colorSurfaceVariant">@color/holo_card</item>
+        <item name="colorSurfaceContainer">@color/holo_surface</item>
+        <item name="colorSurfaceContainerLow">@color/holo_surface</item>
+        <item name="colorOnSurface">@color/holo_text</item>
+        <item name="colorOnSurfaceVariant">@color/holo_muted</item>
+        <item name="colorOutline">@color/holo_border</item>
+        <item name="colorOutlineVariant">@color/holo_grid</item>
+        <item name="colorSurfaceInverse">@color/holo_text</item>
+        <item name="colorOnSurfaceInverse">@color/holo_bg</item>
+        <item name="isLightTheme">false</item>
+        <item name="shapeCornerRadius">8dp</item>
+        <item name="shapeStrokeWidth">1dp</item>
+    </style>
+
+    <!-- Neon Sunset 86 — غروب نئون · shape round (16dp) -->
+    <style name="Theme.Purrsi.Synthwave" parent="Theme.Purrsi">
+        <item name="colorPrimary">@color/synthwave_primary</item>
+        <item name="colorOnPrimary">@color/synthwave_text</item>
+        <item name="colorPrimaryContainer">@color/synthwave_primaryBright</item>
+        <item name="colorOnPrimaryContainer">@color/synthwave_bg</item>
+        <item name="colorSecondary">@color/synthwave_accent</item>
+        <item name="colorSecondaryContainer">@color/synthwave_accent2</item>
+        <item name="colorOnSecondary">@color/synthwave_bg</item>
+        <item name="colorSurface">@color/synthwave_bg</item>
+        <item name="colorSurfaceVariant">@color/synthwave_card</item>
+        <item name="colorSurfaceContainer">@color/synthwave_surface</item>
+        <item name="colorSurfaceContainerLow">@color/synthwave_surface</item>
+        <item name="colorOnSurface">@color/synthwave_text</item>
+        <item name="colorOnSurfaceVariant">@color/synthwave_muted</item>
+        <item name="colorOutline">@color/synthwave_border</item>
+        <item name="colorOutlineVariant">@color/synthwave_grid</item>
+        <item name="colorSurfaceInverse">@color/synthwave_text</item>
+        <item name="colorOnSurfaceInverse">@color/synthwave_bg</item>
+        <item name="isLightTheme">false</item>
+        <item name="shapeCornerRadius">16dp</item>
+        <item name="shapeStrokeWidth">1dp</item>
+    </style>
+
+    <!-- Matrix Terminal — ترمینال · shape tight (8dp) -->
+    <style name="Theme.Purrsi.Matrix" parent="Theme.Purrsi">
+        <item name="colorPrimary">@color/matrix_primary</item>
+        <item name="colorOnPrimary">@color/matrix_text</item>
+        <item name="colorPrimaryContainer">@color/matrix_primaryBright</item>
+        <item name="colorOnPrimaryContainer">@color/matrix_bg</item>
+        <item name="colorSecondary">@color/matrix_accent</item>
+        <item name="colorSecondaryContainer">@color/matrix_accent2</item>
+        <item name="colorOnSecondary">@color/matrix_bg</item>
+        <item name="colorSurface">@color/matrix_bg</item>
+        <item name="colorSurfaceVariant">@color/matrix_card</item>
+        <item name="colorSurfaceContainer">@color/matrix_surface</item>
+        <item name="colorSurfaceContainerLow">@color/matrix_surface</item>
+        <item name="colorOnSurface">@color/matrix_text</item>
+        <item name="colorOnSurfaceVariant">@color/matrix_muted</item>
+        <item name="colorOutline">@color/matrix_border</item>
+        <item name="colorOutlineVariant">@color/matrix_grid</item>
+        <item name="colorSurfaceInverse">@color/matrix_text</item>
+        <item name="colorOnSurfaceInverse">@color/matrix_bg</item>
+        <item name="isLightTheme">false</item>
+        <item name="shapeCornerRadius">8dp</item>
+        <item name="shapeStrokeWidth">1dp</item>
+    </style>
+
+    <!-- Sakura Night — ساکورای شب · shape pill (24dp) -->
+    <style name="Theme.Purrsi.Sakura" parent="Theme.Purrsi">
+        <item name="colorPrimary">@color/sakura_primary</item>
+        <item name="colorOnPrimary">@color/sakura_text</item>
+        <item name="colorPrimaryContainer">@color/sakura_primaryBright</item>
+        <item name="colorOnPrimaryContainer">@color/sakura_bg</item>
+        <item name="colorSecondary">@color/sakura_accent</item>
+        <item name="colorSecondaryContainer">@color/sakura_accent2</item>
+        <item name="colorOnSecondary">@color/sakura_bg</item>
+        <item name="colorSurface">@color/sakura_bg</item>
+        <item name="colorSurfaceVariant">@color/sakura_card</item>
+        <item name="colorSurfaceContainer">@color/sakura_surface</item>
+        <item name="colorSurfaceContainerLow">@color/sakura_surface</item>
+        <item name="colorOnSurface">@color/sakura_text</item>
+        <item name="colorOnSurfaceVariant">@color/sakura_muted</item>
+        <item name="colorOutline">@color/sakura_border</item>
+        <item name="colorOutlineVariant">@color/sakura_grid</item>
+        <item name="colorSurfaceInverse">@color/sakura_text</item>
+        <item name="colorOnSurfaceInverse">@color/sakura_bg</item>
+        <item name="isLightTheme">false</item>
+        <item name="shapeCornerRadius">24dp</item>
+        <item name="shapeStrokeWidth">1dp</item>
+    </style>
+
+    <!-- Ember Forge — اخگر · shape round (16dp) -->
+    <style name="Theme.Purrsi.Ember" parent="Theme.Purrsi">
+        <item name="colorPrimary">@color/ember_primary</item>
+        <item name="colorOnPrimary">@color/ember_text</item>
+        <item name="colorPrimaryContainer">@color/ember_primaryBright</item>
+        <item name="colorOnPrimaryContainer">@color/ember_bg</item>
+        <item name="colorSecondary">@color/ember_accent</item>
+        <item name="colorSecondaryContainer">@color/ember_accent2</item>
+        <item name="colorOnSecondary">@color/ember_bg</item>
+        <item name="colorSurface">@color/ember_bg</item>
+        <item name="colorSurfaceVariant">@color/ember_card</item>
+        <item name="colorSurfaceContainer">@color/ember_surface</item>
+        <item name="colorSurfaceContainerLow">@color/ember_surface</item>
+        <item name="colorOnSurface">@color/ember_text</item>
+        <item name="colorOnSurfaceVariant">@color/ember_muted</item>
+        <item name="colorOutline">@color/ember_border</item>
+        <item name="colorOutlineVariant">@color/ember_grid</item>
+        <item name="colorSurfaceInverse">@color/ember_text</item>
+        <item name="colorOnSurfaceInverse">@color/ember_bg</item>
+        <item name="isLightTheme">false</item>
+        <item name="shapeCornerRadius">16dp</item>
+        <item name="shapeStrokeWidth">1dp</item>
+    </style>
+
+    <!-- Deep Sea — اقیانوس · shape pill (24dp) -->
+    <style name="Theme.Purrsi.Ocean" parent="Theme.Purrsi">
+        <item name="colorPrimary">@color/ocean_primary</item>
+        <item name="colorOnPrimary">@color/ocean_text</item>
+        <item name="colorPrimaryContainer">@color/ocean_primaryBright</item>
+        <item name="colorOnPrimaryContainer">@color/ocean_bg</item>
+        <item name="colorSecondary">@color/ocean_accent</item>
+        <item name="colorSecondaryContainer">@color/ocean_accent2</item>
+        <item name="colorOnSecondary">@color/ocean_bg</item>
+        <item name="colorSurface">@color/ocean_bg</item>
+        <item name="colorSurfaceVariant">@color/ocean_card</item>
+        <item name="colorSurfaceContainer">@color/ocean_surface</item>
+        <item name="colorSurfaceContainerLow">@color/ocean_surface</item>
+        <item name="colorOnSurface">@color/ocean_text</item>
+        <item name="colorOnSurfaceVariant">@color/ocean_muted</item>
+        <item name="colorOutline">@color/ocean_border</item>
+        <item name="colorOutlineVariant">@color/ocean_grid</item>
+        <item name="colorSurfaceInverse">@color/ocean_text</item>
+        <item name="colorOnSurfaceInverse">@color/ocean_bg</item>
+        <item name="isLightTheme">false</item>
+        <item name="shapeCornerRadius">24dp</item>
+        <item name="shapeStrokeWidth">1dp</item>
+    </style>
+
+    <!-- Gold Luxe — لوکس طلایی · shape tight (8dp) -->
+    <style name="Theme.Purrsi.Gold" parent="Theme.Purrsi">
+        <item name="colorPrimary">@color/gold_primary</item>
+        <item name="colorOnPrimary">@color/gold_text</item>
+        <item name="colorPrimaryContainer">@color/gold_primaryBright</item>
+        <item name="colorOnPrimaryContainer">@color/gold_bg</item>
+        <item name="colorSecondary">@color/gold_accent</item>
+        <item name="colorSecondaryContainer">@color/gold_accent2</item>
+        <item name="colorOnSecondary">@color/gold_bg</item>
+        <item name="colorSurface">@color/gold_bg</item>
+        <item name="colorSurfaceVariant">@color/gold_card</item>
+        <item name="colorSurfaceContainer">@color/gold_surface</item>
+        <item name="colorSurfaceContainerLow">@color/gold_surface</item>
+        <item name="colorOnSurface">@color/gold_text</item>
+        <item name="colorOnSurfaceVariant">@color/gold_muted</item>
+        <item name="colorOutline">@color/gold_border</item>
+        <item name="colorOutlineVariant">@color/gold_grid</item>
+        <item name="colorSurfaceInverse">@color/gold_text</item>
+        <item name="colorOnSurfaceInverse">@color/gold_bg</item>
+        <item name="isLightTheme">false</item>
+        <item name="shapeCornerRadius">8dp</item>
+        <item name="shapeStrokeWidth">1dp</item>
+    </style>
 </resources>

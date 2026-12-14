@@ -1,19 +1,192 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-      One palette per skin, as *theme overlays* rather than objects. These are the five colours the 2.1.5 contrast
-      audit actually measured (text, muted, background, card, accent) mapped onto Material's slots, so every widget
-      in the app inherits a passing pair without knowing which skin is on.
+      13 themes, extracted verbatim from the 2.1.5 DexSkin palette table — same hex values, same names,
+      so a screenshot of 2.1.5 and a screenshot of Lite are the same picture.  The five colours the 2.1.5
+      contrast audit actually measured are mapped onto Material slots in themes_skins.xml; the rest are
+      here for the parts of the ui that paint themselves (backdrop, hairlines, accent rules).
     -->
-    <color name="noir_bg">#0E0E10</color>
-    <color name="noir_card">#1A1A1E</color>
-    <color name="noir_text">#F2F0EA</color>
-    <color name="noir_muted">#A9A49A</color>
-    <color name="noir_accent">#C9A227</color>
 
+    <!-- NOIR — Black Paper (کاغذ سیاه) -->
+    <color name="noir_bg">#0B0B0C</color>
+    <color name="noir_surface">#121213</color>
+    <color name="noir_card">#17171A</color>
+    <color name="noir_border">#3A3428</color>
+    <color name="noir_grid">#141414</color>
+    <color name="noir_primary">#7A6630</color>
+    <color name="noir_primaryBright">#E6C77A</color>
+    <color name="noir_primaryGlow">#F3DFA8</color>
+    <color name="noir_accent">#8C7A55</color>
+    <color name="noir_accent2">#D9D2C5</color>
+    <color name="noir_text">#F2EFE9</color>
+    <color name="noir_muted">#9A9385</color>
+
+    <!-- CYBER — Night City HUD (شهر شب) -->
+    <color name="cyber_bg">#0A0A12</color>
+    <color name="cyber_surface">#10111C</color>
+    <color name="cyber_card">#151726</color>
+    <color name="cyber_border">#1E5A66</color>
+    <color name="cyber_grid">#0F1A24</color>
+    <color name="cyber_primary">#E0245E</color>
+    <color name="cyber_primaryBright">#FF2A6D</color>
+    <color name="cyber_primaryGlow">#00F0FF</color>
+    <color name="cyber_accent">#00F0FF</color>
+    <color name="cyber_accent2">#FCEE0A</color>
+    <color name="cyber_text">#E6F7FF</color>
+    <color name="cyber_muted">#7F95A8</color>
+
+    <!-- GLASS — Liquid Glass (شیشهٔ مایع) -->
+    <color name="glass_bg">#0B0B1E</color>
+    <color name="glass_surface">#17163A</color>
+    <color name="glass_card">#1E1C47</color>
+    <color name="glass_border">#3A3870</color>
+    <color name="glass_grid">#15143A</color>
+    <color name="glass_primary">#7C3AED</color>
+    <color name="glass_primaryBright">#A78BFA</color>
+    <color name="glass_primaryGlow">#F0ABFC</color>
+    <color name="glass_accent">#60A5FA</color>
+    <color name="glass_accent2">#F472B6</color>
+    <color name="glass_text">#FFFFFF</color>
+    <color name="glass_muted">#B4B2D6</color>
+
+    <!-- NOTHING — Dot Matrix (ماتریس نقطه) -->
+    <color name="nothing_bg">#000000</color>
+    <color name="nothing_surface">#0E0E0E</color>
+    <color name="nothing_card">#141414</color>
+    <color name="nothing_border">#2C2C2C</color>
+    <color name="nothing_grid">#111111</color>
+    <color name="nothing_primary">#D71921</color>
+    <color name="nothing_primaryBright">#FFFFFF</color>
+    <color name="nothing_primaryGlow">#FFFFFF</color>
+    <color name="nothing_accent">#FFFFFF</color>
+    <color name="nothing_accent2">#B84A4A</color>
+    <color name="nothing_text">#FFFFFF</color>
+    <color name="nothing_muted">#8A8A8A</color>
+
+    <!-- ARCADE — 8-bit Quest (آرکید ۸-بیتی) -->
+    <color name="arcade_bg">#1B1A3A</color>
+    <color name="arcade_surface">#24234D</color>
+    <color name="arcade_card">#2B2A6B</color>
+    <color name="arcade_border">#000000</color>
+    <color name="arcade_grid">#222150</color>
+    <color name="arcade_primary">#D63A63</color>
+    <color name="arcade_primaryBright">#FF4F79</color>
+    <color name="arcade_primaryGlow">#FFD23F</color>
+    <color name="arcade_accent">#3DDC97</color>
+    <color name="arcade_accent2">#FFD23F</color>
+    <color name="arcade_text">#FFFFFF</color>
+    <color name="arcade_muted">#A9A6D9</color>
+
+    <!-- BRUTAL — Neo-Brutal Pop (پاپ بروتال) -->
     <color name="brutal_bg">#FFF4E0</color>
-    <color name="brutal_card">#FFFFFF</color>
+    <color name="brutal_surface">#FFFFFF</color>
+    <color name="brutal_card">#FFFBF2</color>
+    <color name="brutal_border">#111111</color>
+    <color name="brutal_grid">#EADFC8</color>
+    <color name="brutal_primary">#2F5FE8</color>
+    <color name="brutal_primaryBright">#E83E8C</color>
+    <color name="brutal_primaryGlow">#7A3EF0</color>
+    <color name="brutal_accent">#0E8F4F</color>
+    <color name="brutal_accent2">#FFD23F</color>
     <color name="brutal_text">#111111</color>
     <color name="brutal_muted">#55524B</color>
-    <color name="brutal_accent">#D7263D</color>
+
+    <!-- HOLO — Holo Deck (هولوگرام) -->
+    <color name="holo_bg">#020617</color>
+    <color name="holo_surface">#071425</color>
+    <color name="holo_card">#0A1C30</color>
+    <color name="holo_border">#14404A</color>
+    <color name="holo_grid">#0A1A26</color>
+    <color name="holo_primary">#0B7280</color>
+    <color name="holo_primaryBright">#5EEAD4</color>
+    <color name="holo_primaryGlow">#99F6E4</color>
+    <color name="holo_accent">#38BDF8</color>
+    <color name="holo_accent2">#F59E0B</color>
+    <color name="holo_text">#E0FFFA</color>
+    <color name="holo_muted">#7FA7A9</color>
+
+    <!-- SYNTHWAVE — Neon Sunset 86 (غروب نئون) -->
+    <color name="synthwave_bg">#14061F</color>
+    <color name="synthwave_surface">#1E0B2E</color>
+    <color name="synthwave_card">#261038</color>
+    <color name="synthwave_border">#4A1F63</color>
+    <color name="synthwave_grid">#2A0F3D</color>
+    <color name="synthwave_primary">#C026D3</color>
+    <color name="synthwave_primaryBright">#F472B6</color>
+    <color name="synthwave_primaryGlow">#FDBA74</color>
+    <color name="synthwave_accent">#22D3EE</color>
+    <color name="synthwave_accent2">#FB923C</color>
+    <color name="synthwave_text">#FFF1F9</color>
+    <color name="synthwave_muted">#B79AC8</color>
+
+    <!-- MATRIX — Matrix Terminal (ترمینال) -->
+    <color name="matrix_bg">#010A04</color>
+    <color name="matrix_surface">#041409</color>
+    <color name="matrix_card">#061A0C</color>
+    <color name="matrix_border">#0F3D1E</color>
+    <color name="matrix_grid">#05140A</color>
+    <color name="matrix_primary">#15803D</color>
+    <color name="matrix_primaryBright">#22C55E</color>
+    <color name="matrix_primaryGlow">#86EFAC</color>
+    <color name="matrix_accent">#4ADE80</color>
+    <color name="matrix_accent2">#BBF7D0</color>
+    <color name="matrix_text">#D1FAE5</color>
+    <color name="matrix_muted">#86C79B</color>
+
+    <!-- SAKURA — Sakura Night (ساکورای شب) -->
+    <color name="sakura_bg">#1A0E1C</color>
+    <color name="sakura_surface">#241328</color>
+    <color name="sakura_card">#2E1833</color>
+    <color name="sakura_border">#4F2A55</color>
+    <color name="sakura_grid">#231226</color>
+    <color name="sakura_primary">#DB2777</color>
+    <color name="sakura_primaryBright">#F472B6</color>
+    <color name="sakura_primaryGlow">#FBCFE8</color>
+    <color name="sakura_accent">#C4B5FD</color>
+    <color name="sakura_accent2">#FDE68A</color>
+    <color name="sakura_text">#FFF0F6</color>
+    <color name="sakura_muted">#F5D0FE</color>
+
+    <!-- EMBER — Ember Forge (اخگر) -->
+    <color name="ember_bg">#120A07</color>
+    <color name="ember_surface">#1C100B</color>
+    <color name="ember_card">#24150E</color>
+    <color name="ember_border">#7A4028</color>
+    <color name="ember_grid">#1A0E09</color>
+    <color name="ember_primary">#B03A17</color>
+    <color name="ember_primaryBright">#F97316</color>
+    <color name="ember_primaryGlow">#FDBA74</color>
+    <color name="ember_accent">#F59E0B</color>
+    <color name="ember_accent2">#EF4444</color>
+    <color name="ember_text">#FFF4EA</color>
+    <color name="ember_muted">#C0A08C</color>
+
+    <!-- OCEAN — Deep Sea (اقیانوس) -->
+    <color name="ocean_bg">#03101A</color>
+    <color name="ocean_surface">#061C2B</color>
+    <color name="ocean_card">#082435</color>
+    <color name="ocean_border">#0F3D54</color>
+    <color name="ocean_grid">#051724</color>
+    <color name="ocean_primary">#0E7490</color>
+    <color name="ocean_primaryBright">#22D3EE</color>
+    <color name="ocean_primaryGlow">#A5F3FC</color>
+    <color name="ocean_accent">#38BDF8</color>
+    <color name="ocean_accent2">#FDE047</color>
+    <color name="ocean_text">#E8FAFF</color>
+    <color name="ocean_muted">#8FB6C6</color>
+
+    <!-- GOLD — Gold Luxe (لوکس طلایی) -->
+    <color name="gold_bg">#0A0803</color>
+    <color name="gold_surface">#14100A</color>
+    <color name="gold_card">#1B150C</color>
+    <color name="gold_border">#4A3A1C</color>
+    <color name="gold_grid">#120E07</color>
+    <color name="gold_primary">#7A5C14</color>
+    <color name="gold_primaryBright">#E9C46A</color>
+    <color name="gold_primaryGlow">#F4D58D</color>
+    <color name="gold_accent">#D4A373</color>
+    <color name="gold_accent2">#E9C46A</color>
+    <color name="gold_text">#FFF9EE</color>
+    <color name="gold_muted">#D6C7B2</color>
+
 </resources>

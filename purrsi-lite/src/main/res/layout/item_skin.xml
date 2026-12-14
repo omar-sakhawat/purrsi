@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  One theme row: swatch, name, one-line promise, and a dot in the theme's own accent.
+  Flat: a ConstraintLayout with four children.  The selected ring is painted by the adapter on
+  the root (via SkinRowView.strokeColor), so no extra view is added for it.
+-->
+<com.purrsi.lite.ui.SkinRowView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginVertical="4dp"
+    android:background="@drawable/bg_skin_row"
+    android:focusable="true"
+    android:clickable="true"
+    android:minHeight="64dp"
+    android:padding="10dp">
+
+    <View
+        android:id="@+id/swatch"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <View
+        android:id="@+id/swatchDot"
+        android:layout_width="12dp"
+        android:layout_height="12dp"
+        app:layout_constraintBottom_toBottomOf="@id/swatch"
+        app:layout_constraintEnd_toEndOf="@id/swatch"
+        app:layout_constraintTop_toTopOf="@id/swatch"
+        app:layout_constraintStart_toStartOf="@id/swatch" />
+
+    <TextView
+        android:id="@+id/name"
+        style="@style/TextAppearance.Material3.TitleMedium"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="?attr/colorOnSurface"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/swatch"
+        app:layout_constraintTop_toTopOf="@id/swatch" />
+
+    <TextView
+        android:id="@+id/promise"
+        style="@style/TextAppearance.Material3.BodySmall"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@id/name"
+        app:layout_constraintTop_toBottomOf="@id/name" />
+
+</com.purrsi.lite.ui.SkinRowView>
