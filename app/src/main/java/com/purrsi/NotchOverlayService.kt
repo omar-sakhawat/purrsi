@@ -191,7 +191,6 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
     private val otpAlertState = mutableStateOf<com.purrsi.feature.island.SmartAlert?>(null)
     private val clipAlertState = mutableStateOf<com.purrsi.feature.island.SmartAlert?>(null)
     private val chargingAlertState = mutableStateOf<com.purrsi.feature.island.SmartAlert?>(null)
-    private var lastClipboardSeen: String? = null
     private var liveActivitiesJob: Job? = null
 
     private fun startLiveActivitiesMirror() {
@@ -217,24 +216,22 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
             launch { com.purrsi.feature.island.v22.IslandAlertBus.otp.collect { otpAlertState.value = it } }
             launch { com.purrsi.feature.island.v22.IslandAlertBus.clip.collect { clipAlertState.value = it } }
             launch { com.purrsi.feature.island.v22.IslandAlertBus.charging.collect { chargingAlertState.value = it } }
-            // expire a ringing call the dialer forgot to clear (3 min), and read the clipboard while the
-            // screen is on and the app is in front (the only time Android allows it in the background)
+            // Expire stale calls. Clipboard access is deliberately foreground-only on Android 10+;
+            // read once when Purrsi returns to the foreground, never poll other apps' clipboard data.
             launch {
+                var wasForeground = com.purrsi.core.DexAppVisibility.isAppInForeground
                 while (isActive) {
                     delay(5_000L)
                     com.purrsi.feature.island.v22.DexCallWatch.expire()
-                    if (isScreenInteractive && !com.purrsi.core.DexAppVisibility.isAppInForeground) {
+                    val foreground = com.purrsi.core.DexAppVisibility.isAppInForeground
+                    if (isScreenInteractive && foreground && !wasForeground) {
                         runCatching {
-                            val cm = getSystemService(CLIPBOARD_SERVICE) as? android.content.ClipboardManager
-                            if (cm != null && cm.hasPrimaryClip()) {
-                                val t = cm.primaryClip?.getItemAt(0)?.coerceToText(this@NotchOverlayService)?.toString()
-                                if (!t.isNullOrBlank() && t != lastClipboardSeen) {
-                                    lastClipboardSeen = t
-                                    com.purrsi.feature.island.v22.IslandAlertBus.refreshClipboardText(t, isFaState.value)
-                                }
-                            }
+                            com.purrsi.feature.island.v22.IslandAlertBus.readClipboard(
+                                this@NotchOverlayService, isFaState.value
+                            )
                         }
                     }
+                    wasForeground = foreground
                 }
             }
             launch {
@@ -1599,7 +1596,13 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
                         if (code.isNotEmpty()) {
                             runCatching {
                                 val cm = getSystemService(CLIPBOARD_SERVICE) as? android.content.ClipboardManager
-                                cm?.setPrimaryClip(android.content.ClipData.newPlainText("code", code))
+                                val clip = android.content.ClipData.newPlainText("code", code)
+                                if (android.os.Build.VERSION.SDK_INT >= 33) {
+                                    clip.description.extras = android.os.PersistableBundle().apply {
+                                        putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)
+                                    }
+                                }
+                                cm?.setPrimaryClip(clip)
                             }
                             pushIslandEvent(IslandEventKind.OTP, if (isFaState.value) "کد کپی شد" else "Code copied", code)
                             com.purrsi.feature.island.v22.IslandAlertBus.dismiss(otpAlertState.value?.id.orEmpty())

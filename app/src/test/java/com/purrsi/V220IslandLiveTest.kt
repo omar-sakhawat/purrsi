@@ -217,6 +217,16 @@ class V220IslandLiveTest {
     }
 
     @Test
+    fun explicitlySensitiveClipboardItemsAreNeverSurfaced() {
+        val description = android.content.ClipDescription("secret", arrayOf("text/plain"))
+        description.extras = android.os.PersistableBundle().apply {
+            putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)
+        }
+        assertTrue(IslandAlertBus.isSensitiveClip(description))
+        assertFalse(IslandAlertBus.isSensitiveClip(android.content.ClipDescription("plain", arrayOf("text/plain"))))
+    }
+
+    @Test
     fun otpAlertFromRealNotificationText() {
         val a = IslandSmartAlerts.otpAlert("Telegram", "Your login code: 551204", "Telegram", false, now = 1L)
         assertNotNull(a)

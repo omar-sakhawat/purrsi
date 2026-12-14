@@ -3,6 +3,13 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.2.2 (`versionCode 37`)
+
+Clipboard privacy/reliability pass.
+
+- Removed background clipboard polling. Android 10+ limits reads to the app with input focus or the default IME; Purrsi now checks once when it returns to the foreground, never repeatedly while another app is active.
+- Skip clipboard items that explicitly carry Android's sensitive-content marker (API 33+), and mark OTPs copied from Purrsi as sensitive so Android can hide their preview.
+
 ## 2.2.1 (`versionCode 36`)
 
 Bug-fix release after a source and integration review of 2.2.0.

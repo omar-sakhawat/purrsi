@@ -1,6 +1,6 @@
 package com.purrsi.feature.island.v22
 
-import android.content.ClipData
+import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Build
@@ -74,13 +74,22 @@ object IslandAlertBus {
     fun readClipboard(context: Context, isFa: Boolean) {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
         val text = runCatching {
-            if (Build.VERSION.SDK_INT >= 29 && !cm.hasPrimaryClip()) null
-            else cm.primaryClip?.let { clip ->
-                if (clip.itemCount == 0) null else clip.getItemAt(0).coerceToText(context)?.toString()
-            }
-        }.getOrNull() ?: return
+            val clip = cm.primaryClip ?: return@runCatching null
+            if (clip.itemCount == 0 || isSensitiveClip(clip.description)) return@runCatching null
+            clip.getItemAt(0).coerceToText(context)?.toString()
+        }.getOrNull()
+        if (text.isNullOrBlank()) {
+            clearClip()
+            return
+        }
         refreshClipboardText(text, isFa)
     }
+
+    /** Avoid surfacing clipboard items explicitly marked sensitive by password/finance apps (API 33+). */
+    internal fun isSensitiveClip(description: ClipDescription?): Boolean =
+        Build.VERSION.SDK_INT >= 33 && runCatching {
+            description?.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE, false) == true
+        }.getOrDefault(false)
 
     /** Same as [readClipboard] but from a text the caller already has (unit tests, paste events). */
     fun refreshClipboardText(text: String, isFa: Boolean) {

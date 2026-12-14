@@ -1,0 +1,4 @@
+{
+  "fa": "بهبود حریم خصوصی کلیپ‌بورد: خواندن پس‌زمینه‌ای و تکراری حذف شد؛ پرسی فقط هنگام بازگشت به پیش‌زمینه یک‌بار کلیپ‌بورد را بررسی می‌کند، مواردی را که برنامهٔ مبدأ حساس علامت زده نمایش نمی‌دهد و کدهای OTP کپی‌شده را هم به‌عنوان محتوای حساس علامت می‌زند.",
+  "en": "Clipboard privacy and reliability: background polling is removed; Purrsi checks once on foreground entry, ignores clipboard items explicitly marked sensitive by the source app, and marks copied OTP codes as sensitive for Android's clipboard preview."
+}
