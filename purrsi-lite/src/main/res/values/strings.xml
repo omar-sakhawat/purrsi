@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Purrsi</string>
+    <string name="app_name_lite">Purrsi Lite</string>
     <string name="home_title">Purrsi</string>
     <string name="home_subtitle">رفیقِ همیشه بیدار</string>
     <string name="action_chat">گفتگو</string>

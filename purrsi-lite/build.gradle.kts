@@ -1,6 +1,16 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+}
+
+// Same pattern as :app — the file is read once, at configuration time, and only when it exists.
+val keystorePropsFile = rootProject.file("keystore.properties")
+val keystoreProps = Properties().apply {
+    if (keystorePropsFile.exists()) {
+        keystorePropsFile.inputStream().use { load(it) }
+    }
 }
 
 /**
@@ -21,12 +31,21 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        // 2.1.5 shipped as app.purrsi / versionCode 34. The rebuild keeps the same id and starts above it, so an
-        // install upgrades in place instead of sitting beside the old app under a second icon.
-        applicationId = "app.purrsi"
+        // Two install modes, chosen at build time because they cannot both be true:
+        //
+        //   default                      -> app.purrsi.lite : a SEPARATE application. Installs beside whatever
+        //                                   is already on the phone, whatever key signed it. This is what a
+        //                                   test build must be, because an APK signed with a different key can
+        //                                   never *update* an installed app — Android refuses with
+        //                                   INSTALL_FAILED_UPDATE_INCOMPATIBLE, which is exactly what happened.
+        //   -PliteAppId=app.purrsi       -> the real upgrade path, for when the permanent keystore is present.
+        val appId = (project.findProperty("liteAppId") as String?) ?: "app.purrsi.lite"
+        val isUpgradeBuild = appId == "app.purrsi"
+
+        applicationId = appId
         minSdk = 26
         targetSdk = 36
-        versionCode = 35
+        versionCode = if (isUpgradeBuild) 35 else 1
         versionName = "3.0.0-lite.1"
         resourceConfigurations += listOf("fa", "en")
         vectorDrawables.useSupportLibrary = true
@@ -35,13 +54,12 @@ android {
     // 2.1.5 precedent (see :app): a release APK with no signingConfig is *unsigned*, i.e. not installable at all.
     // Signing with the debug key when no keystore.properties is present keeps every build installable on the
     // owner's phone, while CI refuses to publish without the permanent key. The warning is deliberate.
-    val keystoreFile = rootProject.file("keystore.properties")
-    val hasPermanentKey = keystoreFile.exists()
+    val hasPermanentKey = rootProject.file("keystore.properties").exists()
 
     signingConfigs {
         if (hasPermanentKey) {
-            val props = java.util.Properties().apply { keystoreFile.inputStream().use { load(it) } }
             create("permanent") {
+                val props = keystoreProps
                 storeFile = rootProject.file(props.getProperty("storeFile"))
                 storePassword = props.getProperty("storePassword")
                 keyAlias = props.getProperty("keyAlias")
