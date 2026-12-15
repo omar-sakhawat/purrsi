@@ -1734,7 +1734,7 @@ private fun ClockBubble(clock: com.purrsi.feature.island.ClockState?, isFa: Bool
         modifier = Modifier.semantics {
             contentDescription = clockLabel(c, isFa) + ", " +
                 (if (c.showsTimer) (if (isFa) "زمان باقی‌مانده " else "remaining ") else (if (isFa) "زمان سپری‌شده " else "elapsed ")) +
-                DexBidi.ltr(DexBidi.num(txt, isFa))
+                DexBidi.ltr(txt)
         },
         color = if (paused) IslandMuted else IslandOrange,
         fontSize = 11.sp,
