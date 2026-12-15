@@ -471,13 +471,16 @@ object DexPhoneControl {
         }
         "DND" -> {
             val filter = runCatching { c.getSystemService(NotificationManager::class.java).currentInterruptionFilter }.getOrNull()
-                ?: return t(c, "وضعیت مزاحم نشوید خوانده نشد.", "Couldn't read Do Not Disturb status.")
-            if (filter !in setOf(NotificationManager.INTERRUPTION_FILTER_ALL, NotificationManager.INTERRUPTION_FILTER_PRIORITY,
-                    NotificationManager.INTERRUPTION_FILTER_ALARMS, NotificationManager.INTERRUPTION_FILTER_NONE)) {
-                return t(c, "وضعیت مزاحم نشوید در دسترس نیست.", "Do Not Disturb status is unavailable.")
+            when {
+                filter == null -> t(c, "وضعیت مزاحم نشوید خوانده نشد.", "Couldn't read Do Not Disturb status.")
+                filter !in setOf(NotificationManager.INTERRUPTION_FILTER_ALL, NotificationManager.INTERRUPTION_FILTER_PRIORITY,
+                    NotificationManager.INTERRUPTION_FILTER_ALARMS, NotificationManager.INTERRUPTION_FILTER_NONE) ->
+                    t(c, "وضعیت مزاحم نشوید در دسترس نیست.", "Do Not Disturb status is unavailable.")
+                else -> {
+                    val on = filter != NotificationManager.INTERRUPTION_FILTER_ALL
+                    t(c, if (on) "مزاحم نشوید روشن است." else "مزاحم نشوید خاموش است.", if (on) "Do Not Disturb is on." else "Do Not Disturb is off.")
+                }
             }
-            val on = filter != NotificationManager.INTERRUPTION_FILTER_ALL
-            t(c, if (on) "مزاحم نشوید روشن است." else "مزاحم نشوید خاموش است.", if (on) "Do Not Disturb is on." else "Do Not Disturb is off.")
         }
         "RINGER" -> {
             val mode = runCatching { c.getSystemService(AudioManager::class.java).ringerMode }.getOrDefault(AudioManager.RINGER_MODE_NORMAL)
