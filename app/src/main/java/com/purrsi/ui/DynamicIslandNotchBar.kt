@@ -309,6 +309,12 @@ fun DynamicIslandNotchBar(
         otpActive = otpNow != null,
         clipActive = clipNow != null
     )
+    // One clock ticker shared by the compact/expanded clock visuals. It runs only while a clock
+    // representation is visible; countdowns tick once per second, stopwatches at 4 Hz.
+    val clockTicker = rememberClockTicker(
+        clock,
+        visible = primary == IslandMode.CLOCK || secondary == IslandMode.CLOCK || tertiary == IslandMode.CLOCK
+    )
     val islandSize = DexIslandModel.sizeFor(primary, hasMedia, hasFocus)
     // v13.6.1: never wider than the screen, and give large system fonts room so tiles never clip
     val screenConfig = LocalConfiguration.current
@@ -715,7 +721,7 @@ private fun IslandBubble(
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold
             )
-            IslandMode.CLOCK -> ClockBubble(clock, isFa)
+            IslandMode.CLOCK -> ClockBubble(clock, isFa, clockTicker)
             IslandMode.NAV -> NavArrow(nav, 17.dp)
             IslandMode.DOWNLOAD -> LiveRing(((download?.pct ?: 0).coerceAtLeast(0)) / 100f, IslandBlue, 18.dp)
             IslandMode.CAPTIONS -> Text("CC", color = IslandTeal, fontSize = 11.sp, fontWeight = FontWeight.Black)
@@ -853,7 +859,7 @@ private fun CompactIsland(
                 modifier = Modifier.size(22.dp).clip(CircleShape).background(IslandGreen.copy(alpha = 0.20f)),
                 contentAlignment = Alignment.Center
             ) { DexIconGrid(size = 12.dp, tint = IslandGreen) }
-            IslandMode.CLOCK -> ClockLeading(clock)
+            IslandMode.CLOCK -> ClockLeading(clock, clockTicker)
             IslandMode.NAV -> Box(
                 modifier = Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).background(IslandGreen.copy(alpha = 0.22f)),
                 contentAlignment = Alignment.Center
@@ -983,7 +989,7 @@ private fun CompactIsland(
                 fontWeight = FontWeight.Bold,
                 style = TextStyle(fontFamily = islandFont(isFa), textDirection = TextDirection.Content)
             )
-            IslandMode.CLOCK -> ClockTrailing(clock, isFa)
+            IslandMode.CLOCK -> ClockTrailing(clock, isFa, clockTicker)
             IslandMode.NAV -> if (nav?.eta.isNullOrBlank()) Box(Modifier.size(6.dp).clip(CircleShape).background(IslandGreen))
             else Text(
                 text = nav!!.eta, color = IslandGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1,
@@ -1638,15 +1644,19 @@ private fun clockRunning(c: com.purrsi.feature.island.ClockState): Boolean =
 
 /** Wall-clock "now" that re-composes every [periodMs] while [running]. */
 @Composable
-private fun rememberTickingNow(running: Boolean, periodMs: Long): Long {
-    val st = androidx.compose.runtime.produceState(System.currentTimeMillis(), running, periodMs) {
+private fun rememberClockTicker(
+    clock: com.purrsi.feature.island.ClockState?,
+    visible: Boolean
+): androidx.compose.runtime.State<Long> {
+    val running = visible && clock?.let(::clockRunning) == true
+    val periodMs = if (clock?.stopwatch?.running == true) 250L else 1_000L
+    return produceState(System.currentTimeMillis(), running, periodMs) {
         value = System.currentTimeMillis()
         while (running) {
             delay(periodMs)
             value = System.currentTimeMillis()
         }
     }
-    return st.value
 }
 
 private fun clockLabel(clock: com.purrsi.feature.island.ClockState?, isFa: Boolean): String {
@@ -1681,9 +1691,9 @@ private fun LiveRing(progress: Float, color: Color, size: Dp, content: @Composab
 }
 
 @Composable
-private fun ClockLeading(clock: com.purrsi.feature.island.ClockState?) {
+private fun ClockLeading(clock: com.purrsi.feature.island.ClockState?, nowState: androidx.compose.runtime.State<Long>) {
     val c = clock ?: return
-    val now = rememberTickingNow(clockRunning(c), 500L)
+    val now = nowState.value
     val paused = if (c.showsTimer) c.timer.paused else !c.stopwatch.running
     val marker: @Composable () -> Unit = {
         if (paused) Text("Ⅱ", color = IslandMuted, fontSize = 10.sp, fontWeight = FontWeight.Black)
@@ -1697,10 +1707,14 @@ private fun ClockLeading(clock: com.purrsi.feature.island.ClockState?) {
 }
 
 @Composable
-private fun ClockTrailing(clock: com.purrsi.feature.island.ClockState?, isFa: Boolean) {
+private fun ClockTrailing(
+    clock: com.purrsi.feature.island.ClockState?,
+    isFa: Boolean,
+    nowState: androidx.compose.runtime.State<Long>
+) {
     val c = clock ?: return
     val running = clockRunning(c)
-    val now = rememberTickingNow(running, 250L)
+    val now = nowState.value
     val txt = if (c.showsTimer) {
         val left = c.timer.leftMs(now)
         com.purrsi.feature.island.DexTimers.clock(((left + 999L) / 1000L) * 1000L)
@@ -1720,9 +1734,13 @@ private fun ClockTrailing(clock: com.purrsi.feature.island.ClockState?, isFa: Bo
 
 /** Tiny bubble text: whole minutes left / elapsed (seconds in the last minute of a timer). */
 @Composable
-private fun ClockBubble(clock: com.purrsi.feature.island.ClockState?, isFa: Boolean) {
+private fun ClockBubble(
+    clock: com.purrsi.feature.island.ClockState?,
+    isFa: Boolean,
+    nowState: androidx.compose.runtime.State<Long>
+) {
     val c = clock ?: return
-    val now = rememberTickingNow(clockRunning(c), 1_000L)
+    val now = nowState.value
     val txt = if (c.showsTimer) {
         val left = c.timer.leftMs(now)
         if (left < 60_000L) DexBidi.num(((left + 999L) / 1000L).toInt(), isFa) + "″"

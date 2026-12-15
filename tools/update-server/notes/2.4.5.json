@@ -1,0 +1,4 @@
+{
+  "fa": "نمایش ساعت جزیره بهینه شد: یک به‌روزرسانِ مشترک جای سه زمان‌سنج جدا را گرفته و وقتی ساعت دیده نمی‌شود متوقف می‌شود.",
+  "en": "Island clock rendering is more efficient: one shared ticker replaces three independent timers and stops while the clock is not visible."
+}

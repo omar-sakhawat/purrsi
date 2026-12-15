@@ -3,6 +3,10 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.4.5 (`versionCode 45`)
+
+- The island's clock visuals now share one lifecycle-aware ticker instead of running separate 250 ms, 500 ms and 1 s coroutines. The ticker stops when the clock is not visible; countdowns update once per second and a running stopwatch at 4 Hz.
+
 ## 2.4.4 (`versionCode 44`)
 
 - Avoid polling active media sessions for ordinary notifications; playback is refreshed only on listener connection and media-session notification updates/removals.
