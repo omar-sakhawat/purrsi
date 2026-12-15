@@ -3,6 +3,10 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.6.0 (`versionCode 54`)
+
+- Added on-device, offline conversions for common length, mass, volume, and temperature units. Supports Persian/Arabic digits and Persian unit names as well as English, and rejects unknown units or cross-dimension conversions.
+
 ## 2.5.3 (`versionCode 53`)
 
 - Fixed command precedence so spoken screen-timeout changes are not mistaken for screen-usage questions. Includes the offline timeout query and calculator from 2.5.2.

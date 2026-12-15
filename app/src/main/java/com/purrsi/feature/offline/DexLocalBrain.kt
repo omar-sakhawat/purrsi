@@ -38,8 +38,8 @@ object DexOfflinePhrases {
     val REMINDER = Phrase("باشه، یادآور تنظیم شد.", "Okay, the reminder is set.")
     val ON_SCREEN = Phrase("جوابت را روی صفحه نوشتم.", "I've put the answer on the screen.")
     val OFFLINE = Phrase(
-        "الان اینترنت نیست؛ بدون اینترنت تایمر، ساعت، وقت اذان، چراغ‌قوه و حساب‌های ساده را انجام می‌دهم.",
-        "There's no internet right now. Offline I can still handle timers, the time, prayer times, the flashlight and simple calculations."
+        "الان اینترنت نیست؛ بدون اینترنت تایمر، ساعت، وقت اذان، چراغ‌قوه، حساب و تبدیل واحد را انجام می‌دهم.",
+        "There's no internet right now. Offline I can still handle timers, the time, prayer times, the flashlight, calculations and unit conversions."
     )
     val NOT_HEARD = Phrase("متوجه نشدم؛ لطفاً دوباره بگو.", "Sorry, I didn't catch that. Please say it again.")
 
@@ -56,7 +56,7 @@ object DexOfflinePhrases {
 }
 
 enum class LocalIntent {
-    TIME, DATE, BATTERY, PRAYER, WEATHER, RATES, QIBLA, CALCULATE,
+    TIME, DATE, BATTERY, PRAYER, WEATHER, RATES, QIBLA, CALCULATE, CONVERT,
     TIMER, TIMER_CANCEL, STOPWATCH, FLASHLIGHT, REMINDER, VOLUME, MEDIA, CAPTIONS, HELP,
     /** v13.15 (wave 5) */
     MEMORY_ADD, MEMORY_FORGET, MEMORY_LIST, NOTIFS, NOTIFS_SMART, BRIEF,
@@ -95,6 +95,7 @@ object DexLocalBrain {
     fun classify(raw: String): LocalIntent {
         val t = normalize(raw)
         if (t.isBlank()) return LocalIntent.NONE
+        if (DexOfflineUnits.convert(raw) != null) return LocalIntent.CONVERT
         if (DexOfflineMath.calculate(raw) != null) return LocalIntent.CALCULATE
         // v14.3.5: «این» = the screen («یادت باشه اینو» must not become the memory fact «اینو»)
         if (com.purrsi.feature.control.DexScreenContext.parse(raw) != null) return LocalIntent.SCREEN_THIS
@@ -385,6 +386,19 @@ object DexLocalBrain {
     }
 
     /** v14.3.0: alarm / reminder / note understood on the phone; null → the AI decides. */
+    private fun answerConversion(c: Context, raw: String): LocalReply? {
+        val conversion = DexOfflineUnits.convert(raw) ?: return null
+        val fa = isFa(c, raw)
+        val amount = if (fa) com.purrsi.ui.DexBidi.toPersianDigits(conversion.amount) else conversion.amount
+        val value = if (fa) com.purrsi.ui.DexBidi.toPersianDigits(conversion.value) else conversion.value
+        val text = "$amount ${conversion.from} = $value ${conversion.to}"
+        return LocalReply(
+            ActionParseResult(if (fa) "تبدیل: $text" else "Conversion: $text", if (fa) "تبدیل" else "Convert"),
+            LocalIntent.CONVERT,
+            null
+        )
+    }
+
     private fun answerMath(c: Context, raw: String): LocalReply? {
         val value = DexOfflineMath.calculate(raw) ?: return null
         val fa = isFa(c, raw)
@@ -540,6 +554,7 @@ object DexLocalBrain {
                 answerWave5(c, raw, intent)
             LocalIntent.SCREEN_THIS -> answerScreen(c, raw)
             LocalIntent.CALCULATE -> answerMath(c, raw)
+            LocalIntent.CONVERT -> answerConversion(c, raw)
             LocalIntent.TIME, LocalIntent.DATE, LocalIntent.BATTERY, LocalIntent.PRAYER, LocalIntent.QIBLA ->
                 answerInfo(c, raw, intent, Long.MAX_VALUE)
             LocalIntent.WEATHER -> answerInfo(c, raw, intent, 2 * 3_600_000L)
@@ -572,6 +587,7 @@ object DexLocalBrain {
             LocalIntent.NOTIFS_SMART, LocalIntent.NOTIFS_PERSON, LocalIntent.BRIEF -> answerWave5(c, raw, intent)
             LocalIntent.SCREEN_THIS -> answerScreen(c, raw)
             LocalIntent.CALCULATE -> answerMath(c, raw)
+            LocalIntent.CONVERT -> answerConversion(c, raw)
             LocalIntent.TIME, LocalIntent.DATE, LocalIntent.BATTERY, LocalIntent.PRAYER, LocalIntent.QIBLA,
             LocalIntent.WEATHER, LocalIntent.RATES -> answerInfo(c, raw, intent, Long.MAX_VALUE)
             else -> if (allowActions) act(c, raw, intent, fx) else null
@@ -586,9 +602,9 @@ object DexLocalBrain {
         val isFa = isFa(c, raw)
         if (raw.isBlank()) return LocalReply(ActionParseResult(DexOfflinePhrases.NOT_HEARD.text(isFa)), LocalIntent.NONE, DexOfflinePhrases.NOT_HEARD)
         val help = if (isFa) {
-            DexOfflinePhrases.OFFLINE.fa + " مثلاً بگو: «۱۲ ضربدر ۴ چند میشه؟»، «۲۵ درصد از ۴۰۰»، «تایمر ۱۰ دقیقه»، «ساعت چنده؟»، «اذان مغرب کی است؟» یا «چراغ‌قوه رو روشن کن»."
+            DexOfflinePhrases.OFFLINE.fa + " مثلاً بگو: «۱۲ ضربدر ۴ چند میشه؟»، «۲۵ درصد از ۴۰۰»، «۵ کیلومتر به مایل»، «تایمر ۱۰ دقیقه»، «ساعت چنده؟»، «اذان مغرب کی است؟» یا «چراغ‌قوه رو روشن کن»."
         } else {
-            DexOfflinePhrases.OFFLINE.en + " Try: \"12 times 4\", \"25 percent of 400\", \"timer 10 minutes\", \"what time is it\", \"when is Maghrib\" or \"flashlight on\"."
+            DexOfflinePhrases.OFFLINE.en + " Try: \"12 times 4\", \"25 percent of 400\", \"5 km to miles\", \"timer 10 minutes\", \"what time is it\", \"when is Maghrib\" or \"flashlight on\"."
         }
         return LocalReply(ActionParseResult(help, if (isFa) "آفلاین" else "Offline"), LocalIntent.HELP, DexOfflinePhrases.OFFLINE)
     }

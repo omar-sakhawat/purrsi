@@ -1,0 +1,35 @@
+package com.purrsi
+
+import com.purrsi.feature.offline.DexLocalBrain
+import com.purrsi.feature.offline.DexOfflineUnits
+import com.purrsi.feature.offline.LocalIntent
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class V260OfflineUnitsTest {
+    @Test
+    fun convertsMetricImperialAndTemperatureOffline() {
+        assertEquals("3.106856", DexOfflineUnits.convert("convert 5 km to miles")?.value)
+        assertEquals("3.106856", DexOfflineUnits.convert("پنج کیلومتر به مایل")?.value)
+        assertEquals("1", DexOfflineUnits.convert("five kilograms to kg")?.value)
+        assertEquals("1", DexOfflineUnits.convert("۱۰۰۰ گرم به کیلوگرم")?.value)
+        assertEquals("32", DexOfflineUnits.convert("تبدیل کن ۰ سلسیوس به فارنهایت")?.value)
+        assertEquals("77", DexOfflineUnits.convert("25 degrees celsius to fahrenheit")?.value)
+        assertEquals("2.54", DexOfflineUnits.convert("1 inch to cm")?.value)
+    }
+
+    @Test
+    fun rejectsMismatchedOrUnknownConversions() {
+        assertNull(DexOfflineUnits.convert("5 km to kg"))
+        assertNull(DexOfflineUnits.convert("5 AFN to USD"))
+        assertNull(DexOfflineUnits.convert("five things to miles"))
+    }
+
+    @Test
+    fun localBrainRoutesConversionsOffline() {
+        assertEquals(LocalIntent.CONVERT, DexLocalBrain.classify("۵ کیلومتر به مایل"))
+        assertEquals(LocalIntent.CONVERT, DexLocalBrain.classify("convert 10 kg to pounds"))
+        assertEquals(LocalIntent.NONE, DexLocalBrain.classify("I drove 5 km to work"))
+    }
+}
