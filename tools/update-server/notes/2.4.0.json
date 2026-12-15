@@ -1,0 +1,4 @@
+{
+  "fa": "جزیره حالا تایمر و کرنومترِ در حال اجرای اپ ساعت را از اعلان همان اپ نمایش می‌دهد. لمس و نگه‌داشتن، در صورت وجود، از دکمه‌های اصلی اعلان برای مکث/ادامه/توقف استفاده می‌کند؛ مجوز تازه‌ای لازم نیست.",
+  "en": "The island now mirrors active timers and stopwatches from clock-app notifications. Tap/long-press reuse the source notification's pause/resume/stop actions when available; no new permission is requested."
+}

@@ -136,6 +136,9 @@ object DexLiveActivities {
         val key = sbn.key ?: "${pkg}_${sbn.id}"
         val now = System.currentTimeMillis()
 
+        // Clock notifications may also carry a progress bar; keep them out of the download lane.
+        if (DexExternalClock.isClockNotification(n)) return false
+
         // ---- navigation
         if (pkg in NAV_PACKAGES && (n.category == Notification.CATEGORY_NAVIGATION || sbn.isOngoing)) {
             if (!navOn(ctx)) return true

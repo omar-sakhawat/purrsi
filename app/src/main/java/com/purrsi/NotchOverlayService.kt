@@ -191,6 +191,7 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
     private val otpAlertState = mutableStateOf<com.purrsi.feature.island.SmartAlert?>(null)
     private val clipAlertState = mutableStateOf<com.purrsi.feature.island.SmartAlert?>(null)
     private val chargingAlertState = mutableStateOf<com.purrsi.feature.island.SmartAlert?>(null)
+    private val externalClockState = mutableStateOf<com.purrsi.feature.island.ExternalClockActivity?>(null)
     private var liveActivitiesJob: Job? = null
 
     private fun startLiveActivitiesMirror() {
@@ -199,6 +200,7 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
         val la = com.purrsi.feature.island.DexLiveActivities
         liveActivitiesJob = lifecycleScope.launch {
             launch { com.purrsi.feature.island.DexTimers.state.collect { clockState.value = it } }
+            launch { com.purrsi.feature.island.DexExternalClock.activity.collect { externalClockState.value = it } }
             launch { la.nav.collect { navState.value = it } }
             launch { la.downloads.collect { downloadsState.value = it } }
             // 2.2.0: call / OTP / clipboard / charging smart activities
@@ -1563,14 +1565,24 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
                     prayerCountdown = prayerCountdownState.value,
                     tasbih = tasbihState.value,
                     onTasbihTap = { com.purrsi.feature.today.DexTasbih.tap(this@NotchOverlayService) },
-                    clock = clockState.value,
+                    clock = clockState.value?.takeIf { it.active }
+                        ?: externalClockState.value?.toClockState(System.currentTimeMillis())
+                        ?: clockState.value,
                     onClockTap = {
                         hapticTick()
-                        com.purrsi.feature.island.DexTimers.islandTap(this@NotchOverlayService)
+                        if (clockState.value?.active != true && externalClockState.value?.active == true) {
+                            com.purrsi.feature.island.DexExternalClock.toggle(this@NotchOverlayService)
+                        } else {
+                            com.purrsi.feature.island.DexTimers.islandTap(this@NotchOverlayService)
+                        }
                     },
                     onClockLongPress = {
                         hapticTick()
-                        com.purrsi.feature.island.DexTimers.islandLongPress(this@NotchOverlayService)
+                        if (clockState.value?.active != true && externalClockState.value?.active == true) {
+                            com.purrsi.feature.island.DexExternalClock.stop(this@NotchOverlayService)
+                        } else {
+                            com.purrsi.feature.island.DexTimers.islandLongPress(this@NotchOverlayService)
+                        }
                     },
                     nav = navState.value,
                     onNavTap = {

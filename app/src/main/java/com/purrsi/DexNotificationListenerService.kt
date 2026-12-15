@@ -59,6 +59,7 @@ class DexNotificationListenerService : NotificationListenerService() {
             runCatching { com.purrsi.feature.island.DexLiveActivities.onPosted(ctx, sbn) { resolveAppLabel(ctx, pkg) } }
             // 2.2.0: the island's incoming-call card + one-time-code alert (memory only, nothing on disk)
             runCatching { com.purrsi.feature.island.v22.DexCallWatch.onPosted(ctx, sbn, resolveAppLabel(ctx, pkg)) }
+            runCatching { com.purrsi.feature.island.DexExternalClock.onPosted(sbn, resolveAppLabel(ctx, pkg)) }
             runCatching {
                 com.purrsi.feature.island.v22.IslandAlertBus.onNotification(
                     ctx, sbn, resolveAppLabel(ctx, pkg),
@@ -133,6 +134,7 @@ class DexNotificationListenerService : NotificationListenerService() {
         if (sbn != null) runCatching { com.purrsi.feature.island.DexLiveActivities.onRemoved(sbn) }
         if (sbn != null) runCatching { com.purrsi.feature.control.DexMessaging.onRemoved(sbn) }
         if (sbn != null) runCatching { com.purrsi.feature.island.v22.DexCallWatch.onRemoved(sbn) }
+        if (sbn != null) runCatching { com.purrsi.feature.island.DexExternalClock.onRemoved(sbn) }
         val key = sbn?.key
         if (!key.isNullOrBlank()) {
             replyActionCache.remove(key)

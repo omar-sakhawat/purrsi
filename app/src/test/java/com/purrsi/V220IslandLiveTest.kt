@@ -5,6 +5,8 @@ import android.app.PendingIntent
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import com.purrsi.DexNotificationListenerService
+import com.purrsi.feature.island.DexExternalClock
+import com.purrsi.feature.island.ExternalClockActivity
 import com.purrsi.feature.island.IslandSmartAlerts
 import com.purrsi.feature.island.SmartAlertKind
 import com.purrsi.feature.island.v22.CallState
@@ -34,6 +36,7 @@ class V220IslandLiveTest {
     @Before
     fun reset() {
         DexCallWatch.clear()
+        DexExternalClock.resetForTest()
         IslandAlertBus.resetForTest()
     }
 
@@ -96,6 +99,7 @@ class V220IslandLiveTest {
     fun activeCall_keepsElapsedTimeAndExposesOnlySourceHangupAction() {
         val incoming = callNotification("Ali", listOf("Decline", "Answer"))
         val active = callNotification("Ali", listOf("Mute", "End"))
+        assertFalse(DexExternalClock.isClockNotification(active))
         DexCallWatch.onPostedParts("active-call", "com.android.dialer", incoming, "Phone", now = 10_000L)
         DexCallWatch.onPostedParts("active-call", "com.android.dialer", active, "Phone", now = 18_000L)
         val state = DexCallWatch.state.value
@@ -294,6 +298,66 @@ class V220IslandLiveTest {
         assertFalse(DexNotificationListenerService.isPlaybackPlaying(android.media.session.PlaybackState.STATE_PAUSED))
         assertTrue(DexNotificationListenerService.isPlaybackActive(android.media.session.PlaybackState.STATE_BUFFERING))
         assertFalse(DexNotificationListenerService.isPlaybackActive(android.media.session.PlaybackState.STATE_STOPPED))
+    }
+
+    @Test
+    fun externalClockTimerNotificationBecomesIslandClockAndKeepsSourceActions() {
+        val now = 1_000_000L
+        val pause = PendingIntent.getBroadcast(ctx(), 81, Intent("test.PAUSE").setPackage(ctx().packageName), PendingIntent.FLAG_IMMUTABLE)
+        val stop = PendingIntent.getBroadcast(ctx(), 82, Intent("test.STOP").setPackage(ctx().packageName), PendingIntent.FLAG_IMMUTABLE)
+        val notification = Notification.Builder(ctx(), "test")
+            .setContentTitle("Kitchen timer")
+            .setContentText("05:30 remaining")
+            .setCategory(Notification.CATEGORY_ALARM)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .addAction(Notification.Action.Builder(null, "Pause", pause).build())
+            .addAction(Notification.Action.Builder(null, "Cancel", stop).build())
+            .build()
+        val activity = DexExternalClock.parse("clock-key", "com.google.android.deskclock", notification, now, "Clock")
+        assertNotNull(activity)
+        assertEquals(ExternalClockActivity.Kind.TIMER, activity!!.kind)
+        assertEquals(330_000L, activity.remainingMs)
+        assertNotNull(activity.pauseAction)
+        assertNotNull(activity.stopAction)
+        val clock = activity.toClockState(now)!!
+        assertEquals(330_000L, clock.timer.leftMs(now))
+        assertEquals(300_000L, clock.timer.leftMs(now + 30_000L))
+    }
+
+    @Test
+    fun genericDownloadWithTimeLeftAndStopActionIsNotStolenAsAClock() {
+        val stop = PendingIntent.getBroadcast(ctx(), 85, Intent("test.DOWNLOAD_STOP").setPackage(ctx().packageName), PendingIntent.FLAG_IMMUTABLE)
+        val notification = Notification.Builder(ctx(), "test")
+            .setContentTitle("Archive download")
+            .setContentText("8 minutes left")
+            .setCategory(Notification.CATEGORY_PROGRESS)
+            .setProgress(100, 40, false)
+            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .addAction(Notification.Action.Builder(null, "Stop", stop).build())
+            .build()
+        assertFalse(DexExternalClock.isClockNotification(notification))
+    }
+
+    @Test
+    fun externalStopwatchNotificationUsesChronometerElapsedTime() {
+        val now = 1_000_000L
+        val lap = PendingIntent.getBroadcast(ctx(), 83, Intent("test.LAP").setPackage(ctx().packageName), PendingIntent.FLAG_IMMUTABLE)
+        val reset = PendingIntent.getBroadcast(ctx(), 84, Intent("test.RESET").setPackage(ctx().packageName), PendingIntent.FLAG_IMMUTABLE)
+        val notification = Notification.Builder(ctx(), "test")
+            .setContentTitle("Stopwatch")
+            .setContentText("02:15")
+            .setWhen(now - 135_000L)
+            .setUsesChronometer(true)
+            .setCategory(Notification.CATEGORY_ALARM)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .addAction(Notification.Action.Builder(null, "Lap", lap).build())
+            .addAction(Notification.Action.Builder(null, "Reset", reset).build())
+            .build()
+        val activity = DexExternalClock.parse("stopwatch-key", "com.android.deskclock", notification, now, "Clock")
+        assertNotNull(activity)
+        assertEquals(ExternalClockActivity.Kind.STOPWATCH, activity!!.kind)
+        assertEquals(135_000L, activity.elapsedMs)
+        assertTrue(activity.toClockState(now)!!.stopwatch.running)
     }
 
     @Test

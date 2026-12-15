@@ -3,6 +3,12 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.4.0 (`versionCode 40`)
+
+- The Dynamic Island can now mirror a running timer or stopwatch from a source app's notification (including generic countdown text/chronometer notifications), alongside Purrsi's own timer.
+- Tap/long-press reuse the source notification's pause/resume/stop actions when present; otherwise they open the source app. No new permission is requested.
+- Clock notifications are excluded from the generic download-progress lane to prevent timer cards being mislabeled as downloads.
+
 ## 2.3.1 (`versionCode 39`)
 
 Source audit found and fixed several interaction bugs:
