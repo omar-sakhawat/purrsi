@@ -3,6 +3,10 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.5.1 (`versionCode 51`)
+
+- Added a deterministic offline calculator for arithmetic and percentage questions in Persian and English. Supports parentheses, the four basic operations, common spoken operator words, and Persian/Arabic numerals; ambiguous text and division by zero fall back safely.
+
 ## 2.5.0 (`versionCode 50`)
 
 - Added a Persian/English natural-language screen timeout control in Phone Access (e.g. "keep the screen on for 10 minutes"). Requests are bounded, require the existing Modify System Settings permission, and report Android's effective timeout; "keep it on" uses a disclosed 30-minute limit rather than pretending to detect gaze.
