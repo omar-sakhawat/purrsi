@@ -66,6 +66,35 @@ object DexOfflineTranslate {
     fun canTranslate(src: String, tgt: String, have: Set<String>): Boolean =
         src != tgt && supports(src) && supports(tgt) && (src == "en" || src in have) && (tgt == "en" || tgt in have)
 
+    /** Split long text at sentence/word boundaries without dropping or duplicating any characters. */
+    fun splitForTranslation(text: String, maxChars: Int = 1_800): List<String> {
+        if (text.isEmpty() || maxChars < 1) return emptyList()
+        if (text.length <= maxChars) return listOf(text)
+        val out = ArrayList<String>()
+        var start = 0
+        while (start < text.length) {
+            var end = minOf(start + maxChars, text.length)
+            if (end < text.length) {
+                val floor = start + maxChars / 2
+                var boundary = -1
+                for (i in end - 1 downTo floor) {
+                    if (text[i] in charArrayOf('.', '!', '?', '؟', '۔', '。', '\\n')) { boundary = i + 1; break }
+                }
+                if (boundary < 0) {
+                    for (i in end - 1 downTo floor) {
+                        if (text[i].isWhitespace()) { boundary = i + 1; break }
+                    }
+                }
+                if (boundary > start) end = boundary
+                if (end < text.length && end > start && Character.isHighSurrogate(text[end - 1]) && Character.isLowSurrogate(text[end])) end--
+            }
+            if (end <= start) end = minOf(start + maxChars, text.length)
+            out += text.substring(start, end)
+            start = end
+        }
+        return out
+    }
+
     // ------------------------------------------------------------------ ML Kit (guarded)
 
     private suspend fun <T> Task<T>.await(): T = suspendCancellableCoroutine { cont ->
@@ -122,9 +151,10 @@ object DexOfflineTranslate {
 
     /** Offline translation, or failure (OFFLINE_MISSING when a language pack is not downloaded). */
     suspend fun translate(text: String, target: String, source: String? = null): Result<String> {
+        if (text.length > 30_000) return Result.failure(IllegalArgumentException("TEXT_TOO_LONG"))
         val src = source ?: guessSource(text)
         val tgt = target
-        if (src == tgt) return Result.success(text)
+        if (src == tgt || text.isBlank()) return Result.success(text)
         if (!canTranslate(src, tgt, _downloaded.value)) return Result.failure(IllegalStateException("OFFLINE_MISSING"))
         val s = tag(src) ?: return Result.failure(IllegalStateException("OFFLINE_MISSING"))
         val t = tag(tgt) ?: return Result.failure(IllegalStateException("OFFLINE_MISSING"))
@@ -132,7 +162,21 @@ object DexOfflineTranslate {
             val opts = com.google.mlkit.nl.translate.TranslatorOptions.Builder().setSourceLanguage(s).setTargetLanguage(t).build()
             val tr = com.google.mlkit.nl.translate.Translation.getClient(opts)
             try {
-                withTimeout(15_000L) { tr.translate(text.take(2_000)).await() }.trim()
+                withTimeout(120_000L) {
+                    buildString {
+                        for (part in splitForTranslation(text)) {
+                            val leading = part.takeWhile { it.isWhitespace() }
+                            val trailing = part.takeLastWhile { it.isWhitespace() }
+                            val bodyEnd = maxOf(leading.length, part.length - trailing.length)
+                            val body = part.substring(leading.length, bodyEnd)
+                            if (body.isEmpty()) append(part) else {
+                                append(leading)
+                                append(tr.translate(body).await().trim())
+                                append(trailing)
+                            }
+                        }
+                    }
+                }
             } finally {
                 runCatching { tr.close() }
             }

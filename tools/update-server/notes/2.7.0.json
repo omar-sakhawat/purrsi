@@ -1,4 +1,4 @@
 {
-  "fa": "تبدیل آفلاین واحدهای طول، وزن، حجم، مساحت، سرعت، زمان و دما گسترش یافت. وضعیت چند تنظیم گوشی را هم بدون اینترنت می‌توان پرسید و تنظیم زمان تایمر در محدودهٔ مجاز امن‌تر شد.",
-  "en": "Expanded offline conversions to area, speed, and time, added offline status checks for several phone settings, and made timer adjustments safely respect the 24-hour limit."
+  "fa": "تبدیل آفلاین واحدهای طول، وزن، حجم، مساحت، سرعت، زمان و دما گسترش یافت. ترجمهٔ آفلاین متن‌های بلند را بدون بریدن ادامهٔ متن انجام می‌دهد؛ وضعیت چند تنظیم گوشی هم قابل پرسیدن است و زمان تایمر در محدودهٔ امن می‌ماند.",
+  "en": "Expanded offline conversions to area, speed, and time; added status queries for phone settings; made timer adjustments safely respect the 24-hour limit; and fixed long offline translations so they no longer silently truncate."
 }

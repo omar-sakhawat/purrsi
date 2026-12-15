@@ -237,6 +237,8 @@ object DexTranslate {
                 else "No internet. Download the offline speech pack (captions) and the language pack (translation) while online."
             "OFFLINE_MISSING" -> if (fa) "برای ترجمهٔ بدون اینترنت، بستهٔ این زبان را در کارت مترجم دانلود کنید (پشتو آفلاین ندارد)."
                 else "To translate offline, download this language in the translator card (Pashto has no offline pack)."
+            "TEXT_TOO_LONG" -> if (fa) "متن برای ترجمه خیلی طولانی است؛ آن را به چند بخش کوتاه‌تر تقسیم کنید."
+                else "That text is too long to translate at once. Split it into shorter sections."
             else -> if (fa) "ارتباط با جمنای برقرار نشد؛ اینترنت را بررسی کنید." else "Couldn't reach Gemini — check the connection."
         }
     }

@@ -1,5 +1,6 @@
 package com.purrsi
 
+import com.purrsi.feature.offline.DexOfflineTranslate
 import com.purrsi.feature.translate.CaptionLine
 import com.purrsi.feature.translate.DexTranslate
 import com.purrsi.feature.translate.DexCaptions
@@ -55,6 +56,20 @@ class V1313TranslateTest {
         assertEquals("" to "Note: hi", DexTranslate.parseTranslatePayload("Note: hi"))
         assertNull(DexTranslate.parseTranslatePayload("tr:"))
         assertNull(DexTranslate.parseTranslatePayload("  "))
+    }
+
+    @Test
+    fun offlineTranslationChunksPreserveTextAndUnicode() {
+        val text = "First sentence. " + "longword".repeat(8) + "\nسلام، ادامه دارد."
+        val parts = DexOfflineTranslate.splitForTranslation(text, maxChars = 24)
+        assertTrue(parts.size > 1)
+        assertTrue(parts.all { it.length <= 24 })
+        assertEquals(text, parts.joinToString(""))
+        val emojiText = "abcde🙂xyz"
+        val emojiParts = DexOfflineTranslate.splitForTranslation(emojiText, maxChars = 6)
+        assertEquals(emojiText, emojiParts.joinToString(""))
+        assertTrue(emojiParts.none { it.lastOrNull()?.isHighSurrogate() == true })
+        assertTrue(DexOfflineTranslate.splitForTranslation("", 10).isEmpty())
     }
 
     @Test

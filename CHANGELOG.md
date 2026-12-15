@@ -8,6 +8,7 @@ suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 - Bundled offline conversions for metric/imperial length, area, speed, time, mass, volume, and temperature, including hectares, weeks, pints, spoken Persian/English numbers, and cross-dimension rejection.
 - Added offline, read-only status checks for screen brightness/auto-brightness, auto-rotate, Do Not Disturb, and ringer mode. These queries require no new permission; existing explicit settings changes remain permission-gated.
 - Hardened timer adjustments: safely clamp added/removed time to the supported 24-hour limit and prevent overflow or invalid persisted timer state.
+- Offline translation now handles long passages in sentence/word-boundary chunks without silently truncating the tail, preserves Unicode and spacing, and reports when input exceeds its safe limit.
 
 ## 2.6.1 (`versionCode 55`)
 
