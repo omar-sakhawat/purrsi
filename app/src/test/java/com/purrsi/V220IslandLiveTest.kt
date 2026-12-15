@@ -294,6 +294,11 @@ class V220IslandLiveTest {
 
     @Test
     fun mediaNotificationStateDoesNotConfusePausedWithPlaying() {
+        val plain = Notification.Builder(ctx(), "test").setSmallIcon(android.R.drawable.sym_def_app_icon).build()
+        val transport = Notification.Builder(ctx(), "test").setSmallIcon(android.R.drawable.sym_def_app_icon)
+            .setCategory(Notification.CATEGORY_TRANSPORT).build()
+        assertFalse(DexNotificationListenerService.isMediaNotification(plain))
+        assertTrue(DexNotificationListenerService.isMediaNotification(transport))
         assertTrue(DexNotificationListenerService.isPlaybackPlaying(android.media.session.PlaybackState.STATE_PLAYING))
         assertFalse(DexNotificationListenerService.isPlaybackPlaying(android.media.session.PlaybackState.STATE_PAUSED))
         assertTrue(DexNotificationListenerService.isPlaybackActive(android.media.session.PlaybackState.STATE_BUFFERING))

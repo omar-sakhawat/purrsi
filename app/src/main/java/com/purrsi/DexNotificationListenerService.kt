@@ -76,8 +76,7 @@ class DexNotificationListenerService : NotificationListenerService() {
         val extras = notif.extras
 
         // 1) Check if this is a Media Playback notification (Spotify, YouTube Music, Telegram, etc.)
-        val isMediaNotif = notif.category == Notification.CATEGORY_TRANSPORT ||
-            extras?.containsKey(Notification.EXTRA_MEDIA_SESSION) == true
+        val isMediaNotif = isMediaNotification(notif)
         if (isMediaNotif) {
             // MediaSession playback state is authoritative. Notification reposts also happen on pause,
             // buffering and metadata changes; treating every repost as PLAYING caused false live state.
@@ -85,7 +84,7 @@ class DexNotificationListenerService : NotificationListenerService() {
             return
         }
 
-        refreshActiveMediaSessions(ctx)
+        // Non-media notifications do not change playback sessions; avoid polling MediaSessionManager here.
 
         // v13.15: notification summary — kept on the phone, grouped by app + sender
         if (!sbn.isOngoing && (notif.flags and Notification.FLAG_FOREGROUND_SERVICE) == 0 &&
@@ -142,12 +141,10 @@ class DexNotificationListenerService : NotificationListenerService() {
             replyActionCache.remove(key)
         }
         val notif = sbn?.notification
-        if (notif?.category == Notification.CATEGORY_TRANSPORT ||
-            notif?.extras?.containsKey(Notification.EXTRA_MEDIA_SESSION) == true
-        ) {
+        if (notif != null && isMediaNotification(notif)) {
             PurrsiPreferences.clearNowPlaying(ctx)
+            refreshActiveMediaSessions(ctx)
         }
-        refreshActiveMediaSessions(ctx)
     }
 
     private fun resolveAppLabel(ctx: Context, pkg: String): String {
@@ -207,6 +204,11 @@ class DexNotificationListenerService : NotificationListenerService() {
         internal fun isPlaybackPlaying(state: Int?): Boolean = state == PlaybackState.STATE_PLAYING
         internal fun isPlaybackActive(state: Int?): Boolean =
             state == PlaybackState.STATE_PLAYING || state == PlaybackState.STATE_BUFFERING
+
+        /** Only transport/media-session notifications can invalidate the cached playback snapshot. */
+        internal fun isMediaNotification(notification: Notification): Boolean =
+            notification.category == Notification.CATEGORY_TRANSPORT ||
+                notification.extras?.containsKey(Notification.EXTRA_MEDIA_SESSION) == true
 
         /** v14.2 — the connected listener (to clear / snooze notifications), or null when access is off. */
         fun instance(): DexNotificationListenerService? = instanceRef?.get()

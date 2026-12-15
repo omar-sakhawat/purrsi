@@ -3,6 +3,11 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.4.4 (`versionCode 44`)
+
+- Avoid polling active media sessions for ordinary notifications; playback is refreshed only on listener connection and media-session notification updates/removals.
+- Reuse a single media-notification classifier and add regression coverage.
+
 ## 2.4.3 (`versionCode 43`)
 
 - Reduced notification-listener hot-path PackageManager work by lazily resolving each app label once per notification instead of repeating the lookup across consumers.
