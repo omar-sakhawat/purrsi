@@ -1,0 +1,4 @@
+{
+  "fa": "نمایش رسانهٔ زنده اکنون از وضعیت واقعی MediaSession پیروی می‌کند؛ وقتی پخش متوقف یا مکث شده باشد، عنوان قبلی از جزیره پاک می‌شود.",
+  "en": "Live media now follows MediaSession state callbacks; paused, buffering or stopped sessions no longer leave an old track on the island."
+}

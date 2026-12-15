@@ -301,7 +301,8 @@ class V220IslandLiveTest {
         assertTrue(DexNotificationListenerService.isMediaNotification(transport))
         assertTrue(DexNotificationListenerService.isPlaybackPlaying(android.media.session.PlaybackState.STATE_PLAYING))
         assertFalse(DexNotificationListenerService.isPlaybackPlaying(android.media.session.PlaybackState.STATE_PAUSED))
-        assertTrue(DexNotificationListenerService.isPlaybackActive(android.media.session.PlaybackState.STATE_BUFFERING))
+        assertFalse(DexNotificationListenerService.isPlaybackActive(android.media.session.PlaybackState.STATE_BUFFERING))
+        assertFalse(DexNotificationListenerService.isPlaybackActive(android.media.session.PlaybackState.STATE_PAUSED))
         assertFalse(DexNotificationListenerService.isPlaybackActive(android.media.session.PlaybackState.STATE_STOPPED))
     }
 

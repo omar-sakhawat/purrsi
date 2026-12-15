@@ -3,6 +3,10 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.4.7 (`versionCode 47`)
+
+- The live-media pill now follows MediaSession playback-state and active-session callbacks. Only an actual `PLAYING` session is shown; paused, buffering, stopped, empty and stale sessions clear the cached track.
+
 ## 2.4.6 (`versionCode 46`)
 
 - On cutout-free Android 9+ devices, compact island capsules now fit within the status-bar center lane instead of covering app toolbars such as Chrome's address bar. Oversized call/event/game/expanded cards retain their full layout.

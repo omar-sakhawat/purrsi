@@ -7,9 +7,12 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.media.MediaMetadata
+import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -29,21 +32,28 @@ class DexNotificationListenerService : NotificationListenerService() {
         "com.google.android.gms",
         "com.android.providers.downloads"
     )
+    private val mediaHandler = Handler(Looper.getMainLooper())
+    private val mediaCallbacks = mutableMapOf<MediaController, MediaController.Callback>()
+    private var mediaSessionManager: MediaSessionManager? = null
+    private var activeSessionsListener: MediaSessionManager.OnActiveSessionsChangedListener? = null
 
     override fun onListenerConnected() {
         super.onListenerConnected()
         instanceRef = java.lang.ref.WeakReference(this)
+        registerActiveMediaUpdates(applicationContext)
         refreshActiveMediaSessions(applicationContext)
         // v14.2: rebuild the in-memory message cache (messengers / calls) from what is showing now
         runCatching { com.purrsi.feature.control.DexMessaging.rebuild(applicationContext, activeNotifications) }
     }
 
     override fun onListenerDisconnected() {
+        unregisterActiveMediaUpdates()
         if (instanceRef?.get() === this) instanceRef = null
         super.onListenerDisconnected()
     }
 
     override fun onDestroy() {
+        unregisterActiveMediaUpdates()
         if (instanceRef?.get() === this) instanceRef = null
         super.onDestroy()
     }
@@ -171,25 +181,81 @@ class DexNotificationListenerService : NotificationListenerService() {
         }
     }
 
+    private fun registerActiveMediaUpdates(ctx: Context) {
+        val manager = ctx.getSystemService(Context.MEDIA_SESSION_SERVICE) as? MediaSessionManager ?: return
+        mediaSessionManager = manager
+        val listener = MediaSessionManager.OnActiveSessionsChangedListener {
+            refreshActiveMediaSessions(ctx)
+        }
+        activeSessionsListener = listener
+        runCatching {
+            manager.addOnActiveSessionsChangedListener(
+                listener, ComponentName(ctx, DexNotificationListenerService::class.java), mediaHandler
+            )
+        }.onFailure {
+            activeSessionsListener = null
+            mediaSessionManager = null
+        }
+    }
+
+    private fun unregisterActiveMediaUpdates() {
+        val manager = mediaSessionManager
+        val listener = activeSessionsListener
+        if (manager != null && listener != null) runCatching {
+            manager.removeOnActiveSessionsChangedListener(listener)
+        }
+        mediaCallbacks.toList().forEach { (controller, callback) ->
+            runCatching { controller.unregisterCallback(callback) }
+        }
+        mediaCallbacks.clear()
+        activeSessionsListener = null
+        mediaSessionManager = null
+    }
+
+    private fun updateMediaControllerCallbacks(controllers: List<MediaController>, ctx: Context) {
+        val current = controllers.toSet()
+        mediaCallbacks.keys.filter { it !in current }.toList().forEach { controller ->
+            mediaCallbacks.remove(controller)?.let { callback ->
+                runCatching { controller.unregisterCallback(callback) }
+            }
+        }
+        controllers.forEach { controller ->
+            if (mediaCallbacks.containsKey(controller)) return@forEach
+            val callback = object : MediaController.Callback() {
+                override fun onPlaybackStateChanged(state: PlaybackState?) = refreshActiveMediaSessions(ctx)
+                override fun onMetadataChanged(metadata: MediaMetadata?) = refreshActiveMediaSessions(ctx)
+                override fun onSessionDestroyed() = refreshActiveMediaSessions(ctx)
+            }
+            mediaCallbacks[controller] = callback
+            runCatching { controller.registerCallback(callback, mediaHandler) }
+                .onFailure { mediaCallbacks.remove(controller) }
+        }
+    }
+
     private fun refreshActiveMediaSessions(ctx: Context) {
         runCatching {
             val msm = ctx.getSystemService(Context.MEDIA_SESSION_SERVICE) as? MediaSessionManager ?: return
             val cn = ComponentName(ctx, DexNotificationListenerService::class.java)
             val controllers = msm.getActiveSessions(cn)
-            val active = controllers.firstOrNull { ctrl ->
-                isPlaybackActive(ctrl.playbackState?.state)
-            } ?: controllers.firstOrNull()
-
-            if (active == null) return
-            val meta = active.metadata ?: return
-            val title = (meta.getString(MediaMetadata.METADATA_KEY_TITLE)
-                ?: meta.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)).orEmpty().trim()
-            if (title.isBlank()) return
-            val artist = (meta.getString(MediaMetadata.METADATA_KEY_ARTIST)
-                ?: meta.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)).orEmpty().trim()
-            val isPlaying = isPlaybackPlaying(active.playbackState?.state)
+            updateMediaControllerCallbacks(controllers, ctx)
+            // Only actual PLAYING sessions belong in the island. Paused, stopped or stale controllers
+            // must clear their cached title so another app cannot masquerade as current media.
+            val active = controllers.firstOrNull { ctrl -> isPlaybackActive(ctrl.playbackState?.state) }
+            if (active == null) {
+                PurrsiPreferences.clearNowPlaying(ctx)
+                return
+            }
+            val meta = active.metadata
+            val title = (meta?.getString(MediaMetadata.METADATA_KEY_TITLE)
+                ?: meta?.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)).orEmpty().trim()
+            if (title.isBlank()) {
+                PurrsiPreferences.clearNowPlaying(ctx)
+                return
+            }
+            val artist = (meta?.getString(MediaMetadata.METADATA_KEY_ARTIST)
+                ?: meta?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)).orEmpty().trim()
             val appName = resolveAppLabel(ctx, active.packageName ?: "")
-            PurrsiPreferences.setNowPlaying(ctx, isPlaying, title, artist, appName)
+            PurrsiPreferences.setNowPlaying(ctx, true, title, artist, appName)
         }
     }
 
@@ -202,8 +268,8 @@ class DexNotificationListenerService : NotificationListenerService() {
         @Volatile private var instanceRef: java.lang.ref.WeakReference<DexNotificationListenerService>? = null
 
         internal fun isPlaybackPlaying(state: Int?): Boolean = state == PlaybackState.STATE_PLAYING
-        internal fun isPlaybackActive(state: Int?): Boolean =
-            state == PlaybackState.STATE_PLAYING || state == PlaybackState.STATE_BUFFERING
+        /** Paused/buffering/stopped sessions must not keep a stale "now playing" item on the island. */
+        internal fun isPlaybackActive(state: Int?): Boolean = state == PlaybackState.STATE_PLAYING
 
         /** Only transport/media-session notifications can invalidate the cached playback snapshot. */
         internal fun isMediaNotification(notification: Notification): Boolean =
