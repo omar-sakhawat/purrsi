@@ -573,7 +573,7 @@ fun DynamicIslandNotchBar(
                                     batteryPct = batteryPct, isCharging = isCharging,
                                     prayerCountdown = prayerCountdown,
                                     tasbih = tasbih,
-                                    clock = clock, nav = nav, download = download, downloadCount = downloadCount,
+                                    clock = clock, clockNowState = clockTicker, nav = nav, download = download, downloadCount = downloadCount,
                                     captions = captions, interpreterLabel = interpreterLabel,
                                     recording = recording,
                                     otp = otpNow, clipAlert = clipNow, charging = chargingNow,
@@ -614,7 +614,7 @@ fun DynamicIslandNotchBar(
                             IslandBubble(
                                 mode = secondary ?: IslandMode.IDLE,
                                 isFa = isFa, focusRemainingSecs = focusRemainingSecs,
-                                prayerCountdown = prayerCountdown, clock = clock, nav = nav,
+                                prayerCountdown = prayerCountdown, clock = clock, clockNowState = clockTicker, nav = nav,
                                 download = download, captions = captions, mediaPlaying = mediaPlaying,
                                 tasbih = tasbih, onTasbihTap = onTasbihTap,
                                 otp = otpNow, clipAlert = clipNow,
@@ -626,7 +626,7 @@ fun DynamicIslandNotchBar(
                                 IslandBubble(
                                     mode = tertiary,
                                     isFa = isFa, focusRemainingSecs = focusRemainingSecs,
-                                    prayerCountdown = prayerCountdown, clock = clock, nav = nav,
+                                    prayerCountdown = prayerCountdown, clock = clock, clockNowState = clockTicker, nav = nav,
                                     download = download, captions = captions, mediaPlaying = mediaPlaying,
                                     tasbih = tasbih, onTasbihTap = onTasbihTap,
                                     otp = otpNow, clipAlert = clipNow,
@@ -652,6 +652,7 @@ private fun IslandBubble(
     focusRemainingSecs: Int,
     prayerCountdown: com.purrsi.feature.today.DexPrayerCountdown?,
     clock: com.purrsi.feature.island.ClockState?,
+    clockNowState: androidx.compose.runtime.State<Long>,
     nav: com.purrsi.feature.island.DexNav?,
     download: com.purrsi.feature.island.DexDownload?,
     captions: com.purrsi.feature.translate.CaptionState?,
@@ -721,7 +722,7 @@ private fun IslandBubble(
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold
             )
-            IslandMode.CLOCK -> ClockBubble(clock, isFa, clockTicker)
+            IslandMode.CLOCK -> ClockBubble(clock, isFa, clockNowState)
             IslandMode.NAV -> NavArrow(nav, 17.dp)
             IslandMode.DOWNLOAD -> LiveRing(((download?.pct ?: 0).coerceAtLeast(0)) / 100f, IslandBlue, 18.dp)
             IslandMode.CAPTIONS -> Text("CC", color = IslandTeal, fontSize = 11.sp, fontWeight = FontWeight.Black)
@@ -813,6 +814,7 @@ private fun CompactIsland(
     prayerCountdown: com.purrsi.feature.today.DexPrayerCountdown? = null,
     tasbih: com.purrsi.feature.today.TasbihState? = null,
     clock: com.purrsi.feature.island.ClockState? = null,
+    clockNowState: androidx.compose.runtime.State<Long>,
     nav: com.purrsi.feature.island.DexNav? = null,
     download: com.purrsi.feature.island.DexDownload? = null,
     downloadCount: Int = 0,
@@ -859,7 +861,7 @@ private fun CompactIsland(
                 modifier = Modifier.size(22.dp).clip(CircleShape).background(IslandGreen.copy(alpha = 0.20f)),
                 contentAlignment = Alignment.Center
             ) { DexIconGrid(size = 12.dp, tint = IslandGreen) }
-            IslandMode.CLOCK -> ClockLeading(clock, clockTicker)
+            IslandMode.CLOCK -> ClockLeading(clock, clockNowState)
             IslandMode.NAV -> Box(
                 modifier = Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).background(IslandGreen.copy(alpha = 0.22f)),
                 contentAlignment = Alignment.Center
@@ -989,7 +991,7 @@ private fun CompactIsland(
                 fontWeight = FontWeight.Bold,
                 style = TextStyle(fontFamily = islandFont(isFa), textDirection = TextDirection.Content)
             )
-            IslandMode.CLOCK -> ClockTrailing(clock, isFa, clockTicker)
+            IslandMode.CLOCK -> ClockTrailing(clock, isFa, clockNowState)
             IslandMode.NAV -> if (nav?.eta.isNullOrBlank()) Box(Modifier.size(6.dp).clip(CircleShape).background(IslandGreen))
             else Text(
                 text = nav!!.eta, color = IslandGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1,
