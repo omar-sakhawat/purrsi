@@ -144,6 +144,12 @@ data class IslandSize(val widthDp: Float, val heightDp: Float) {
 
 object DexIslandModel {
 
+    /** On notchless phones, compact activities can live in the otherwise empty center of the status bar. */
+    fun useStatusBarCapsule(noDisplayCutout: Boolean, primary: IslandMode): Boolean = noDisplayCutout && when (primary) {
+        IslandMode.EXPANDED, IslandMode.EVENT, IslandMode.GAME, IslandMode.CALL -> false
+        else -> true
+    }
+
     fun primaryMode(
         expanded: Boolean,
         hasEvent: Boolean,

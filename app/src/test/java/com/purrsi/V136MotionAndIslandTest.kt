@@ -209,6 +209,16 @@ class V136MotionAndIslandTest {
     }
 
     @Test
+    fun notchlessCompactStatesStayInStatusBarButUrgentExpandedStatesKeepRoom() {
+        assertTrue(DexIslandModel.useStatusBarCapsule(true, IslandMode.MEDIA))
+        assertTrue(DexIslandModel.useStatusBarCapsule(true, IslandMode.CLOCK))
+        assertFalse(DexIslandModel.useStatusBarCapsule(true, IslandMode.CALL))
+        assertFalse(DexIslandModel.useStatusBarCapsule(true, IslandMode.EXPANDED))
+        assertFalse(DexIslandModel.useStatusBarCapsule(true, IslandMode.EVENT))
+        assertFalse(DexIslandModel.useStatusBarCapsule(false, IslandMode.MEDIA))
+    }
+
+    @Test
     fun island_sizes_growWithContent() {
         val idle = DexIslandModel.sizeFor(IslandMode.IDLE, false, false)
         val voice = DexIslandModel.sizeFor(IslandMode.LISTENING, false, false)

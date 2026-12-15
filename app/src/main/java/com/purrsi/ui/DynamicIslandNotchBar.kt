@@ -239,7 +239,9 @@ fun DynamicIslandNotchBar(
     onDismissEvent: () -> Unit = {},
     onLongPressVoice: () -> Unit = onToggleVoice,
     /** v13.7.4: the touchable part of the (fixed, full-width) window, in window pixels: pill + bubble + margin. */
-    onTouchBounds: ((android.graphics.Rect) -> Unit)? = null
+    onTouchBounds: ((android.graphics.Rect) -> Unit)? = null,
+    /** On cutout-free Android 9+ devices, keep compact activity pills inside the status-bar row. */
+    notchlessStatusBar: Boolean = false
 ) {
     val context = LocalContext.current
     val hasFocus = focusRemainingSecs > 0
@@ -309,6 +311,7 @@ fun DynamicIslandNotchBar(
         otpActive = otpNow != null,
         clipActive = clipNow != null
     )
+    val statusBarCapsule = DexIslandModel.useStatusBarCapsule(notchlessStatusBar, primary)
     // One clock ticker shared by the compact/expanded clock visuals. It runs only while a clock
     // representation is visible; countdowns tick once per second, stopwatches at 4 Hz.
     val clockTicker = rememberClockTicker(
@@ -321,7 +324,7 @@ fun DynamicIslandNotchBar(
     val screenWDp = screenConfig.screenWidthDp.toFloat().coerceAtLeast(240f)
     val screenHDp = screenConfig.screenHeightDp.toFloat().coerceAtLeast(240f)
     val fontScale = LocalDensity.current.fontScale.coerceIn(0.85f, 1.6f)
-    val maxIslandW = screenWDp - 16f
+    val maxIslandW = (screenWDp - 16f).let { if (statusBarCapsule) minOf(it, 190f) else it }
     val compactExpanded = primary == IslandMode.EXPANDED && screenHDp < 430f
     val maxIslandH = (screenHDp - 28f).coerceAtLeast(180f)
 
@@ -354,6 +357,7 @@ fun DynamicIslandNotchBar(
 
     val expandedCompactHeight = 236f + (if (hasMedia) 46f else 0f) + (if (hasFocus) 10f else 0f) + 34f * (fontScale - 1f).coerceAtLeast(0f)
     val targetH = when {
+        statusBarCapsule -> 24f // match the standard Android status-bar row; never cover the app toolbar
         // The expanded island is the only state whose content is not known ahead of time: the moment
         // card appears and disappears, media adds a row, large fonts grow everything. It uses the
         // measured height as soon as there is one, so no empty band can survive under the controls.
@@ -366,7 +370,7 @@ fun DynamicIslandNotchBar(
     // v13.7.1: the split bubble must never push the pill sideways (that was the "jerk to the left" when an event
     // arrived or the island was tapped while music/focus was running). Reserve its slot symmetrically on BOTH sides
     // so the pill stays exactly centred, and keep the slot until the bubble's exit animation has finished.
-    val wantSlots = (if (secondary != null) 1 else 0) + (if (tertiary != null) 1 else 0)
+    val wantSlots = if (statusBarCapsule) 0 else (if (secondary != null) 1 else 0) + (if (tertiary != null) 1 else 0)
     var slotHold by remember { mutableStateOf(wantSlots) }
     LaunchedEffect(wantSlots) {
         if (wantSlots > slotHold) slotHold = wantSlots else { delay(260L); slotHold = wantSlots }
@@ -598,7 +602,7 @@ fun DynamicIslandNotchBar(
 
                     // ===================== Split bubbles (2nd + 3rd activity, iOS 27 style) =====================
                     AnimatedVisibility(
-                        visible = secondary != null,
+                        visible = secondary != null && !statusBarCapsule,
                         modifier = Modifier.offset {
                             androidx.compose.ui.unit.IntOffset(
                                 ((wAnim.value / 2f + 6f + 15f) * density).roundToInt(),

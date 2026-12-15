@@ -161,6 +161,7 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
     private val softBodyState = mutableStateOf(SoftBodySnapshot())
     private val showPointerStickState = mutableStateOf(false)
     private val dynamicNotchEnabled = mutableStateOf(true)
+    private val notchlessStatusBarState = mutableStateOf(false)
     private val catInsideNotch = mutableStateOf(false)
     private val isNotchExpanded = mutableStateOf(false)
     private val gyroPhysicsEnabled = mutableStateOf(true)
@@ -1484,21 +1485,18 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
         }
     }
 
+    private fun isNoDisplayCutout(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+        PurrsiPreferences.getLastCutoutInfo(this) == "no_display_cutout"
+
     private fun computeSmartTopCapsuleY(): Int {
         val dm = resources.displayMetrics
-        val cutoutInfo = PurrsiPreferences.getLastCutoutInfo(this)
-        val resId = resources.getIdentifier("status_bar_height", "dimen", "android")
-        val statusBarPx = if (resId > 0) resources.getDimensionPixelSize(resId) else (dm.density * 24).toInt()
-        // On notchless full-screen phones (like Samsung Galaxy A80 SM-A805F with pop-up camera),
-        // sit cleanly just below the Android status bar so we never cover the clock/battery icons!
-        return if (cutoutInfo == "no_display_cutout") {
-            statusBarPx + (dm.density * 4).toInt()
-        } else {
-            (dm.density * 6).toInt()
-        }
+        // On notchless devices the compact island is constrained to the status-bar's empty center lane.
+        // Anchor it at the very top instead of below the bar, where it would cover app toolbars (e.g. Chrome URL).
+        return if (isNoDisplayCutout()) 0 else (dm.density * 6).toInt()
     }
 
     private fun setupDynamicNotchWindow() {
+        notchlessStatusBarState.value = isNoDisplayCutout()
         val overlayType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         } else {
@@ -1534,6 +1532,8 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
             setViewTreeSavedStateRegistryOwner(overlayLifecycleOwner)
             setOnApplyWindowInsetsListener { _, insets ->
                 com.purrsi.diag.DexDiagLog.captureWindowCutoutMetrics(this@NotchOverlayService, insets)
+                val noCutout = isNoDisplayCutout()
+                if (notchlessStatusBarState.value != noCutout) notchlessStatusBarState.value = noCutout
                 notchParams?.let { lp ->
                     val desiredY = computeSmartTopCapsuleY()
                     if (lp.y != desiredY && notchView != null) {
@@ -1735,7 +1735,8 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
                         isNotchExpanded.value = false
                         openCommandBarWindow()
                     },
-                    onTouchBounds = { r -> islandFrameRef?.setTouchBounds(r) }
+                    onTouchBounds = { r -> islandFrameRef?.setTouchBounds(r) },
+                    notchlessStatusBar = notchlessStatusBarState.value
                 )
             }
         }
