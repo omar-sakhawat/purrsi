@@ -3,6 +3,10 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.4.9 (`versionCode 49`)
+
+- Replaced the 5 s live-activity loop with event-driven app-visibility callbacks for foreground-only clipboard reads and deadline-based call expiry. No clipboard polling was added; stale calls now expire at their actual deadline.
+
 ## 2.4.8 (`versionCode 48`)
 
 - The pose watchdog now polls every 6 s while the pet is idle and retains its 1.5 s cadence during motion/transient poses or scale recovery, reducing idle wakeups without weakening active-pose recovery.

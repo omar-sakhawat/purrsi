@@ -80,6 +80,7 @@ import com.purrsi.ui.DynamicIslandNotchBar
 import com.purrsi.ui.FloatingPurrsiCommandBar
 import com.purrsi.ui.FloatingPurrsiPetOverlay
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.math.roundToInt
@@ -206,9 +207,19 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
             launch { la.downloads.collect { downloadsState.value = it } }
             // 2.2.0: call / OTP / clipboard / charging smart activities
             launch {
+                var expiry: Job? = null
                 com.purrsi.feature.island.v22.DexCallWatch.state.collect { c ->
                     val was = callState.value
                     callState.value = c
+                    expiry?.cancel()
+                    if (c != null) {
+                        val expiresAt = if (c.phase == com.purrsi.feature.island.v22.CallPhase.RINGING)
+                            c.sinceMs + 3 * 60_000L else c.updatedAtMs + 4 * 60 * 60_000L
+                        expiry = launch {
+                            delay((expiresAt - System.currentTimeMillis()).coerceAtLeast(0L))
+                            com.purrsi.feature.island.v22.DexCallWatch.expire()
+                        }
+                    }
                     if (c != null && was?.key != c.key) {
                         val fa = isFaState.value
                         pushIslandEvent(IslandEventKind.CALL, if (fa) "تماس ورودی" else "Incoming call", c.name)
@@ -241,23 +252,23 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
                 }
             }
             launch { com.purrsi.feature.island.v22.IslandAlertBus.charging.collect { chargingAlertState.value = it } }
-            // Expire stale calls. Clipboard access is deliberately foreground-only on Android 10+;
-            // read once when Purrsi returns to the foreground, never poll other apps' clipboard data.
+            // Clipboard reads are edge-triggered by app visibility and remain foreground-only.
+            // Call expiry is scheduled from CallState's actual deadline above; no 5 s polling loop.
             launch {
-                // Force one safe read on start when Purrsi itself is already visible; later reads are edge-triggered.
-                var wasForeground = false
-                while (isActive) {
-                    delay(5_000L)
-                    com.purrsi.feature.island.v22.DexCallWatch.expire()
-                    val foreground = com.purrsi.core.DexAppVisibility.isAppInForeground
-                    if (isScreenInteractive && foreground && !wasForeground) {
-                        runCatching {
-                            com.purrsi.feature.island.v22.IslandAlertBus.readClipboard(
-                                this@NotchOverlayService, isFaState.value
-                            )
-                        }
+                val visibilityListener: (Boolean) -> Unit = { foreground ->
+                    if (foreground && isScreenInteractive) runCatching {
+                        com.purrsi.feature.island.v22.IslandAlertBus.readClipboard(
+                            this@NotchOverlayService, isFaState.value
+                        )
                     }
-                    wasForeground = foreground
+                }
+                val appVisibility = com.purrsi.core.DexAppVisibility
+                appVisibility.addListener(visibilityListener)
+                try {
+                    if (appVisibility.isAppInForeground && isScreenInteractive) visibilityListener(true)
+                    awaitCancellation()
+                } finally {
+                    appVisibility.removeListener(visibilityListener)
                 }
             }
             launch {

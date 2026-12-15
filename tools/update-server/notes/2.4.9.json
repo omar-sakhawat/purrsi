@@ -1,0 +1,4 @@
+{
+  "fa": "حلقهٔ بیدارباش پنج‌ثانیه‌ای حذف شد؛ خواندن کلیپ‌بورد با تغییر وضعیت جلویی اپ انجام می‌شود و انقضای تماس طبق مهلت واقعی زمان‌بندی می‌شود.",
+  "en": "Removed the 5-second polling loop: clipboard reads are triggered by foreground visibility changes, and call expiry is scheduled at its actual deadline."
+}

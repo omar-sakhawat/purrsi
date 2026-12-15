@@ -39,10 +39,8 @@ data class CallState(
     val canHangup: Boolean get() = phase == CallPhase.ACTIVE && hangup != null
 
     /** Ringing notifications expire quickly; active calls remain until the source removes/ends them. */
-    fun alive(now: Long): Boolean = when (phase) {
-        CallPhase.RINGING -> now - sinceMs < 3 * 60_000L
-        CallPhase.ACTIVE -> now - updatedAtMs < 4 * 60 * 60_000L
-    }
+    fun expiresAtMs(): Long = if (phase == CallPhase.RINGING) sinceMs + 3 * 60_000L else updatedAtMs + 4 * 60 * 60_000L
+    fun alive(now: Long): Boolean = now < expiresAtMs()
 
     /** Elapsed seconds since the call started ringing, never negative. */
     fun elapsedSec(now: Long): Int = ((now - sinceMs) / 1000L).coerceAtLeast(0L).toInt()
