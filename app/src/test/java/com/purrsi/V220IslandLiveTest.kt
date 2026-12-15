@@ -132,6 +132,9 @@ class V220IslandLiveTest {
         DexCallWatch.onPostedParts("call-key", "com.android.dialer", n, "Phone", now = 5_000L)
         assertNotNull(DexCallWatch.state.value)
         assertEquals("Ali", DexCallWatch.state.value?.name)
+        // Sending the answer action must retain the snapshot until the dialer posts its active-call update.
+        assertTrue(DexCallWatch.answer(ctx()))
+        assertNotNull(DexCallWatch.state.value)
 
         // a "call ended" notification with the same key clears the ring
         val ended = Notification.Builder(ctx(), "test")

@@ -206,14 +206,16 @@ object DexCallWatch {
     }
 
     /** Answer / decline through the notification's own PendingIntent. Returns true when the intent fired. */
-    fun answer(context: Context): Boolean = fire(context, last?.answer)
+    // Keep the ringing snapshot after answering so the dialer's next active-call notification can
+    // inherit its start time; decline/end actions clear immediately because the call is leaving.
+    fun answer(context: Context): Boolean = fire(context, last?.answer, clearAfterSend = false)
     fun decline(context: Context): Boolean = fire(context, last?.decline)
     fun hangup(context: Context): Boolean = fire(context, last?.hangup)
 
-    private fun fire(context: Context, action: Notification.Action?): Boolean {
+    private fun fire(context: Context, action: Notification.Action?, clearAfterSend: Boolean = true): Boolean {
         val pi = action?.actionIntent ?: return false
         val ok = runCatching { pi.send(context, 0, null) }.isSuccess
-        if (ok) clear()
+        if (ok && clearAfterSend) clear()
         return ok
     }
 }
