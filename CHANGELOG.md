@@ -3,6 +3,10 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.5.3 (`versionCode 53`)
+
+- Fixed command precedence so spoken screen-timeout changes are not mistaken for screen-usage questions. Includes the offline timeout query and calculator from 2.5.2.
+
 ## 2.5.2 (`versionCode 52`)
 
 - Expanded offline phone-setting help: ask for the current screen timeout, or set it in natural Persian/English even when duration words appear between the screen and timeout phrase. The read-only query needs no special permission; changes still use the existing system-settings consent.

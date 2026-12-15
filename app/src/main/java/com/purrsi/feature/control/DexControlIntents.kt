@@ -61,18 +61,16 @@ object DexControlIntents {
             "نذار خاموش بشه", "نذار خاموش شود", "keep the screen on", "keep screen on", "screen stay on",
             "don't turn off", "dont turn off", "don't let the screen turn off", "stay awake"
         )
-        if (!keepScreenOn && (t.hasAny("چقدر با گوشی", "چقد با گوشی", "زمان استفاده", "مدت استفاده", "screen time", "how long did i use", "how much did i use",
+        val screenTimeoutCommand = keepScreenOn || t.hasAny("screen timeout", "screen off timeout", "زمان خاموشی صفحه",
+            "مهلت خاموشی صفحه", "مدت روشن ماندن صفحه", "مدت روشن بودن صفحه", "زمان خاموش شدن صفحه")
+        if (!screenTimeoutCommand && (t.hasAny("چقدر با گوشی", "چقد با گوشی", "زمان استفاده", "مدت استفاده", "screen time", "how long did i use", "how much did i use",
                 "چقدر اینستا", "چقدر تلگرام", "چقدر یوتیوب", "چقدر واتساپ", "چقدر تیک تاک") ||
             (t.hasAny("چقدر", "چقد", "how long") && t.hasAny("استفاده کردم", "وقت گذاشتم", "used my phone", "on my phone")))
         ) return FeatureCmd("USAGE", usageApp(t))
 
         // ---- settings
-        if (keepScreenOn || t.hasAny("زمان خاموشی صفحه", "مدت روشن ماندن صفحه", "مدت روشن بودن صفحه", "زمان خاموش شدن صفحه",
-                "صفحه خاموش نشه", "صفحه خاموش نشود", "صفحه رو خاموش نکن", "صفحه را خاموش نکن", "صفحه روشن بمونه", "صفحه روشن بماند",
-                "نذار صفحه خاموش بشه", "نذار صفحه خاموش شود", "screen timeout", "screen off timeout", "keep the screen on", "keep screen on",
-                "screen stay on", "don't turn off the screen", "dont turn off the screen",
-                "don't let the screen turn off", "prevent screen timeout", "stay awake")) {
-            val keepAwake = t.hasAny("صفحه خاموش نشه", "صفحه خاموش نشود", "صفحه رو خاموش نکن", "صفحه را خاموش نکن",
+        if (screenTimeoutCommand) {
+            val keepAwake = keepScreenOn || t.hasAny("صفحه خاموش نشه", "صفحه خاموش نشود", "صفحه رو خاموش نکن", "صفحه را خاموش نکن",
                 "صفحه روشن بمونه", "صفحه روشن بماند", "نذار صفحه خاموش بشه", "نذار صفحه خاموش شود", "keep the screen on",
                 "keep screen on", "screen stay on", "don't turn off the screen", "dont turn off the screen",
                 "don't let the screen turn off", "prevent screen timeout", "stay awake")

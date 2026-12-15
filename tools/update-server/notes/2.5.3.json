@@ -1,0 +1,4 @@
+{
+  "fa": "تشخیص فرمان تنظیم مهلت خاموشی صفحه اصلاح شد؛ با فرمان‌های زمان استفاده از گوشی اشتباه گرفته نمی‌شود. امکانات آفلاین نسخهٔ قبل هم همراه این نسخه است.",
+  "en": "Fixed screen-timeout command matching so it is not mistaken for screen-usage queries. Includes the previous offline improvements."
+}
