@@ -44,7 +44,7 @@ object DexControlIntents {
             t.hasAny("چنده", "چقدره", "چقدر است", "چند است", "چقدر", "چه مدت", "چند دقیقه", "تا کی", "how long", "what is", "what's", "current", "is my")
         ) return FeatureCmd("SCREEN_TIMEOUT_QUERY")
 
-        val askingStatus = t.hasAny("وضعیت", "روشنه", "خاموشه", "فعاله", "غیرفعاله", "چنده", "چقدره",
+        val askingStatus = t.hasAny("وضعیت", "الان", "روشنه", "خاموشه", "فعاله", "غیرفعاله", "چنده", "چقدره",
             "what is", "what's", "is my", "is it", "current", "status", "enabled", "disabled", "how bright")
         if (askingStatus) {
             if (t.hasAny("نور صفحه", "روشنایی", "brightness", "screen brightness")) return FeatureCmd("SETTING_STATUS", "BRIGHTNESS")
