@@ -3,6 +3,11 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.4.1 (`versionCode 41`)
+
+- Clock activity visuals now distinguish paused from running states, and compact timer bubbles expose a clearer screen-reader description for remaining versus elapsed time.
+- All 13 themes remain unchanged; the update only clarifies the clock indicator state.
+
 ## 2.4.0 (`versionCode 40`)
 
 - The Dynamic Island can now mirror a running timer or stopwatch from a source app's notification (including generic countdown text/chronometer notifications), alongside Purrsi's own timer.

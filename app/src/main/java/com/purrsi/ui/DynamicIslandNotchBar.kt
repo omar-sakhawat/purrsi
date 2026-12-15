@@ -1684,10 +1684,15 @@ private fun LiveRing(progress: Float, color: Color, size: Dp, content: @Composab
 private fun ClockLeading(clock: com.purrsi.feature.island.ClockState?) {
     val c = clock ?: return
     val now = rememberTickingNow(clockRunning(c), 500L)
+    val paused = if (c.showsTimer) c.timer.paused else !c.stopwatch.running
+    val marker: @Composable () -> Unit = {
+        if (paused) Text("Ⅱ", color = IslandMuted, fontSize = 10.sp, fontWeight = FontWeight.Black)
+        else DexIconClock(size = 12.dp, tint = IslandOrange)
+    }
     if (c.showsTimer) {
-        LiveRing(c.timer.progress(now), IslandOrange, 22.dp) { DexIconClock(size = 12.dp, tint = IslandOrange) }
+        LiveRing(c.timer.progress(now), IslandOrange, 22.dp, content = marker)
     } else {
-        LiveRing((c.stopwatch.elapsed(now) % 60_000L) / 60_000f, IslandOrange, 22.dp) { DexIconClock(size = 12.dp, tint = IslandOrange) }
+        LiveRing((c.stopwatch.elapsed(now) % 60_000L) / 60_000f, IslandOrange, 22.dp, content = marker)
     }
 }
 
@@ -1723,7 +1728,19 @@ private fun ClockBubble(clock: com.purrsi.feature.island.ClockState?, isFa: Bool
         if (left < 60_000L) DexBidi.num(((left + 999L) / 1000L).toInt(), isFa) + "″"
         else DexBidi.num(((left + 59_999L) / 60_000L).toInt(), isFa) + "′"
     } else DexBidi.num((c.stopwatch.elapsed(now) / 60_000L).toInt(), isFa) + "′"
-    Text(txt, color = IslandOrange, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+    val paused = if (c.showsTimer) c.timer.paused else !c.stopwatch.running
+    Text(
+        txt,
+        modifier = Modifier.semantics {
+            contentDescription = clockLabel(c, isFa) + ", " +
+                (if (c.showsTimer) (if (isFa) "زمان باقی‌مانده " else "remaining ") else (if (isFa) "زمان سپری‌شده " else "elapsed ")) +
+                DexBidi.ltr(DexBidi.num(txt, isFa))
+        },
+        color = if (paused) IslandMuted else IslandOrange,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        maxLines = 1
+    )
 }
 
 /** Maps' own turn arrow (tinted white when it is a transparent silhouette), else a glyph from the text. */
