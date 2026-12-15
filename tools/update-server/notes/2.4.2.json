@@ -1,0 +1,4 @@
+{
+  "fa": "زمان تقریبی پرشدن باتری اکنون از برآورد خود اندروید استفاده می‌کند؛ اگر سیستم برآورد معتبر نداشته باشد، زمان ساختگی نمایش داده نمی‌شود.",
+  "en": "Charging time-to-full now uses Android's own estimate; no ETA is shown when the system cannot provide a credible estimate."
+}

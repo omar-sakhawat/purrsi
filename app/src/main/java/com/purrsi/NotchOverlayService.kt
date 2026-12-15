@@ -897,9 +897,15 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
                         val pct = (level * 100) / scale
                         batteryPctState.intValue = pct
                         isChargingState.value = plugged
-                        // 2.2.0: charging ETA — the same broadcast the island already receives feeds the rate
+                        // Use Android's battery-history estimate; percent-step slopes are too coarse and can swing wildly.
+                        val etaMs = if (android.os.Build.VERSION.SDK_INT >= 28 && plugged) runCatching {
+                            (getSystemService(android.content.Context.BATTERY_SERVICE) as? BatteryManager)
+                                ?.computeChargeTimeRemaining()?.takeIf { it > 0L }
+                        }.getOrNull() else null
                         runCatching {
-                            com.purrsi.feature.island.v22.IslandAlertBus.onBattery(pct, plugged, isFaState.value)
+                            com.purrsi.feature.island.v22.IslandAlertBus.onBattery(
+                                pct, plugged, isFaState.value, etaMillis = etaMs
+                            )
                         }
                         if (plugged && pct >= 100 && !fullBatteryNotified && pastInitialSticky) {
                             fullBatteryNotified = true

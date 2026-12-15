@@ -187,22 +187,12 @@ object IslandSmartAlerts {
         h.removePrefix("www.")
     }.getOrDefault("")
 
-    /**
-     * Charging ETA: how many minutes until full, from the *measured* rate.
-     *
-     * [pct] is 0..100 and [ratePctPerHour] is the percentage the phone actually gained (the observer
-     * smooths it over a window). Below 2 %/h the reading is noise — return null instead of a fake
-     * "99 hours". Straight-line estimate, rounded up to the next 5 minutes so the number doesn't jitter.
-     */
-    fun chargingEtaMinutes(pct: Int, ratePctPerHour: Float): Int? {
-        if (pct !in 0..99) return null
-        if (!ratePctPerHour.isFinite() || ratePctPerHour < 2f) return null
-        val minutes = ((100 - pct) / ratePctPerHour * 60f).coerceIn(1f, 600f)
-        return (kotlin.math.ceil(minutes / 5f) * 5f).toInt()
-    }
-
-    fun chargingAlert(pct: Int, ratePctPerHour: Float, isFa: Boolean, now: Long): SmartAlert? {
-        val mins = chargingEtaMinutes(pct, ratePctPerHour) ?: return null
+    /** Use the OS battery estimator. If it has no credible estimate, show no ETA rather than guessing from percent steps. */
+    fun chargingAlertFromEta(pct: Int, etaMillis: Long?, isFa: Boolean, now: Long): SmartAlert? {
+        if (pct !in 1..99 || etaMillis == null || etaMillis <= 0L) return null
+        val rawMinutes = kotlin.math.ceil(etaMillis / 60_000.0).toInt()
+        if (rawMinutes !in 1..(24 * 60)) return null
+        val mins = ((rawMinutes + 4) / 5) * 5
         val label = if (mins >= 60) "${mins / 60}:%02d".format(mins % 60) else "$mins"
         return SmartAlert(
             kind = SmartAlertKind.CHARGING_ETA,

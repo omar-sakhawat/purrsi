@@ -266,18 +266,18 @@ class V220IslandLiveTest {
 
     @Test
     fun dismissedChargingEstimateDoesNotReappearForEveryPercentageChange() {
-        IslandAlertBus.onBattery(50, charging = true, isFa = false, now = 1_000L)
-        IslandAlertBus.onBattery(55, charging = true, isFa = false, now = 3_601_000L)
+        IslandAlertBus.onBattery(50, charging = true, isFa = false, etaMillis = 2 * 60 * 60_000L, now = 1_000L)
+        IslandAlertBus.onBattery(55, charging = true, isFa = false, etaMillis = 2 * 60 * 60_000L, now = 3_601_000L)
         val id = IslandAlertBus.charging.value?.id
         assertNotNull(id)
         IslandAlertBus.dismiss(id!!)
-        IslandAlertBus.onBattery(56, charging = true, isFa = false, now = 7_201_000L)
+        IslandAlertBus.onBattery(56, charging = true, isFa = false, etaMillis = 90 * 60_000L, now = 7_201_000L)
         assertNull(IslandAlertBus.charging.value)
 
         // Unplugging starts a new charge cycle; its later estimate can be surfaced again.
         IslandAlertBus.onBattery(55, charging = false, isFa = false, now = 7_202_000L)
         IslandAlertBus.onBattery(55, charging = true, isFa = false, now = 7_203_000L)
-        IslandAlertBus.onBattery(60, charging = true, isFa = false, now = 10_803_000L)
+        IslandAlertBus.onBattery(60, charging = true, isFa = false, etaMillis = 60 * 60_000L, now = 10_803_000L)
         assertNotNull(IslandAlertBus.charging.value)
         assertTrue(IslandAlertBus.charging.value!!.id != id)
     }

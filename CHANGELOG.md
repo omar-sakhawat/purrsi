@@ -3,6 +3,10 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.4.2 (`versionCode 42`)
+
+- Charging time-to-full now uses Android's battery-history estimate instead of extrapolating from coarse percentage changes, which could produce unstable or misleading ETAs. If the system has no estimate, Purrsi no longer invents one.
+
 ## 2.4.1 (`versionCode 41`)
 
 - Clock activity visuals now distinguish paused from running states, and compact timer bubbles expose a clearer screen-reader description for remaining versus elapsed time.

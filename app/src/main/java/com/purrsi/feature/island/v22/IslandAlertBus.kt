@@ -24,8 +24,8 @@ import kotlinx.coroutines.flow.asStateFlow
  *  • **Clipboard** — a link or long text copied by the user shows up while it is fresh (the system
  *    only lets a background app read the clipboard when it is in the foreground, which is exactly
  *    when the island matters; the caller handles the exception).
- *  • **Charging** — a tiny observer computes pct/hour from the battery broadcast the island already
- *    receives and publishes "full in N min" when the rate is meaningful.
+ *  • **Charging** — reads Android's battery-history time-to-full estimate when available; no percentage-slope
+ *    extrapolation is used, and unavailable estimates stay hidden rather than guessed.
  *
  * Each alert is dismissed for the rest of its cycle by [SmartAlertMemory], so the same code/link
  * never re-pops after the user swipes it away.
@@ -44,9 +44,6 @@ object IslandAlertBus {
 
     // ---------------------------------------------------------------- charging rate
 
-    private var lastPct = -1
-    private var lastAtMs = 0L
-    private var ratePctPerHour = 0f
     private var chargingSessionId: Long? = null
     private var lowBatterySessionId: Long? = null
 
@@ -118,24 +115,21 @@ object IslandAlertBus {
 
     // ---------------------------------------------------------------- charging
 
-    /**
-     * Feed every battery reading. The first reading only seeds; after that a smoothed rate is kept
-     * over the whole window, and the alert is published only when the rate is not noise.
-     */
-    fun onBattery(pct: Int, charging: Boolean, isFa: Boolean, now: Long = System.currentTimeMillis()) {
+    /** Feed a battery reading and Android's remaining-charge estimate. No percentage-slope guess is used. */
+    fun onBattery(
+        pct: Int,
+        charging: Boolean,
+        isFa: Boolean,
+        etaMillis: Long? = null,
+        now: Long = System.currentTimeMillis()
+    ) {
         if (pct !in 0..100) {
-            lastPct = -1
-            lastAtMs = 0L
-            ratePctPerHour = 0f
             chargingSessionId = null
             lowBatterySessionId = null
             _charging.value = null
             return
         }
         if (!charging) {
-            lastPct = -1
-            lastAtMs = 0L
-            ratePctPerHour = 0f
             chargingSessionId = null
             if (pct in 1..15) {
                 if (lowBatterySessionId == null) lowBatterySessionId = now
@@ -150,17 +144,7 @@ object IslandAlertBus {
         }
         lowBatterySessionId = null
         if (chargingSessionId == null) chargingSessionId = now
-        if (lastPct >= 0 && now > lastAtMs) {
-            val hours = (now - lastAtMs) / 3_600_000f
-            if (hours > 0.001f) {
-                val inst = (pct - lastPct) / hours
-                // exponential smoothing: a single noisy broadcast must not swing the estimate
-                ratePctPerHour = if (ratePctPerHour <= 0f) inst else ratePctPerHour * 0.7f + inst * 0.3f
-            }
-        }
-        lastPct = pct
-        lastAtMs = now
-        val alert = IslandSmartAlerts.chargingAlert(pct, ratePctPerHour, isFa, now)
+        val alert = IslandSmartAlerts.chargingAlertFromEta(pct, etaMillis, isFa, now)
             ?: IslandSmartAlerts.lowBatteryAlert(pct, charging, isFa, now)
         val sessionAlert = alert?.let {
             if (it.kind == com.purrsi.feature.island.SmartAlertKind.CHARGING_ETA) it.copy(id = "charge:$chargingSessionId") else it
@@ -183,9 +167,6 @@ object IslandAlertBus {
         _clip.value = null
         _charging.value = null
         memory.clear()
-        lastPct = -1
-        lastAtMs = 0L
-        ratePctPerHour = 0f
         chargingSessionId = null
         lowBatterySessionId = null
     }

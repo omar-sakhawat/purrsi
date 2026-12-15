@@ -105,33 +105,16 @@ class IslandSmartAlertsTest {
     // ------------------------------------------------------------------ charging
 
     @Test
-    fun chargingEta_is_rounded_up_to_five_minutes() {
-        // 50 % at 25 %/h → 2 h → 120 min
-        assertEquals(120, IslandSmartAlerts.chargingEtaMinutes(50, 25f))
-        // 90 % at 30 %/h → 20 min
-        assertEquals(20, IslandSmartAlerts.chargingEtaMinutes(90, 30f))
-        // 97 % at 20 %/h → 9 min → rounded to 10
-        assertEquals(10, IslandSmartAlerts.chargingEtaMinutes(97, 20f))
-    }
-
-    @Test
-    fun chargingEta_rejects_noise_and_bad_levels() {
-        assertNull(IslandSmartAlerts.chargingEtaMinutes(50, 1.9f))
-        assertNull(IslandSmartAlerts.chargingEtaMinutes(50, 0f))
-        assertNull(IslandSmartAlerts.chargingEtaMinutes(50, Float.NaN))
-        assertNull(IslandSmartAlerts.chargingEtaMinutes(50, Float.POSITIVE_INFINITY))
-        assertNull(IslandSmartAlerts.chargingEtaMinutes(100, 30f))
-        assertNull(IslandSmartAlerts.chargingEtaMinutes(0, -5f))
-        assertNull(IslandSmartAlerts.chargingEtaMinutes(-1, 30f))
-    }
-
-    @Test
-    fun chargingAlert_has_the_level_and_estimate() {
-        val a = IslandSmartAlerts.chargingAlert(50, 25f, isFa = false, now = 1L)
+    fun chargingEta_usesSystemEstimate_andRoundsUpWithoutInventingMissingValues() {
+        val a = IslandSmartAlerts.chargingAlertFromEta(50, 2 * 60 * 60_000L + 1, isFa = false, now = 1L)
         assertNotNull(a)
         assertEquals("50%", a!!.primary)
         assertTrue(a.secondary.contains("2h"))
         assertEquals(0.5f, a.progress, 0.001f)
+        assertNull(IslandSmartAlerts.chargingAlertFromEta(50, null, false, 1L))
+        assertNull(IslandSmartAlerts.chargingAlertFromEta(50, -1L, false, 1L))
+        assertNull(IslandSmartAlerts.chargingAlertFromEta(100, 5 * 60_000L, false, 1L))
+        assertNull(IslandSmartAlerts.chargingAlertFromEta(45, 25 * 60 * 60_000L, false, 1L))
     }
 
     @Test
