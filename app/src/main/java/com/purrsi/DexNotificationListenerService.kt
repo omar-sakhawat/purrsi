@@ -52,17 +52,20 @@ class DexNotificationListenerService : NotificationListenerService() {
         if (sbn == null) return
         val ctx = applicationContext ?: return
         val pkg = sbn.packageName ?: return
+        // PackageManager lookups are relatively expensive on this hot callback; resolve at most once,
+        // only if one of the consumers actually needs the user-facing app label.
+        val appLabel by lazy(LazyThreadSafetyMode.NONE) { resolveAppLabel(ctx, pkg) }
         // v14.2: messenger / incoming-call cache (memory only), driving mode & mutes
         if (pkg != ctx.packageName) runCatching { com.purrsi.feature.control.DexMessaging.onPosted(ctx, sbn) }
         // v13.12: island live activities (downloads incl. the system download manager, Google Maps navigation)
         if (pkg != ctx.packageName) {
-            runCatching { com.purrsi.feature.island.DexLiveActivities.onPosted(ctx, sbn) { resolveAppLabel(ctx, pkg) } }
+            runCatching { com.purrsi.feature.island.DexLiveActivities.onPosted(ctx, sbn) { appLabel } }
             // 2.2.0: the island's incoming-call card + one-time-code alert (memory only, nothing on disk)
-            runCatching { com.purrsi.feature.island.v22.DexCallWatch.onPosted(ctx, sbn, resolveAppLabel(ctx, pkg)) }
-            runCatching { com.purrsi.feature.island.DexExternalClock.onPosted(sbn, resolveAppLabel(ctx, pkg)) }
+            runCatching { com.purrsi.feature.island.v22.DexCallWatch.onPosted(ctx, sbn, appLabel) }
+            runCatching { com.purrsi.feature.island.DexExternalClock.onPosted(sbn, appLabel) }
             runCatching {
                 com.purrsi.feature.island.v22.IslandAlertBus.onNotification(
-                    ctx, sbn, resolveAppLabel(ctx, pkg),
+                    ctx, sbn, appLabel,
                     com.purrsi.data.PurrsiPreferences.getUiLanguage(ctx) == com.purrsi.data.UiLanguage.FA
                 )
             }
@@ -95,7 +98,7 @@ class DexNotificationListenerService : NotificationListenerService() {
                     ?: extras.getCharSequence(Notification.EXTRA_BIG_TEXT))?.toString()?.trim().orEmpty()
                 if (dt.isNotBlank() || dx.isNotBlank()) {
                     com.purrsi.feature.notifs.DexNotifDigest.record(
-                        ctx, pkg, resolveAppLabel(ctx, pkg), dt, dx, sbn.key ?: "${pkg}_${sbn.id}"
+                        ctx, pkg, appLabel, dt, dx, sbn.key ?: "${pkg}_${sbn.id}"
                     )
                 }
             }
@@ -113,7 +116,6 @@ class DexNotificationListenerService : NotificationListenerService() {
 
         if (title.isBlank() && text.isBlank()) return
 
-        val appLabel = resolveAppLabel(ctx, pkg)
         val key = sbn.key ?: "${pkg}_${sbn.id}"
 
         // 2) Cache direct RemoteInput reply action if present (Telegram, WhatsApp, SMS, Messages, etc.)

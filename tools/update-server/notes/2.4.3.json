@@ -1,0 +1,4 @@
+{
+  "fa": "بهینه‌سازی مسیر پردازش اعلان: نام نمایشی هر اپ حداکثر یک‌بار و فقط در صورت نیاز خوانده می‌شود.",
+  "en": "Optimized notification processing: each app label is resolved at most once per notification, and only when needed."
+}
