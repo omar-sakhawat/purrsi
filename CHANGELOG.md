@@ -3,6 +3,10 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.6.1 (`versionCode 55`)
+
+- Includes offline unit conversions from 2.6.0; corrected the spoken-number regression case to verify conversion from kilograms to grams.
+
 ## 2.6.0 (`versionCode 54`)
 
 - Added on-device, offline conversions for common length, mass, volume, and temperature units. Supports Persian/Arabic digits and Persian unit names as well as English, and rejects unknown units or cross-dimension conversions.

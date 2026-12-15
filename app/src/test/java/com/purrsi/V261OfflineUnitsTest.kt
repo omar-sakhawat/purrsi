@@ -7,12 +7,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class V260OfflineUnitsTest {
+class V261OfflineUnitsTest {
     @Test
     fun convertsMetricImperialAndTemperatureOffline() {
         assertEquals("3.106856", DexOfflineUnits.convert("convert 5 km to miles")?.value)
         assertEquals("3.106856", DexOfflineUnits.convert("پنج کیلومتر به مایل")?.value)
-        assertEquals("1", DexOfflineUnits.convert("five kilograms to kg")?.value)
+        assertEquals("5000", DexOfflineUnits.convert("five kilograms to grams")?.value)
         assertEquals("1", DexOfflineUnits.convert("۱۰۰۰ گرم به کیلوگرم")?.value)
         assertEquals("32", DexOfflineUnits.convert("تبدیل کن ۰ سلسیوس به فارنهایت")?.value)
         assertEquals("77", DexOfflineUnits.convert("25 degrees celsius to fahrenheit")?.value)
