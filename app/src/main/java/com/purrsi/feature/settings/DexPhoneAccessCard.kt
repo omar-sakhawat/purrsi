@@ -146,7 +146,7 @@ internal fun DexPhoneAccessCard(isFa: Boolean) {
         PhoneAccessSwitchRow(
             title = t("کنترل تنظیمات گوشی", "Phone settings control"),
             subtitle = t(
-                "«نور صفحه رو کم کن»، «صفحه تا ۱۰ دقیقه خاموش نشه»، «چرخش خودکار خاموش»، «مزاحم نشوید رو روشن کن»، «گوشی رو سایلنت کن»، «وای‌فای»، «امروز چقدر با گوشی کار کردم؟»",
+                "«نور صفحه رو کم کن»، «صفحه تا ۱۰ دقیقه خاموش نشه»، «مهلت خاموشی صفحه چقدره؟»، «چرخش خودکار خاموش»، «مزاحم نشوید رو روشن کن»، «گوشی رو سایلنت کن»، «وای‌فای»، «امروز چقدر با گوشی کار کردم؟»",
                 "\"Lower the brightness\", \"keep the screen on for 10 minutes\", \"auto-rotate off\", \"Do Not Disturb on\", \"silence the phone\", \"Wi-Fi\", \"how long did I use my phone today?\""
             ),
             checked = settings,

@@ -7,7 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class V250OfflineMathTest {
+class V252OfflineMathTest {
     @Test
     fun arithmeticAndPercentWorkInPersianAndEnglish() {
         assertEquals("14", DexOfflineMath.calculate("calculate 2 + 3 * 4"))

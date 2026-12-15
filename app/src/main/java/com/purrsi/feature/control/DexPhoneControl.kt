@@ -63,7 +63,7 @@ object DexPhoneControl {
 
     /** Executor tags handled here. */
     val CMDS = setOf(
-        "NAV", "TAP", "SCROLL", "TYPE", "READ_SCREEN", "BRIGHTNESS", "SCREEN_TIMEOUT", "ROTATION", "DND", "RINGER", "RING_VOLUME", "PANEL", "USAGE",
+        "NAV", "TAP", "SCROLL", "TYPE", "READ_SCREEN", "BRIGHTNESS", "SCREEN_TIMEOUT", "SCREEN_TIMEOUT_QUERY", "ROTATION", "DND", "RINGER", "RING_VOLUME", "PANEL", "USAGE",
         "CALL", "SMS", "READ_SMS", "CALENDAR", "WHERE",
         // v14.2
         "REPLY", "READ_MSGS", "NOTIF", "DRIVE",
@@ -83,7 +83,7 @@ object DexPhoneControl {
 
     fun groupOf(cmd: String): PhoneGroup = when (cmd) {
         "NAV", "TAP", "SCROLL", "TYPE", "READ_SCREEN" -> PhoneGroup.VOICE
-        "BRIGHTNESS", "SCREEN_TIMEOUT", "ROTATION", "DND", "RINGER", "RING_VOLUME", "PANEL", "USAGE" -> PhoneGroup.SETTINGS
+        "BRIGHTNESS", "SCREEN_TIMEOUT", "SCREEN_TIMEOUT_QUERY", "ROTATION", "DND", "RINGER", "RING_VOLUME", "PANEL", "USAGE" -> PhoneGroup.SETTINGS
         "REPLY", "READ_MSGS", "NOTIF", "DRIVE" -> PhoneGroup.MESSAGING
         "CALL_CTRL", "CALL_LOG", "CONTACT_NUM", "CONTACT_SAVE" -> PhoneGroup.CALLS
         "SHARE", "LAST_PHOTO", "PHOTOS", "CLIP", "DOWNLOADS", "CAMERA" -> PhoneGroup.MEDIA
@@ -294,6 +294,7 @@ object DexPhoneControl {
                     ?: t(c, "متن صفحه در دسترس نیست.", "Screen text is unavailable.")
                 "BRIGHTNESS" -> brightness(c, payload.trim().uppercase())
                 "SCREEN_TIMEOUT" -> screenTimeout(c, payload.trim().toLongOrNull() ?: 30 * 60_000L)
+                "SCREEN_TIMEOUT_QUERY" -> screenTimeoutStatus(c)
                 "ROTATION" -> rotation(c, payload.trim().uppercase() != "OFF")
                 "DND" -> dnd(c, payload.trim().uppercase() != "OFF")
                 "RINGER" -> ringer(c, payload.trim().uppercase())
@@ -450,6 +451,30 @@ object DexPhoneControl {
         val pct = brightnessTarget(how, cur)
         Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, (pct * 255 / 100).coerceIn(3, 255))
         return t(c, "نور صفحه ${faNum(c, pct)}٪", "Brightness $pct%")
+    }
+
+    /** Read the current idle timeout locally; no write-settings permission is needed for this query. */
+    private fun screenTimeoutStatus(c: Context): String {
+        val actual = runCatching { Settings.System.getLong(c.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT) }.getOrNull()
+            ?: return t(c, "مهلت خاموشی صفحه خوانده نشد.", "Couldn't read the screen timeout.")
+        val isFa = PurrsiPreferences.isPersian(c)
+        val roundedSeconds = ((actual.coerceAtLeast(0L) + 999L) / 1_000L).toInt()
+        val value = when {
+            roundedSeconds < 60 -> if (isFa) "${faNum(c, roundedSeconds)} ثانیه" else "$roundedSeconds seconds"
+            roundedSeconds < 3_600 -> {
+                val mins = (roundedSeconds + 59) / 60
+                if (isFa) "${faNum(c, mins)} دقیقه" else "$mins minutes"
+            }
+            else -> {
+                val mins = (roundedSeconds + 59) / 60
+                val h = mins / 60
+                val m = mins % 60
+                if (isFa) "${faNum(c, h)} ساعت${if (m > 0) " و ${faNum(c, m)} دقیقه" else ""}"
+                else "${h}h${if (m > 0) " ${m}m" else ""}"
+            }
+        }
+        return if (isFa) "اگر با گوشی کار نکنی، صفحه بعد از $value خاموش می‌شود."
+        else "After $value of inactivity, the screen turns off."
     }
 
     /**

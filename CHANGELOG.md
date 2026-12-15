@@ -3,6 +3,11 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.5.2 (`versionCode 52`)
+
+- Expanded offline phone-setting help: ask for the current screen timeout, or set it in natural Persian/English even when duration words appear between the screen and timeout phrase. The read-only query needs no special permission; changes still use the existing system-settings consent.
+- Includes the deterministic offline calculator for arithmetic and percentage questions in Persian and English, with parentheses, common spoken operator words, and Persian/Arabic numerals. Ambiguous text and division by zero fall back safely.
+
 ## 2.5.1 (`versionCode 51`)
 
 - Added a deterministic offline calculator for arithmetic and percentage questions in Persian and English. Supports parentheses, the four basic operations, common spoken operator words, and Persian/Arabic numerals; ambiguous text and division by zero fall back safely.

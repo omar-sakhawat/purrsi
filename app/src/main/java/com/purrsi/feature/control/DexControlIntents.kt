@@ -39,6 +39,11 @@ object DexControlIntents {
         // ---- v14.2: messengers, call control, gallery, calendar write, places, notifications, extras, agent
         DexMoreIntents.parse(t, raw)?.let { return it }
 
+        // Read-only timeout query comes before the broad "screen time" usage matcher below.
+        if (t.hasAny("screen timeout", "screen off timeout", "زمان خاموشی صفحه", "مهلت خاموشی صفحه", "مدت روشن ماندن صفحه") &&
+            t.hasAny("چنده", "چقدره", "چقدر است", "چند است", "چقدر", "چه مدت", "چند دقیقه", "تا کی", "how long", "what is", "what's", "current", "is my")
+        ) return FeatureCmd("SCREEN_TIMEOUT_QUERY")
+
         // ---- calls / sms / calendar / location / usage (checked first: they carry names that could collide)
         callTarget(t)?.let { return FeatureCmd("CALL", it) }
         smsParts(t)?.let { (who, body) -> return FeatureCmd("SMS", "$who|$body") }
@@ -51,13 +56,18 @@ object DexControlIntents {
         if (t.hasAny("من کجام", "من کجا هستم", "الان کجام", "الان کجا هستم", "کجا هستم", "موقعیت من", "موقعیتم", "آدرس من کجاست",
                 "where am i", "my location", "my current location")
         ) return FeatureCmd("WHERE")
-        if (t.hasAny("چقدر با گوشی", "چقد با گوشی", "زمان استفاده", "مدت استفاده", "screen time", "how long did i use", "how much did i use",
+        val keepScreenOn = t.hasAny("صفحه", "screen") && t.hasAny(
+            "خاموش نشه", "خاموش نشود", "رو خاموش نکن", "را خاموش نکن", "روشن بمونه", "روشن بماند",
+            "نذار خاموش بشه", "نذار خاموش شود", "keep the screen on", "keep screen on", "screen stay on",
+            "don't turn off", "dont turn off", "don't let the screen turn off", "stay awake"
+        )
+        if (!keepScreenOn && (t.hasAny("چقدر با گوشی", "چقد با گوشی", "زمان استفاده", "مدت استفاده", "screen time", "how long did i use", "how much did i use",
                 "چقدر اینستا", "چقدر تلگرام", "چقدر یوتیوب", "چقدر واتساپ", "چقدر تیک تاک") ||
-            (t.hasAny("چقدر", "چقد", "how long") && t.hasAny("استفاده کردم", "وقت گذاشتم", "used my phone", "on my phone"))
+            (t.hasAny("چقدر", "چقد", "how long") && t.hasAny("استفاده کردم", "وقت گذاشتم", "used my phone", "on my phone")))
         ) return FeatureCmd("USAGE", usageApp(t))
 
         // ---- settings
-        if (t.hasAny("زمان خاموشی صفحه", "مدت روشن ماندن صفحه", "مدت روشن بودن صفحه", "زمان خاموش شدن صفحه",
+        if (keepScreenOn || t.hasAny("زمان خاموشی صفحه", "مدت روشن ماندن صفحه", "مدت روشن بودن صفحه", "زمان خاموش شدن صفحه",
                 "صفحه خاموش نشه", "صفحه خاموش نشود", "صفحه رو خاموش نکن", "صفحه را خاموش نکن", "صفحه روشن بمونه", "صفحه روشن بماند",
                 "نذار صفحه خاموش بشه", "نذار صفحه خاموش شود", "screen timeout", "screen off timeout", "keep the screen on", "keep screen on",
                 "screen stay on", "don't turn off the screen", "dont turn off the screen",
