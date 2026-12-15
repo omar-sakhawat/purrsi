@@ -78,7 +78,7 @@ object DexOfflineTranslate {
                 val floor = start + maxChars / 2
                 var boundary = -1
                 for (i in end - 1 downTo floor) {
-                    if (text[i] in charArrayOf('.', '!', '?', '؟', '۔', '。', '\\n')) { boundary = i + 1; break }
+                    if (text[i] in charArrayOf('.', '!', '?', '؟', '۔', '。', '\n')) { boundary = i + 1; break }
                 }
                 if (boundary < 0) {
                     for (i in end - 1 downTo floor) {
