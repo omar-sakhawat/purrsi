@@ -18,6 +18,21 @@ object DexOfflineUnits {
         add(Unit("ft", "length", 0.3048), "ft", "foot", "feet", "فوت")
         add(Unit("mi", "length", 1_609.344), "mi", "mile", "miles", "مایل")
 
+        add(Unit("m²", "area"), "m2", "m²", "sq m", "sqm", "square meter", "square meters", "متر مربع")
+        add(Unit("km²", "area", 1_000_000.0), "km2", "km²", "sq km", "square kilometer", "square kilometers", "کیلومتر مربع")
+        add(Unit("ft²", "area", 0.09290304), "ft2", "ft²", "sq ft", "square foot", "square feet", "فوت مربع")
+        add(Unit("acre", "area", 4_046.8564224), "acre", "acres", "ایکر")
+
+        add(Unit("m/s", "speed"), "m/s", "mps", "meters per second", "meter per second", "متر بر ثانیه", "متر در ثانیه")
+        add(Unit("km/h", "speed", 1.0 / 3.6), "km/h", "kph", "kmh", "kilometers per hour", "kilometres per hour", "کیلومتر بر ساعت", "کیلومتر در ساعت")
+        add(Unit("mph", "speed", 0.44704), "mph", "miles per hour", "mile per hour")
+        add(Unit("kn", "speed", 0.514444444444), "kn", "knot", "knots")
+
+        add(Unit("s", "time"), "s", "sec", "second", "seconds", "ثانیه")
+        add(Unit("min", "time", 60.0), "min", "mins", "minute", "minutes", "دقیقه", "دقیقه‌ای")
+        add(Unit("h", "time", 3_600.0), "h", "hr", "hour", "hours", "ساعت")
+        add(Unit("day", "time", 86_400.0), "day", "days", "روز")
+
         add(Unit("mg", "mass", 0.000001), "mg", "milligram", "milligrams", "میلی گرم", "میلی‌گرم")
         add(Unit("g", "mass", 0.001), "g", "gram", "grams", "گرم")
         add(Unit("kg", "mass"), "kg", "kilogram", "kilograms", "کیلو", "کیلوگرم")

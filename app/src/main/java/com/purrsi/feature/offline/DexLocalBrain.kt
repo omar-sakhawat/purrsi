@@ -602,9 +602,9 @@ object DexLocalBrain {
         val isFa = isFa(c, raw)
         if (raw.isBlank()) return LocalReply(ActionParseResult(DexOfflinePhrases.NOT_HEARD.text(isFa)), LocalIntent.NONE, DexOfflinePhrases.NOT_HEARD)
         val help = if (isFa) {
-            DexOfflinePhrases.OFFLINE.fa + " مثلاً بگو: «۱۲ ضربدر ۴ چند میشه؟»، «۲۵ درصد از ۴۰۰»، «۵ کیلومتر به مایل»، «تایمر ۱۰ دقیقه»، «ساعت چنده؟»، «اذان مغرب کی است؟» یا «چراغ‌قوه رو روشن کن»."
+            DexOfflinePhrases.OFFLINE.fa + " مثلاً بگو: «۱۲ ضربدر ۴ چند میشه؟»، «۲۵ درصد از ۴۰۰»، «۵ کیلومتر به مایل»، «چرخش خودکار روشنه؟»، «تایمر ۱۰ دقیقه»، «ساعت چنده؟»، «اذان مغرب کی است؟» یا «چراغ‌قوه رو روشن کن»."
         } else {
-            DexOfflinePhrases.OFFLINE.en + " Try: \"12 times 4\", \"25 percent of 400\", \"5 km to miles\", \"timer 10 minutes\", \"what time is it\", \"when is Maghrib\" or \"flashlight on\"."
+            DexOfflinePhrases.OFFLINE.en + " Try: \"12 times 4\", \"25 percent of 400\", \"5 km to miles\", \"is auto-rotate on?\", \"timer 10 minutes\", \"what time is it\", \"when is Maghrib\" or \"flashlight on\"."
         }
         return LocalReply(ActionParseResult(help, if (isFa) "آفلاین" else "Offline"), LocalIntent.HELP, DexOfflinePhrases.OFFLINE)
     }

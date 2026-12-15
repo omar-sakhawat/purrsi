@@ -63,7 +63,7 @@ object DexPhoneControl {
 
     /** Executor tags handled here. */
     val CMDS = setOf(
-        "NAV", "TAP", "SCROLL", "TYPE", "READ_SCREEN", "BRIGHTNESS", "SCREEN_TIMEOUT", "SCREEN_TIMEOUT_QUERY", "ROTATION", "DND", "RINGER", "RING_VOLUME", "PANEL", "USAGE",
+        "NAV", "TAP", "SCROLL", "TYPE", "READ_SCREEN", "BRIGHTNESS", "SCREEN_TIMEOUT", "SCREEN_TIMEOUT_QUERY", "SETTING_STATUS", "ROTATION", "DND", "RINGER", "RING_VOLUME", "PANEL", "USAGE",
         "CALL", "SMS", "READ_SMS", "CALENDAR", "WHERE",
         // v14.2
         "REPLY", "READ_MSGS", "NOTIF", "DRIVE",
@@ -83,7 +83,7 @@ object DexPhoneControl {
 
     fun groupOf(cmd: String): PhoneGroup = when (cmd) {
         "NAV", "TAP", "SCROLL", "TYPE", "READ_SCREEN" -> PhoneGroup.VOICE
-        "BRIGHTNESS", "SCREEN_TIMEOUT", "SCREEN_TIMEOUT_QUERY", "ROTATION", "DND", "RINGER", "RING_VOLUME", "PANEL", "USAGE" -> PhoneGroup.SETTINGS
+        "BRIGHTNESS", "SCREEN_TIMEOUT", "SCREEN_TIMEOUT_QUERY", "SETTING_STATUS", "ROTATION", "DND", "RINGER", "RING_VOLUME", "PANEL", "USAGE" -> PhoneGroup.SETTINGS
         "REPLY", "READ_MSGS", "NOTIF", "DRIVE" -> PhoneGroup.MESSAGING
         "CALL_CTRL", "CALL_LOG", "CONTACT_NUM", "CONTACT_SAVE" -> PhoneGroup.CALLS
         "SHARE", "LAST_PHOTO", "PHOTOS", "CLIP", "DOWNLOADS", "CAMERA" -> PhoneGroup.MEDIA
@@ -295,6 +295,7 @@ object DexPhoneControl {
                 "BRIGHTNESS" -> brightness(c, payload.trim().uppercase())
                 "SCREEN_TIMEOUT" -> screenTimeout(c, payload.trim().toLongOrNull() ?: 30 * 60_000L)
                 "SCREEN_TIMEOUT_QUERY" -> screenTimeoutStatus(c)
+                "SETTING_STATUS" -> settingStatus(c, payload.trim().uppercase())
                 "ROTATION" -> rotation(c, payload.trim().uppercase() != "OFF")
                 "DND" -> dnd(c, payload.trim().uppercase() != "OFF")
                 "RINGER" -> ringer(c, payload.trim().uppercase())
@@ -453,7 +454,43 @@ object DexPhoneControl {
         return t(c, "نور صفحه ${faNum(c, pct)}٪", "Brightness $pct%")
     }
 
-    /** Read the current idle timeout locally; no write-settings permission is needed for this query. */
+    /** Read phone-setting state locally. No write-setting permission is needed for these queries. */
+    private fun settingStatus(c: Context, key: String): String = when (key) {
+        "BRIGHTNESS" -> {
+            val cr = c.contentResolver
+            val raw = runCatching { Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS, 128) }.getOrDefault(128)
+            val pct = (raw.coerceIn(0, 255) * 100 / 255).coerceIn(0, 100)
+            val automatic = runCatching { Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE) == Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC }.getOrDefault(false)
+            if (PurrsiPreferences.isPersian(c)) {
+                "روشنایی صفحه حدود ${faNum(c, pct)}٪ است${if (automatic) " و روی حالت خودکار است" else ""}."
+            } else "Screen brightness is about $pct%${if (automatic) " (automatic)" else ""}."
+        }
+        "ROTATION" -> {
+            val on = runCatching { Settings.System.getInt(c.contentResolver, Settings.System.ACCELEROMETER_ROTATION) == 1 }.getOrDefault(false)
+            t(c, if (on) "چرخش خودکار روشن است." else "چرخش خودکار خاموش است.", if (on) "Auto-rotate is on." else "Auto-rotate is off.")
+        }
+        "DND" -> {
+            val filter = runCatching { c.getSystemService(NotificationManager::class.java).currentInterruptionFilter }.getOrNull()
+                ?: return t(c, "وضعیت مزاحم نشوید خوانده نشد.", "Couldn't read Do Not Disturb status.")
+            if (filter !in setOf(NotificationManager.INTERRUPTION_FILTER_ALL, NotificationManager.INTERRUPTION_FILTER_PRIORITY,
+                    NotificationManager.INTERRUPTION_FILTER_ALARMS, NotificationManager.INTERRUPTION_FILTER_NONE)) {
+                return t(c, "وضعیت مزاحم نشوید در دسترس نیست.", "Do Not Disturb status is unavailable.")
+            }
+            val on = filter != NotificationManager.INTERRUPTION_FILTER_ALL
+            t(c, if (on) "مزاحم نشوید روشن است." else "مزاحم نشوید خاموش است.", if (on) "Do Not Disturb is on." else "Do Not Disturb is off.")
+        }
+        "RINGER" -> {
+            val mode = runCatching { c.getSystemService(AudioManager::class.java).ringerMode }.getOrDefault(AudioManager.RINGER_MODE_NORMAL)
+            when (mode) {
+                AudioManager.RINGER_MODE_SILENT -> t(c, "حالت زنگ بی‌صدا است.", "Ringer is silent.")
+                AudioManager.RINGER_MODE_VIBRATE -> t(c, "حالت زنگ روی لرزش است.", "Ringer is set to vibrate.")
+                else -> t(c, "حالت زنگ عادی است.", "Ringer is in normal mode.")
+            }
+        }
+        else -> t(c, "این وضعیت پشتیبانی نمی‌شود.", "This status isn't supported.")
+    }
+
+    /** Read the current idle timeout locally; no write-setting permission is needed for this query. */
     private fun screenTimeoutStatus(c: Context): String {
         val actual = runCatching { Settings.System.getLong(c.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT) }.getOrNull()
             ?: return t(c, "مهلت خاموشی صفحه خوانده نشد.", "Couldn't read the screen timeout.")

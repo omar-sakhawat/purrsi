@@ -3,6 +3,11 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.7.0 (`versionCode 56`)
+
+- Bundled offline metric/imperial conversions with new area, speed, and time units plus spoken number words.
+- Added offline, read-only status checks for screen brightness/auto-brightness, auto-rotate, Do Not Disturb, and ringer mode. These queries require no new permission; existing explicit settings changes remain permission-gated.
+
 ## 2.6.1 (`versionCode 55`)
 
 - Includes offline unit conversions from 2.6.0; corrected the spoken-number regression case to verify conversion from kilograms to grams.

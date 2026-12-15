@@ -44,6 +44,15 @@ object DexControlIntents {
             t.hasAny("چنده", "چقدره", "چقدر است", "چند است", "چقدر", "چه مدت", "چند دقیقه", "تا کی", "how long", "what is", "what's", "current", "is my")
         ) return FeatureCmd("SCREEN_TIMEOUT_QUERY")
 
+        val askingStatus = t.hasAny("وضعیت", "روشنه", "خاموشه", "فعاله", "غیرفعاله", "چنده", "چقدره",
+            "what is", "what's", "is my", "is it", "current", "status", "enabled", "disabled", "how bright")
+        if (askingStatus) {
+            if (t.hasAny("نور صفحه", "روشنایی", "brightness", "screen brightness")) return FeatureCmd("SETTING_STATUS", "BRIGHTNESS")
+            if (t.hasAny("چرخش خودکار", "چرخش صفحه", "auto rotate", "autorotate")) return FeatureCmd("SETTING_STATUS", "ROTATION")
+            if (t.hasAny("مزاحم نشوید", "مزاحم نشو", "do not disturb", "dnd")) return FeatureCmd("SETTING_STATUS", "DND")
+            if (t.hasAny("سایلنت", "حالت بی صدا", "ringer", "silent mode", "phone silent", "گوشی بی صدا")) return FeatureCmd("SETTING_STATUS", "RINGER")
+        }
+
         // ---- calls / sms / calendar / location / usage (checked first: they carry names that could collide)
         callTarget(t)?.let { return FeatureCmd("CALL", it) }
         smsParts(t)?.let { (who, body) -> return FeatureCmd("SMS", "$who|$body") }
