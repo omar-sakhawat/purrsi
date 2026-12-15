@@ -1,0 +1,4 @@
+{
+  "fa": "بیدارباش ناظر وضعیت گربه در حالت بیکار از هر ۱٫۵ به هر ۶ ثانیه کاهش یافت؛ هنگام حرکت یا حالت گذرا همچنان سریع بررسی می‌شود.",
+  "en": "The idle pose watchdog now checks every 6 seconds instead of 1.5 seconds; it keeps the faster cadence during movement and transient poses."
+}

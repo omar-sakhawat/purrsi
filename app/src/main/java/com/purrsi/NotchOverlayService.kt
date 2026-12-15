@@ -3246,7 +3246,11 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
         poseWatchdogJob?.cancel()
         poseWatchdogJob = lifecycleScope.launch {
             while (isActive) {
-                delay(1500L)
+                // Idle overlays do not need a 1.5 s safety poll. Keep the short cadence only while
+                // a transient/motion pose or a non-unit warp scale actually needs supervision.
+                val idleForWatchdog = currentPose.value == PurrsiPose.IDLE &&
+                    warpScaleState.floatValue == 1f && !isUserDragging
+                delay(if (idleForWatchdog) 6_000L else 1_500L)
                 val p = currentPose.value
                 val motionDriven = walkInProgress || motionRoutineJob?.isActive == true
                 val driven = motionDriven || isUserDragging || poseResetJob?.isActive == true
