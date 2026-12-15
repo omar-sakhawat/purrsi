@@ -84,14 +84,37 @@ object DexRoutines {
 
     private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+    private fun readStored(c: Context): String {
+        val p = prefs(c)
+        val stored = p.getString(KEY, null).orEmpty()
+        if (stored.isBlank()) return "[]"
+        if (com.purrsi.data.DexSecretBox.isSealed(stored)) {
+            val plain = com.purrsi.data.DexSecretBox.open(stored)
+            if (plain.isNotBlank()) return plain
+            p.edit().remove(KEY).apply() // a lost key or corrupt ciphertext must never become a routine
+            return "[]"
+        }
+        // Older releases stored routine payloads as plain JSON, including typed text. Migrate once,
+        // and fail closed if the Keystore cannot protect it rather than retaining personal content.
+        val sealed = com.purrsi.data.DexSecretBox.seal(stored)
+        if (com.purrsi.data.DexSecretBox.isSealed(sealed)) {
+            p.edit().putString(KEY, sealed).apply()
+            return stored
+        }
+        p.edit().remove(KEY).apply()
+        return "[]"
+    }
+
     fun all(c: Context): List<Routine> = runCatching {
-        val arr = JSONArray(prefs(c).getString(KEY, "[]"))
+        val arr = JSONArray(readStored(c))
         (0 until arr.length()).map { i -> fromJson(arr.getJSONObject(i)) }
     }.getOrDefault(emptyList())
 
     private fun write(c: Context, list: List<Routine>) {
         val arr = JSONArray(); list.forEach { arr.put(toJson(it)) }
-        prefs(c).edit().putString(KEY, arr.toString()).apply()
+        val sealed = com.purrsi.data.DexSecretBox.seal(arr.toString())
+        if (!com.purrsi.data.DexSecretBox.isSealed(sealed)) return
+        prefs(c).edit().putString(KEY, sealed).apply()
     }
 
     fun toJson(r: Routine): JSONObject = JSONObject().put("t", r.template).put("d", r.done).put("u", r.uses).put("f", r.fails).put("at", r.at)

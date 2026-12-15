@@ -5,9 +5,11 @@ import androidx.test.core.app.ApplicationProvider
 import com.purrsi.feature.control.DexAgent
 import com.purrsi.feature.control.DexMedia
 import com.purrsi.feature.control.DexMessaging
+import com.purrsi.data.DexSecretBox
 import com.purrsi.feature.control.DexRoutines
 import com.purrsi.feature.control.DexWaLinks
 import com.purrsi.live.GeminiChatClient
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -79,22 +81,39 @@ class V1428AgentFastTest {
 
     @Test
     fun routineMemoryRoundTrip() {
-        DexRoutines.clear(ctx)
-        val steps = listOf(DexRoutines.RStep("open", text = "Clock"), DexRoutines.RStep("tap", "Alarm", "button", "tab_alarm", "com.sec.android.app.clockpackage"))
-        DexRoutines.save(ctx, "Open the Clock app and show the Alarm tab", steps, "Alarm tab is open")
-        val hit = DexRoutines.find(ctx, "open the clock app and show the alarm tab")
-        assertNotNull(hit)
-        assertEquals(2, hit!!.first.steps.size)
-        assertEquals("tab_alarm", hit.first.steps[1].vid)
-        DexRoutines.used(ctx, hit.first.template)
-        assertEquals(1, DexRoutines.all(ctx).first().uses)
-        // two misses in a row → forgotten (it is learned again next time)
-        DexRoutines.failed(ctx, hit.first.template)
-        assertEquals(1, DexRoutines.count(ctx))
-        DexRoutines.failed(ctx, hit.first.template)
-        assertEquals(0, DexRoutines.count(ctx))
-        DexRoutines.save(ctx, "x", emptyList(), "")
-        assertEquals(0, DexRoutines.count(ctx))
+        TestSecretBox.install()
+        try {
+            DexRoutines.clear(ctx)
+            val legacy = JSONArray().put(JSONObject().put("t", "Open legacy routine").put("d", "Done").put("u", 0).put("f", 0).put("at", 1)
+                .put("s", JSONArray().put(JSONObject().put("a", "type").put("x", "private message text"))))
+            val store = ctx.getSharedPreferences("purr_agent_routines", Context.MODE_PRIVATE)
+            store.edit().putString("routines_v1", legacy.toString()).commit()
+            assertEquals("Open legacy routine", DexRoutines.all(ctx).single().template)
+            assertTrue(DexSecretBox.isSealed(store.getString("routines_v1", "")))
+            assertFalse(store.getString("routines_v1", "").orEmpty().contains("private message text"))
+            DexRoutines.clear(ctx)
+            val steps = listOf(DexRoutines.RStep("open", text = "Clock"), DexRoutines.RStep("tap", "Alarm", "button", "tab_alarm", "com.sec.android.app.clockpackage"))
+            DexRoutines.save(ctx, "Open the Clock app and show the Alarm tab", steps, "Alarm tab is open")
+            val raw = ctx.getSharedPreferences("purr_agent_routines", Context.MODE_PRIVATE).getString("routines_v1", "").orEmpty()
+            assertTrue(DexSecretBox.isSealed(raw))
+            assertFalse(raw.contains("Clock"))
+            val hit = DexRoutines.find(ctx, "open the clock app and show the alarm tab")
+            assertNotNull(hit)
+            assertEquals(2, hit!!.first.steps.size)
+            assertEquals("tab_alarm", hit.first.steps[1].vid)
+            DexRoutines.used(ctx, hit.first.template)
+            assertEquals(1, DexRoutines.all(ctx).first().uses)
+            // two misses in a row → forgotten (it is learned again next time)
+            DexRoutines.failed(ctx, hit.first.template)
+            assertEquals(1, DexRoutines.count(ctx))
+            DexRoutines.failed(ctx, hit.first.template)
+            assertEquals(0, DexRoutines.count(ctx))
+            DexRoutines.save(ctx, "x", emptyList(), "")
+            assertEquals(0, DexRoutines.count(ctx))
+        } finally {
+            DexRoutines.clear(ctx)
+            DexSecretBox.keyProviderForTests = null
+        }
     }
 
     @Test
