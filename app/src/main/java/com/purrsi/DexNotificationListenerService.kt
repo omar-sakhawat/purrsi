@@ -75,19 +75,8 @@ class DexNotificationListenerService : NotificationListenerService() {
         val isMediaNotif = notif.category == Notification.CATEGORY_TRANSPORT ||
             extras?.containsKey(Notification.EXTRA_MEDIA_SESSION) == true
         if (isMediaNotif) {
-            val title = extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
-            val artist = (extras?.getCharSequence(Notification.EXTRA_TEXT)
-                ?: extras?.getCharSequence(Notification.EXTRA_SUB_TEXT))?.toString()?.trim().orEmpty()
-            val appLabel = resolveAppLabel(ctx, pkg)
-            if (title.isNotBlank()) {
-                PurrsiPreferences.setNowPlaying(
-                    context = ctx,
-                    isPlaying = true,
-                    title = title,
-                    artist = artist,
-                    appName = appLabel
-                )
-            }
+            // MediaSession playback state is authoritative. Notification reposts also happen on pause,
+            // buffering and metadata changes; treating every repost as PLAYING caused false live state.
             refreshActiveMediaSessions(ctx)
             return
         }
@@ -187,8 +176,7 @@ class DexNotificationListenerService : NotificationListenerService() {
             val cn = ComponentName(ctx, DexNotificationListenerService::class.java)
             val controllers = msm.getActiveSessions(cn)
             val active = controllers.firstOrNull { ctrl ->
-                val st = ctrl.playbackState?.state
-                st == PlaybackState.STATE_PLAYING || st == PlaybackState.STATE_BUFFERING
+                isPlaybackActive(ctrl.playbackState?.state)
             } ?: controllers.firstOrNull()
 
             if (active == null) return
@@ -198,7 +186,7 @@ class DexNotificationListenerService : NotificationListenerService() {
             if (title.isBlank()) return
             val artist = (meta.getString(MediaMetadata.METADATA_KEY_ARTIST)
                 ?: meta.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)).orEmpty().trim()
-            val isPlaying = active.playbackState?.state == PlaybackState.STATE_PLAYING
+            val isPlaying = isPlaybackPlaying(active.playbackState?.state)
             val appName = resolveAppLabel(ctx, active.packageName ?: "")
             PurrsiPreferences.setNowPlaying(ctx, isPlaying, title, artist, appName)
         }
@@ -211,6 +199,10 @@ class DexNotificationListenerService : NotificationListenerService() {
 
     companion object {
         @Volatile private var instanceRef: java.lang.ref.WeakReference<DexNotificationListenerService>? = null
+
+        internal fun isPlaybackPlaying(state: Int?): Boolean = state == PlaybackState.STATE_PLAYING
+        internal fun isPlaybackActive(state: Int?): Boolean =
+            state == PlaybackState.STATE_PLAYING || state == PlaybackState.STATE_BUFFERING
 
         /** v14.2 — the connected listener (to clear / snooze notifications), or null when access is off. */
         fun instance(): DexNotificationListenerService? = instanceRef?.get()

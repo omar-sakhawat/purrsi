@@ -55,7 +55,7 @@ data class CallState(
         private val MUTE_WORDS = listOf("mute", "بی‌صدا", "ساکت")
         private val ACTIVE_HINTS = listOf("ongoing call", "in call", "call in progress", "تماس فعال", "در حال مکالمه", "تماس در جریان")
         private val GENERIC = listOf("incoming", "call", "تماس", "ورودی", "calling")
-        private val MISSED = listOf("missed", "canceled", "cancelled", "ended", "declined", "from", "تماس از دست", "لغو شد")
+        private val MISSED = listOf("missed call", "missed", "canceled", "cancelled", "ended", "declined", "تماس از دست", "از دست رفت", "لغو شد")
 
         /** True when the notification is a ringing call: a full-screen call, or a call with an answer/decline action. */
         fun isRinging(n: Notification): Boolean {

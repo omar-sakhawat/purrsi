@@ -1,0 +1,4 @@
+{
+  "fa": "رفع چند ایراد پیدا‌شده در بازبینی: وضعیت پخش رسانه از MediaSession خوانده می‌شود؛ کارت‌های OTP و کلیپ‌بورد پس از زمان مشخص منقضی می‌شوند؛ هشدارهای ردشده با به‌روزرسانی عادی دوباره ظاهر نمی‌شوند؛ تشخیص تماس از دست‌رفته دقیق‌تر شد؛ و زمان شارژ در برابر دادهٔ نامعتبر مقاوم شد.",
+  "en": "Fixed several audit findings: MediaSession now drives playback state; OTP and clipboard cards expire on time; dismissed OTP/battery alerts stay dismissed through routine updates; missed-call detection is narrower; and charging ETA rejects non-finite rates."
+}

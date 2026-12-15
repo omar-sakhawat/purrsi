@@ -47,6 +47,8 @@ object IslandAlertBus {
     private var lastPct = -1
     private var lastAtMs = 0L
     private var ratePctPerHour = 0f
+    private var chargingSessionId: Long? = null
+    private var lowBatterySessionId: Long? = null
 
     // ---------------------------------------------------------------- notifications
 
@@ -63,7 +65,9 @@ object IslandAlertBus {
             ?: ex.getCharSequence(android.app.Notification.EXTRA_TEXT))?.toString()?.trim().orEmpty()
         if (title.isBlank() && text.isBlank()) return
         val now = System.currentTimeMillis()
-        val alert = IslandSmartAlerts.otpAlert(title, text, appLabel, isFa, now) ?: return
+        val alert = IslandSmartAlerts.otpAlert(
+            title, text, appLabel, isFa, now, sourceId = sbn.key ?: "${sbn.packageName}:${sbn.id}"
+        ) ?: return
         if (memory.isDismissed(alert.id)) return
         _otp.value = alert
     }
@@ -105,6 +109,13 @@ object IslandAlertBus {
     fun clearClip() { _clip.value = null }
     fun clearOtp() { _otp.value = null }
 
+    /** Clear only the exact transient alert whose expiry job fired; never erase a newer replacement. */
+    fun expireTransient(id: String, atMs: Long) {
+        if (id.isBlank()) return
+        if (_otp.value?.let { it.id == id && it.atMs == atMs } == true) _otp.value = null
+        if (_clip.value?.let { it.id == id && it.atMs == atMs } == true) _clip.value = null
+    }
+
     // ---------------------------------------------------------------- charging
 
     /**
@@ -116,6 +127,8 @@ object IslandAlertBus {
             lastPct = -1
             lastAtMs = 0L
             ratePctPerHour = 0f
+            chargingSessionId = null
+            lowBatterySessionId = null
             _charging.value = null
             return
         }
@@ -123,10 +136,20 @@ object IslandAlertBus {
             lastPct = -1
             lastAtMs = 0L
             ratePctPerHour = 0f
-            val lowBattery = IslandSmartAlerts.lowBatteryAlert(pct, charging = false, isFa = isFa, now = now)
-            _charging.value = lowBattery?.takeIf { !memory.isDismissed(it.id) }
+            chargingSessionId = null
+            if (pct in 1..15) {
+                if (lowBatterySessionId == null) lowBatterySessionId = now
+                val lowBattery = IslandSmartAlerts.lowBatteryAlert(pct, charging = false, isFa = isFa, now = now)
+                    ?.copy(id = "lowbat:$lowBatterySessionId")
+                _charging.value = lowBattery?.takeIf { !memory.isDismissed(it.id) }
+            } else {
+                lowBatterySessionId = null
+                _charging.value = null
+            }
             return
         }
+        lowBatterySessionId = null
+        if (chargingSessionId == null) chargingSessionId = now
         if (lastPct >= 0 && now > lastAtMs) {
             val hours = (now - lastAtMs) / 3_600_000f
             if (hours > 0.001f) {
@@ -139,7 +162,10 @@ object IslandAlertBus {
         lastAtMs = now
         val alert = IslandSmartAlerts.chargingAlert(pct, ratePctPerHour, isFa, now)
             ?: IslandSmartAlerts.lowBatteryAlert(pct, charging, isFa, now)
-        _charging.value = alert?.takeIf { !memory.isDismissed(it.id) }
+        val sessionAlert = alert?.let {
+            if (it.kind == com.purrsi.feature.island.SmartAlertKind.CHARGING_ETA) it.copy(id = "charge:$chargingSessionId") else it
+        }
+        _charging.value = sessionAlert?.takeIf { !memory.isDismissed(it.id) }
     }
 
     // ---------------------------------------------------------------- dismiss
@@ -160,6 +186,8 @@ object IslandAlertBus {
         lastPct = -1
         lastAtMs = 0L
         ratePctPerHour = 0f
+        chargingSessionId = null
+        lowBatterySessionId = null
     }
 
     /** Tests only — reset the smoothing state between cases. */

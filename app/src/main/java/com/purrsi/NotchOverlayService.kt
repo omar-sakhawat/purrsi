@@ -213,13 +213,36 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
                     }
                 }
             }
-            launch { com.purrsi.feature.island.v22.IslandAlertBus.otp.collect { otpAlertState.value = it } }
-            launch { com.purrsi.feature.island.v22.IslandAlertBus.clip.collect { clipAlertState.value = it } }
+            launch {
+                var expiry: Job? = null
+                com.purrsi.feature.island.v22.IslandAlertBus.otp.collect { alert ->
+                    otpAlertState.value = alert
+                    expiry?.cancel()
+                    if (alert != null) expiry = launch {
+                        val hold = com.purrsi.feature.island.SmartAlertKind.OTP.holdMs
+                        delay((alert.atMs + hold - System.currentTimeMillis()).coerceAtLeast(0L))
+                        com.purrsi.feature.island.v22.IslandAlertBus.expireTransient(alert.id, alert.atMs)
+                    }
+                }
+            }
+            launch {
+                var expiry: Job? = null
+                com.purrsi.feature.island.v22.IslandAlertBus.clip.collect { alert ->
+                    clipAlertState.value = alert
+                    expiry?.cancel()
+                    if (alert != null) expiry = launch {
+                        val hold = com.purrsi.feature.island.SmartAlertKind.CLIP.holdMs
+                        delay((alert.atMs + hold - System.currentTimeMillis()).coerceAtLeast(0L))
+                        com.purrsi.feature.island.v22.IslandAlertBus.expireTransient(alert.id, alert.atMs)
+                    }
+                }
+            }
             launch { com.purrsi.feature.island.v22.IslandAlertBus.charging.collect { chargingAlertState.value = it } }
             // Expire stale calls. Clipboard access is deliberately foreground-only on Android 10+;
             // read once when Purrsi returns to the foreground, never poll other apps' clipboard data.
             launch {
-                var wasForeground = com.purrsi.core.DexAppVisibility.isAppInForeground
+                // Force one safe read on start when Purrsi itself is already visible; later reads are edge-triggered.
+                var wasForeground = false
                 while (isActive) {
                     delay(5_000L)
                     com.purrsi.feature.island.v22.DexCallWatch.expire()

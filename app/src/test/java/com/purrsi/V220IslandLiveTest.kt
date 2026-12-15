@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.PendingIntent
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
+import com.purrsi.DexNotificationListenerService
 import com.purrsi.feature.island.IslandSmartAlerts
 import com.purrsi.feature.island.SmartAlertKind
 import com.purrsi.feature.island.v22.CallState
@@ -105,6 +106,11 @@ class V220IslandLiveTest {
         assertFalse(state.canAnswer)
         assertFalse(state.canDecline)
         assertTrue(state.canHangup)
+
+        // The caller label "From Ali" must not be mistaken for a missed-call marker.
+        val withFromName = callNotification("From Ali", listOf("Mute", "End"))
+        assertFalse(CallState.isMissedCall(withFromName))
+        assertTrue(CallState.isActiveCall(withFromName))
     }
 
     @Test
@@ -227,12 +233,49 @@ class V220IslandLiveTest {
         IslandAlertBus.onBattery(12, charging = false, isFa = true, now = 10_000L)
         assertEquals(SmartAlertKind.LOW_BATTERY, IslandAlertBus.charging.value?.kind)
         assertEquals("12%", IslandAlertBus.charging.value?.primary)
+        val dismissedId = IslandAlertBus.charging.value!!.id
+        IslandAlertBus.dismiss(dismissedId)
+        IslandAlertBus.onBattery(11, charging = false, isFa = true, now = 10_500L)
+        assertNull(IslandAlertBus.charging.value) // percentage changes do not resurrect a dismissed warning
 
         IslandAlertBus.onBattery(16, charging = false, isFa = true, now = 11_000L)
         assertNull(IslandAlertBus.charging.value)
+        IslandAlertBus.onBattery(12, charging = false, isFa = true, now = 12_000L)
+        assertNotNull(IslandAlertBus.charging.value) // a new low-battery episode may notify again
+        assertTrue(IslandAlertBus.charging.value!!.id != dismissedId)
 
-        IslandAlertBus.onBattery(12, charging = true, isFa = true, now = 12_000L)
+        IslandAlertBus.onBattery(12, charging = true, isFa = true, now = 13_000L)
         assertNull(IslandAlertBus.charging.value) // no measured rate yet; not a low-battery warning while plugged
+    }
+
+    @Test
+    fun transientClipboardAlertsExpireAndOldExpiryCannotClearReplacement() {
+        IslandAlertBus.refreshClipboardText("This copied paragraph is long enough to appear as a clipboard alert number one.", false)
+        val first = IslandAlertBus.clip.value!!
+        IslandAlertBus.refreshClipboardText("This copied paragraph is long enough to appear as a clipboard alert number two.", false)
+        val second = IslandAlertBus.clip.value!!
+        IslandAlertBus.expireTransient(first.id, first.atMs)
+        assertEquals(second.id, IslandAlertBus.clip.value?.id)
+        IslandAlertBus.expireTransient(second.id, second.atMs)
+        assertNull(IslandAlertBus.clip.value)
+    }
+
+    @Test
+    fun dismissedChargingEstimateDoesNotReappearForEveryPercentageChange() {
+        IslandAlertBus.onBattery(50, charging = true, isFa = false, now = 1_000L)
+        IslandAlertBus.onBattery(55, charging = true, isFa = false, now = 3_601_000L)
+        val id = IslandAlertBus.charging.value?.id
+        assertNotNull(id)
+        IslandAlertBus.dismiss(id!!)
+        IslandAlertBus.onBattery(56, charging = true, isFa = false, now = 7_201_000L)
+        assertNull(IslandAlertBus.charging.value)
+
+        // Unplugging starts a new charge cycle; its later estimate can be surfaced again.
+        IslandAlertBus.onBattery(55, charging = false, isFa = false, now = 7_202_000L)
+        IslandAlertBus.onBattery(55, charging = true, isFa = false, now = 7_203_000L)
+        IslandAlertBus.onBattery(60, charging = true, isFa = false, now = 10_803_000L)
+        assertNotNull(IslandAlertBus.charging.value)
+        assertTrue(IslandAlertBus.charging.value!!.id != id)
     }
 
     @Test
@@ -243,6 +286,14 @@ class V220IslandLiveTest {
         }
         assertTrue(IslandAlertBus.isSensitiveClip(description))
         assertFalse(IslandAlertBus.isSensitiveClip(android.content.ClipDescription("plain", arrayOf("text/plain"))))
+    }
+
+    @Test
+    fun mediaNotificationStateDoesNotConfusePausedWithPlaying() {
+        assertTrue(DexNotificationListenerService.isPlaybackPlaying(android.media.session.PlaybackState.STATE_PLAYING))
+        assertFalse(DexNotificationListenerService.isPlaybackPlaying(android.media.session.PlaybackState.STATE_PAUSED))
+        assertTrue(DexNotificationListenerService.isPlaybackActive(android.media.session.PlaybackState.STATE_BUFFERING))
+        assertFalse(DexNotificationListenerService.isPlaybackActive(android.media.session.PlaybackState.STATE_STOPPED))
     }
 
     @Test

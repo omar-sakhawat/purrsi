@@ -46,6 +46,15 @@ class IslandSmartAlertsTest {
     }
 
     @Test
+    fun otpDismissIdentity_isStableForNotificationUpdates_butChangesForANewNotification() {
+        val first = IslandSmartAlerts.otpAlert("SMS", "Your code is 123456", "SMS", false, 1_000L, "notif-key")!!
+        val updated = IslandSmartAlerts.otpAlert("SMS", "Your code is 123456", "SMS", false, 9_000L, "notif-key")!!
+        val next = IslandSmartAlerts.otpAlert("SMS", "Your code is 123456", "SMS", false, 9_000L, "new-notif-key")!!
+        assertEquals(first.id, updated.id)
+        assertFalse(first.id == next.id)
+    }
+
+    @Test
     fun otp_alert_has_copy_tap_and_dismiss_long_press() {
         val a = IslandSmartAlerts.otpAlert("Google", "G-482913 is your Google verification code.", "Google", isFa = false, now = 1_000L)
         assertNotNull(a)
@@ -97,6 +106,8 @@ class IslandSmartAlertsTest {
     fun chargingEta_rejects_noise_and_bad_levels() {
         assertNull(IslandSmartAlerts.chargingEtaMinutes(50, 1.9f))
         assertNull(IslandSmartAlerts.chargingEtaMinutes(50, 0f))
+        assertNull(IslandSmartAlerts.chargingEtaMinutes(50, Float.NaN))
+        assertNull(IslandSmartAlerts.chargingEtaMinutes(50, Float.POSITIVE_INFINITY))
         assertNull(IslandSmartAlerts.chargingEtaMinutes(100, 30f))
         assertNull(IslandSmartAlerts.chargingEtaMinutes(0, -5f))
         assertNull(IslandSmartAlerts.chargingEtaMinutes(-1, 30f))

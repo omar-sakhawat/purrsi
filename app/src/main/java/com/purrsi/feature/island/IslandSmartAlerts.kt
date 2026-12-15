@@ -127,16 +127,19 @@ object IslandSmartAlerts {
     }
 
     /** True when the message is a code message for an *otp* and the code itself was found. */
-    fun otpAlert(title: String, text: String, from: String, isFa: Boolean, now: Long): SmartAlert? {
+    fun otpAlert(
+        title: String, text: String, from: String, isFa: Boolean, now: Long, sourceId: String? = null
+    ): SmartAlert? {
         val code = otpFrom(title, text) ?: return null
         val who = from.trim().take(24)
+        val identity = sourceId?.takeIf { it.isNotBlank() } ?: "${who.ifBlank { "sender" }}:${now / 1000}"
         return SmartAlert(
             kind = SmartAlertKind.OTP,
             primary = code,
             secondary = if (isFa) (if (who.isNotEmpty()) "کد از $who" else "کد تأیید") else (if (who.isNotEmpty()) "Code from $who" else "Verification code"),
             tap = SmartTap.COPY_OTP,
             longPress = SmartLongPress.DISMISS,
-            id = "otp:$code:${now / 1000}",
+            id = "otp:$identity:$code",
             atMs = now
         )
     }
@@ -189,7 +192,7 @@ object IslandSmartAlerts {
      */
     fun chargingEtaMinutes(pct: Int, ratePctPerHour: Float): Int? {
         if (pct !in 0..99) return null
-        if (ratePctPerHour < 2f) return null
+        if (!ratePctPerHour.isFinite() || ratePctPerHour < 2f) return null
         val minutes = ((100 - pct) / ratePctPerHour * 60f).coerceIn(1f, 600f)
         return (kotlin.math.ceil(minutes / 5f) * 5f).toInt()
     }

@@ -3,6 +3,16 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.3.1 (`versionCode 39`)
+
+Source audit found and fixed several interaction bugs:
+
+- A MediaStyle notification repost on pause/buffer no longer forces the island into a false playing state; MediaSession playback state is authoritative.
+- OTP and clipboard cards now expire at their intended 45/30-second limits; stale expiry jobs cannot clear a newer alert.
+- Dismissing an OTP or battery alert no longer lets routine notification/percentage updates immediately resurrect the same alert. A new source notification or a new low-battery/charging cycle can alert again.
+- A caller label containing “from” is no longer misclassified as a missed call.
+- Charging ETA input rejects NaN and infinite rates instead of emitting invalid output.
+
 ## 2.3.0 (`versionCode 38`)
 
 - Incoming-call cards now transition to an active-call card when the same call notification exposes a hang-up action (or an explicit in-call state).
