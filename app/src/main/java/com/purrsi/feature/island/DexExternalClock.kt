@@ -160,17 +160,17 @@ object DexExternalClock {
     fun toggle(context: Context): Boolean {
         val a = _activity.value ?: return false
         val action = if (a.paused) a.resumeAction else a.pauseAction
-        return sendOrOpen(context, action?.actionIntent, a.openAction)
+        return sendOrOpen(action?.actionIntent, a.openAction)
     }
 
     fun stop(context: Context): Boolean {
         val a = _activity.value ?: return false
-        return sendOrOpen(context, a.stopAction?.actionIntent, a.openAction)
+        return sendOrOpen(a.stopAction?.actionIntent, a.openAction)
     }
 
-    private fun sendOrOpen(context: Context, action: android.app.PendingIntent?, fallback: android.app.PendingIntent?): Boolean {
+    private fun sendOrOpen(action: android.app.PendingIntent?, fallback: android.app.PendingIntent?): Boolean {
         val pi = action ?: fallback ?: return false
-        return runCatching { pi.send(context); true }.getOrDefault(false)
+        return runCatching { pi.send(); true }.getOrDefault(false)
     }
 
     private fun parseTimeMs(text: String): Long {
