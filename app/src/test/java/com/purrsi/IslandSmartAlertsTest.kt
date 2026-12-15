@@ -65,6 +65,18 @@ class IslandSmartAlertsTest {
         assertTrue(a.secondary.contains("Google"))
     }
 
+    @Test
+    fun otp_digits_are_masked_on_keyguard_but_remain_available_for_explicit_copy() {
+        val secret = IslandSmartAlerts.otpAlert("Google", "Your verification code is 482913", "Google", false, 1_000L)!!
+        val visible = IslandSmartAlerts.otpForDisplay(secret, keyguardLocked = false)
+        val locked = IslandSmartAlerts.otpForDisplay(secret, keyguardLocked = true)
+        assertEquals("482913", visible?.primary)
+        assertEquals("••••", locked?.primary)
+        assertEquals(secret.id, locked?.id)
+        assertEquals(secret.tap, locked?.tap)
+        assertEquals("482913", secret.primary)
+    }
+
     // ------------------------------------------------------------------ clipboard
 
     @Test

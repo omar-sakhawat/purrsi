@@ -1629,7 +1629,10 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
                         val ok = com.purrsi.feature.island.v22.DexCallWatch.hangup(this@NotchOverlayService)
                         if (!ok) pushIslandEvent(IslandEventKind.INFO, if (isFaState.value) "پایان تماس ممکن نشد" else "Couldn't end call")
                     },
-                    otp = otpAlertState.value,
+                    otp = com.purrsi.feature.island.IslandSmartAlerts.otpForDisplay(
+                        otpAlertState.value,
+                        (getSystemService(android.content.Context.KEYGUARD_SERVICE) as? android.app.KeyguardManager)?.isKeyguardLocked == true
+                    ),
                     onOtpCopy = {
                         hapticTick()
                         val code = otpAlertState.value?.primary.orEmpty()
@@ -1644,7 +1647,7 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
                                 }
                                 cm?.setPrimaryClip(clip)
                             }
-                            pushIslandEvent(IslandEventKind.OTP, if (isFaState.value) "کد کپی شد" else "Code copied", code)
+                            pushIslandEvent(IslandEventKind.OTP, if (isFaState.value) "کد کپی شد" else "Code copied")
                             com.purrsi.feature.island.v22.IslandAlertBus.dismiss(otpAlertState.value?.id.orEmpty())
                         }
                     },

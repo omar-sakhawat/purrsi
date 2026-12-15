@@ -66,6 +66,10 @@ object IslandSmartAlerts {
     private val OTP_HINTS = listOf("code", "otp", "کد", "رمز", "تأیید", "تایید", "ورود", "verification", "verificaton")
     private val OTP_HINTS_FA = listOf("کد", "رمز", "تأیید", "تایید")
 
+    /** Hide the secret digits while the keyguard is showing; tapping Copy still uses the in-memory code. */
+    fun otpForDisplay(alert: SmartAlert?, keyguardLocked: Boolean): SmartAlert? =
+        if (keyguardLocked && alert?.kind == SmartAlertKind.OTP) alert.copy(primary = "••••") else alert
+
     /**
      * Pull an OTP out of a notification's title + text.
      *
