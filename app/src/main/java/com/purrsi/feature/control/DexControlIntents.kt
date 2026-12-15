@@ -57,6 +57,30 @@ object DexControlIntents {
         ) return FeatureCmd("USAGE", usageApp(t))
 
         // ---- settings
+        if (t.hasAny("زمان خاموشی صفحه", "مدت روشن ماندن صفحه", "مدت روشن بودن صفحه", "زمان خاموش شدن صفحه",
+                "صفحه خاموش نشه", "صفحه خاموش نشود", "صفحه رو خاموش نکن", "صفحه را خاموش نکن", "صفحه روشن بمونه", "صفحه روشن بماند",
+                "نذار صفحه خاموش بشه", "نذار صفحه خاموش شود", "screen timeout", "screen off timeout", "keep the screen on", "keep screen on",
+                "screen stay on", "don't turn off the screen", "dont turn off the screen",
+                "don't let the screen turn off", "prevent screen timeout", "stay awake")) {
+            val keepAwake = t.hasAny("صفحه خاموش نشه", "صفحه خاموش نشود", "صفحه رو خاموش نکن", "صفحه را خاموش نکن",
+                "صفحه روشن بمونه", "صفحه روشن بماند", "نذار صفحه خاموش بشه", "نذار صفحه خاموش شود", "keep the screen on",
+                "keep screen on", "screen stay on", "don't turn off the screen", "dont turn off the screen",
+                "don't let the screen turn off", "prevent screen timeout", "stay awake")
+            val durationMs = Regex("(\\d{1,3})\\s*(?:ثانیه|ثانیه ای|second|seconds|sec|دقیقه|دقیقه ای|دقیقه‌ای|minute|minutes|min|ساعت|ساعته|hour|hours|hr)")
+                .find(t)?.let { m ->
+                    val n = m.groupValues[1].toLongOrNull() ?: return@let null
+                    val unit = m.value.dropWhile { it.isDigit() || it.isWhitespace() }
+                    when {
+                        unit.startsWith("ثانیه") || unit.startsWith("second") || unit.startsWith("sec") -> n * 1_000L
+                        unit.startsWith("ساعت") || unit.startsWith("hour") || unit.startsWith("hr") -> n * 3_600_000L
+                        else -> n * 60_000L
+                    }
+                }?.coerceIn(15_000L, 2 * 60 * 60_000L)
+            if (durationMs == null && !keepAwake) return null // a bare question about the setting must not change it
+            // No "keep awake forever": when the user asks not to let the screen turn off, choose a bounded,
+            // conventional 30-minute timeout and say so explicitly in the result.
+            return FeatureCmd("SCREEN_TIMEOUT", (durationMs ?: 30 * 60_000L).toString())
+        }
         if (t.hasAny("نور صفحه", "روشنایی", "brightness")) {
             val n = Regex("(\\d{1,3})").find(t)?.groupValues?.get(1)?.toIntOrNull()
             val p = when {

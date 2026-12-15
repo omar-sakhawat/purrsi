@@ -63,7 +63,7 @@ object DexPhoneControl {
 
     /** Executor tags handled here. */
     val CMDS = setOf(
-        "NAV", "TAP", "SCROLL", "TYPE", "READ_SCREEN", "BRIGHTNESS", "ROTATION", "DND", "RINGER", "RING_VOLUME", "PANEL", "USAGE",
+        "NAV", "TAP", "SCROLL", "TYPE", "READ_SCREEN", "BRIGHTNESS", "SCREEN_TIMEOUT", "ROTATION", "DND", "RINGER", "RING_VOLUME", "PANEL", "USAGE",
         "CALL", "SMS", "READ_SMS", "CALENDAR", "WHERE",
         // v14.2
         "REPLY", "READ_MSGS", "NOTIF", "DRIVE",
@@ -83,7 +83,7 @@ object DexPhoneControl {
 
     fun groupOf(cmd: String): PhoneGroup = when (cmd) {
         "NAV", "TAP", "SCROLL", "TYPE", "READ_SCREEN" -> PhoneGroup.VOICE
-        "BRIGHTNESS", "ROTATION", "DND", "RINGER", "RING_VOLUME", "PANEL", "USAGE" -> PhoneGroup.SETTINGS
+        "BRIGHTNESS", "SCREEN_TIMEOUT", "ROTATION", "DND", "RINGER", "RING_VOLUME", "PANEL", "USAGE" -> PhoneGroup.SETTINGS
         "REPLY", "READ_MSGS", "NOTIF", "DRIVE" -> PhoneGroup.MESSAGING
         "CALL_CTRL", "CALL_LOG", "CONTACT_NUM", "CONTACT_SAVE" -> PhoneGroup.CALLS
         "SHARE", "LAST_PHOTO", "PHOTOS", "CLIP", "DOWNLOADS", "CAMERA" -> PhoneGroup.MEDIA
@@ -293,6 +293,7 @@ object DexPhoneControl {
                 "READ_SCREEN" -> screenTextOrNull(c)?.take(3_000)
                     ?: t(c, "متن صفحه در دسترس نیست.", "Screen text is unavailable.")
                 "BRIGHTNESS" -> brightness(c, payload.trim().uppercase())
+                "SCREEN_TIMEOUT" -> screenTimeout(c, payload.trim().toLongOrNull() ?: 30 * 60_000L)
                 "ROTATION" -> rotation(c, payload.trim().uppercase() != "OFF")
                 "DND" -> dnd(c, payload.trim().uppercase() != "OFF")
                 "RINGER" -> ringer(c, payload.trim().uppercase())
@@ -449,6 +450,31 @@ object DexPhoneControl {
         val pct = brightnessTarget(how, cur)
         Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, (pct * 255 / 100).coerceIn(3, 255))
         return t(c, "نور صفحه ${faNum(c, pct)}٪", "Brightness $pct%")
+    }
+
+    /**
+     * Set Android's system idle timeout (not gaze detection). The platform/device policy may cap the request,
+     * so always report the value read back from Settings rather than promising the requested one.
+     */
+    private fun screenTimeout(c: Context, requestedMs: Long): String {
+        writeSettingsOrHelp(c)?.let { return it }
+        val cr = c.contentResolver
+        val target = requestedMs.coerceIn(15_000L, 2 * 60 * 60_000L)
+        val wrote = runCatching { Settings.System.putLong(cr, Settings.System.SCREEN_OFF_TIMEOUT, target) }.getOrDefault(false)
+        if (!wrote) return t(c, "تنظیم مهلت خاموشی صفحه انجام نشد.", "Could not change the screen timeout.")
+        val actual = runCatching { Settings.System.getLong(cr, Settings.System.SCREEN_OFF_TIMEOUT) }.getOrDefault(target)
+        val mins = ((actual + 59_999L) / 60_000L).coerceAtLeast(1L)
+        val value = when {
+            actual < 60_000L -> if (PurrsiPreferences.isPersian(c)) "${faNum(c, ((actual + 999L) / 1_000L).toInt())} ثانیه" else "${(actual + 999L) / 1_000L}s"
+            mins >= 60L -> "${mins / 60}h${if (mins % 60L != 0L) " ${mins % 60}m" else ""}"
+            else -> "${mins}m"
+        }
+        return if (mins == 30L && requestedMs == 30 * 60_000L) {
+            t(c, "مهلت خاموشی صفحه روی ۳۰ دقیقه تنظیم شد؛ تشخیص نگاه پشتیبانی نمی‌شود.",
+                "Screen timeout set to 30 minutes; gaze detection isn't available.")
+        } else {
+            t(c, "مهلت خاموشی صفحه روی $value تنظیم شد.", "Screen timeout set to $value.")
+        }
     }
 
     /** Target brightness in percent for UP / DOWN / MAX / MIN / "40" (pure, unit-tested). */

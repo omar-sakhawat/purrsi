@@ -119,7 +119,7 @@ When the user asks you to perform a phone action, remember a personal fact, star
 - Open phone dialer: [ACTION:DIAL:PhoneNumber]
 - Phone navigation (Purrsi's accessibility helper): [ACTION:NAV:BACK], [ACTION:NAV:HOME], [ACTION:NAV:RECENTS], [ACTION:NAV:NOTIFICATIONS], [ACTION:NAV:QUICK_SETTINGS], [ACTION:NAV:LOCK], [ACTION:NAV:SCREENSHOT]
 - Tap a button / item visible on the screen by its label: [ACTION:TAP:label]; scroll: [ACTION:SCROLL:DOWN] or [ACTION:SCROLL:UP]; type into the focused text box: [ACTION:TYPE:text]
-- Screen brightness: [ACTION:BRIGHTNESS:UP], [ACTION:BRIGHTNESS:DOWN], [ACTION:BRIGHTNESS:MAX], [ACTION:BRIGHTNESS:MIN], [ACTION:BRIGHTNESS:AUTO] or a percent [ACTION:BRIGHTNESS:40]; auto-rotate: [ACTION:ROTATION:ON] / [ACTION:ROTATION:OFF]
+- Screen brightness: [ACTION:BRIGHTNESS:UP], [ACTION:BRIGHTNESS:DOWN], [ACTION:BRIGHTNESS:MAX], [ACTION:BRIGHTNESS:MIN], [ACTION:BRIGHTNESS:AUTO] or a percent [ACTION:BRIGHTNESS:40]; screen idle timeout: [ACTION:SCREEN_TIMEOUT:600000] (milliseconds, e.g. 10 minutes; bounded 15 sec–2 hours); auto-rotate: [ACTION:ROTATION:ON] / [ACTION:ROTATION:OFF]
 - Do Not Disturb: [ACTION:DND:ON] / [ACTION:DND:OFF]; ringer: [ACTION:RINGER:SILENT], [ACTION:RINGER:VIBRATE], [ACTION:RINGER:NORMAL]; ring volume: [ACTION:RING_VOLUME:UP] / [ACTION:RING_VOLUME:DOWN]
 - Quick switch panels: [ACTION:PANEL:WIFI], [ACTION:PANEL:BLUETOOTH], [ACTION:PANEL:INTERNET]; today's screen time: [ACTION:USAGE:] or for one app [ACTION:USAGE:instagram]
 - Call a contact or number: [ACTION:CALL:name or number]; text someone: [ACTION:SMS:name or number|message] (the phone asks the user to confirm before sending); read the latest texts: [ACTION:READ_SMS]; calendar: [ACTION:CALENDAR:TODAY] / [ACTION:CALENDAR:TOMORROW]; where am I: [ACTION:WHERE] (for these four the phone adds the real answer under your reply — just say you're checking)
@@ -496,9 +496,9 @@ Only output an [ACTION:...] tag when genuinely appropriate!
         decl("scroll_screen", "Scroll the current screen.", JSONObject().put("direction", strProp("DOWN or UP")), listOf("direction"))
         decl("type_text", "Type text into the focused text box on the phone.", JSONObject().put("text", strProp("Text to type")), listOf("text"))
         decl("read_screen_text", "Read the text currently visible on the phone screen (no screenshot needed). Use it to answer questions about what is on screen, and FIRST whenever the user says \"this\" about another app («اینو خلاصه کن / ترجمه کن / توضیح بده», \"summarize this page\").")
-        decl("phone_setting", "Change a phone setting: BRIGHTNESS (UP, DOWN, MAX, MIN, AUTO or 0-100), ROTATION (ON/OFF), DND (ON/OFF), " +
+        decl("phone_setting", "Change a phone setting: BRIGHTNESS (UP, DOWN, MAX, MIN, AUTO or 0-100), SCREEN_TIMEOUT (milliseconds; 15,000 to 7,200,000), ROTATION (ON/OFF), DND (ON/OFF), " +
             "RINGER (SILENT, VIBRATE, NORMAL), RING_VOLUME (UP/DOWN), PANEL (WIFI, BLUETOOTH, INTERNET).",
-            JSONObject().put("setting", strProp("BRIGHTNESS, ROTATION, DND, RINGER, RING_VOLUME or PANEL")).put("value", strProp("The value")),
+            JSONObject().put("setting", strProp("BRIGHTNESS, SCREEN_TIMEOUT, ROTATION, DND, RINGER, RING_VOLUME or PANEL")).put("value", strProp("The value; screen timeout is milliseconds")),
             listOf("setting", "value"))
         decl("screen_time", "How long the user used the phone today (optionally one app).", JSONObject().put("app", strProp("Optional app name, e.g. instagram")))
         decl("call_contact", "Phone call a contact by name or a phone number.", JSONObject().put("who", strProp("Contact name or number")), listOf("who"))
@@ -980,7 +980,7 @@ Only output an [ACTION:...] tag when genuinely appropriate!
             "phone_setting" -> {
                 val setting = args?.optString("setting", "").orEmpty().trim().uppercase()
                 val value = args?.optString("value", "").orEmpty().trim().uppercase()
-                if (setting in setOf("BRIGHTNESS", "ROTATION", "DND", "RINGER", "RING_VOLUME", "PANEL")) {
+                if (setting in setOf("BRIGHTNESS", "SCREEN_TIMEOUT", "ROTATION", "DND", "RINGER", "RING_VOLUME", "PANEL")) {
                     executeCommand(context, setting, value, onSpecialEffect) ?: "OK"
                 } else if (isFa) "این تنظیم پشتیبانی نمی‌شود." else "Unsupported setting."
             }

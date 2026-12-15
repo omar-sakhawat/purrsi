@@ -3,6 +3,10 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.5.0 (`versionCode 50`)
+
+- Added a Persian/English natural-language screen timeout control in Phone Access (e.g. "keep the screen on for 10 minutes"). Requests are bounded, require the existing Modify System Settings permission, and report Android's effective timeout; "keep it on" uses a disclosed 30-minute limit rather than pretending to detect gaze.
+
 ## 2.4.9 (`versionCode 49`)
 
 - Replaced the 5 s live-activity loop with event-driven app-visibility callbacks for foreground-only clipboard reads and deadline-based call expiry. No clipboard polling was added; stale calls now expire at their actual deadline.

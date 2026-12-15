@@ -43,6 +43,10 @@ class V141PhoneAccessTest {
             "برو بالا" to FeatureCmd("SCROLL", "UP"),
             "نور صفحه رو کم کن" to FeatureCmd("BRIGHTNESS", "DOWN"),
             "نور صفحه ۴۰ درصد" to FeatureCmd("BRIGHTNESS", "40"),
+            "صفحه تا ۱۰ دقیقه خاموش نشه" to FeatureCmd("SCREEN_TIMEOUT", "600000"),
+            "screen timeout 5 minutes" to FeatureCmd("SCREEN_TIMEOUT", "300000"),
+            "keep screen on for 30 seconds" to FeatureCmd("SCREEN_TIMEOUT", "30000"),
+            "وقتی نگاه می‌کنم صفحه خاموش نشه" to FeatureCmd("SCREEN_TIMEOUT", "1800000"),
             "روشنایی خودکار" to FeatureCmd("BRIGHTNESS", "AUTO"),
             "چرخش خودکار رو خاموش کن" to FeatureCmd("ROTATION", "OFF"),
             "مزاحم نشوید رو روشن کن" to FeatureCmd("DND", "ON"),
@@ -74,7 +78,7 @@ class V141PhoneAccessTest {
         listOf(
             "تایمر ۱۰ دقیقه", "صدا رو کم کن", "یادم بنداز ۱۰ دقیقه دیگه به علی زنگ بزنم", "ساعت چنده؟", "چراغ‌قوه رو روشن کن",
             "تلگرام رو باز کن", "شارژ باتری چقدر مانده", "یک شعر کوتاه درباره هرات بگو", "ring volume", "phone settings",
-            "what time is it", "how is the weather", "ستاره بگیر", "صفحمو ببین"
+            "what time is it", "how is the weather", "ستاره بگیر", "صفحمو ببین", "what is my screen timeout"
         ).forEach { assertNull(it, DexControlIntents.parse(it)) }
         // the old v14.0 mapping still works and unknown feature cmds no longer fall into the star game
         assertEquals(LocalIntent.STAR_GAME, DexLocalBrain.classify("ستاره بگیر"))

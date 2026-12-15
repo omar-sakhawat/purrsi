@@ -1,0 +1,4 @@
+{
+  "fa": "کنترل زمان خاموشی صفحه با فرمان طبیعی فارسی و انگلیسی اضافه شد؛ مثل «صفحه تا ۱۰ دقیقه خاموش نشه». مقدار محدود است و تنظیم مؤثر دستگاه گزارش می‌شود.",
+  "en": "Added natural-language screen timeout control in Persian and English. Requests are bounded and the effective device setting is reported."
+}
