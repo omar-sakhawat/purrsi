@@ -87,10 +87,17 @@ object DexTimers {
     }
     fun pause(t: TimerState, now: Long): TimerState = if (!t.active || t.paused) t else t.copy(pausedLeftMs = t.leftMs(now))
     fun resume(t: TimerState, now: Long): TimerState = if (!t.paused) t else t.copy(endAtMs = now + t.pausedLeftMs, pausedLeftMs = -1L)
-    fun addTime(t: TimerState, ms: Long, now: Long): TimerState = when {
-        !t.active -> t
-        t.paused -> t.copy(totalMs = t.totalMs + ms, pausedLeftMs = t.pausedLeftMs + ms)
-        else -> t.copy(totalMs = t.totalMs + ms, endAtMs = max(t.endAtMs, now) + ms)
+    /** Adjusts remaining time safely; large or negative edits cannot overflow persisted timer state. */
+    fun addTime(t: TimerState, ms: Long, now: Long): TimerState {
+        if (!t.active || ms == 0L) return t
+        val left = t.leftMs(now)
+        val delta = ms.coerceIn(-MAX_MS, MAX_MS)
+        val nextLeft = (left + delta).coerceIn(0L, MAX_MS)
+        if (nextLeft == 0L) return TimerState()
+        val elapsed = (t.totalMs - left).coerceAtLeast(0L)
+        val nextTotal = if (elapsed >= MAX_MS - nextLeft) MAX_MS else elapsed + nextLeft
+        return if (t.paused) t.copy(totalMs = nextTotal, pausedLeftMs = nextLeft)
+        else t.copy(totalMs = nextTotal, endAtMs = if (now > Long.MAX_VALUE - nextLeft) Long.MAX_VALUE else now + nextLeft)
     }
 
     fun swStart(s: StopwatchState, now: Long) = if (s.running) s else s.copy(startAtMs = now, running = true)

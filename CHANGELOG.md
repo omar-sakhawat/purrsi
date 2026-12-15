@@ -5,8 +5,9 @@ suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
 ## 2.7.0 (`versionCode 56`)
 
-- Bundled offline metric/imperial conversions with new area, speed, and time units plus spoken number words.
+- Bundled offline conversions for metric/imperial length, area, speed, time, mass, volume, and temperature, including hectares, weeks, pints, spoken Persian/English numbers, and cross-dimension rejection.
 - Added offline, read-only status checks for screen brightness/auto-brightness, auto-rotate, Do Not Disturb, and ringer mode. These queries require no new permission; existing explicit settings changes remain permission-gated.
+- Hardened timer adjustments: safely clamp added/removed time to the supported 24-hour limit and prevent overflow or invalid persisted timer state.
 
 ## 2.6.1 (`versionCode 55`)
 

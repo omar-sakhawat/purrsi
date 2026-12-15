@@ -20,6 +20,9 @@ class V270OfflineUnitsTest {
         assertEquals("300", DexOfflineUnits.convert("five minutes to seconds")?.value)
         assertEquals("20", DexOfflineUnits.convert("72 km/h to m/s")?.value)
         assertEquals("5000000", DexOfflineUnits.convert("۵ کیلومتر مربع به متر مربع")?.value)
+        assertEquals("50000", DexOfflineUnits.convert("5 hectares to square meters")?.value)
+        assertEquals("14", DexOfflineUnits.convert("2 weeks to days")?.value)
+        assertEquals("473.176473", DexOfflineUnits.convert("1 pint to ml")?.value)
     }
 
     @Test

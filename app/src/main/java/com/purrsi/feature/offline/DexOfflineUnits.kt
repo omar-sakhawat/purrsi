@@ -18,9 +18,12 @@ object DexOfflineUnits {
         add(Unit("ft", "length", 0.3048), "ft", "foot", "feet", "فوت")
         add(Unit("mi", "length", 1_609.344), "mi", "mile", "miles", "مایل")
 
-        add(Unit("m²", "area"), "m2", "m²", "sq m", "sqm", "square meter", "square meters", "متر مربع")
-        add(Unit("km²", "area", 1_000_000.0), "km2", "km²", "sq km", "square kilometer", "square kilometers", "کیلومتر مربع")
+        add(Unit("cm²", "area", 0.0001), "cm2", "cm²", "sq cm", "square centimeter", "square centimeters", "square centimetre", "سانتی متر مربع", "سانتی‌متر مربع")
+        add(Unit("m²", "area"), "m2", "m²", "sq m", "sqm", "square meter", "square meters", "square metre", "square metres", "متر مربع")
+        add(Unit("ha", "area", 10_000.0), "ha", "hectare", "hectares", "هکتار")
+        add(Unit("km²", "area", 1_000_000.0), "km2", "km²", "sq km", "square kilometer", "square kilometers", "square kilometre", "square kilometres", "کیلومتر مربع")
         add(Unit("ft²", "area", 0.09290304), "ft2", "ft²", "sq ft", "square foot", "square feet", "فوت مربع")
+        add(Unit("yd²", "area", 0.83612736), "yd2", "yd²", "sq yd", "square yard", "square yards")
         add(Unit("acre", "area", 4_046.8564224), "acre", "acres", "ایکر")
 
         add(Unit("m/s", "speed"), "m/s", "mps", "meters per second", "meter per second", "متر بر ثانیه", "متر در ثانیه")
@@ -32,6 +35,8 @@ object DexOfflineUnits {
         add(Unit("min", "time", 60.0), "min", "mins", "minute", "minutes", "دقیقه", "دقیقه‌ای")
         add(Unit("h", "time", 3_600.0), "h", "hr", "hour", "hours", "ساعت")
         add(Unit("day", "time", 86_400.0), "day", "days", "روز")
+        add(Unit("week", "time", 604_800.0), "week", "weeks", "هفته")
+        add(Unit("ms", "time", 0.001), "ms", "millisecond", "milliseconds", "میلی ثانیه", "میلی‌ثانیه")
 
         add(Unit("mg", "mass", 0.000001), "mg", "milligram", "milligrams", "میلی گرم", "میلی‌گرم")
         add(Unit("g", "mass", 0.001), "g", "gram", "grams", "گرم")
@@ -42,6 +47,9 @@ object DexOfflineUnits {
         add(Unit("ml", "volume", 0.001), "ml", "milliliter", "milliliters", "millilitre", "millilitres", "میلی لیتر", "میلی‌لیتر")
         add(Unit("l", "volume"), "l", "liter", "liters", "litre", "litres", "لیتر")
         add(Unit("cup", "volume", 0.2365882365), "cup", "cups", "پیمانه")
+        add(Unit("pt", "volume", 0.473176473), "pt", "pint", "pints")
+        add(Unit("qt", "volume", 0.946352946), "qt", "quart", "quarts")
+        add(Unit("fl oz", "volume", 0.0295735295625), "fl oz", "fluid ounce", "fluid ounces")
         add(Unit("gal", "volume", 3.785411784), "gal", "gallon", "gallons", "گالن")
 
         add(Unit("c", "temperature"), "c", "°c", "celsius", "degree celsius", "degrees celsius", "centigrade", "درجه سلسیوس", "درجه سانتیگراد", "سانتیگراد", "سلسیوس")

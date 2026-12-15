@@ -35,6 +35,10 @@ class V1312IslandToolsTest {
         assertFalse(r.paused)
         assertEquals(700_000L, r.endAtMs)
         assertEquals(760_000L, DexTimers.addTime(r, 60_000L, 200_000L).endAtMs)
+        val extended = DexTimers.addTime(t0, Long.MAX_VALUE, 1_000L)
+        assertEquals(DexTimers.MAX_MS, extended.leftMs(1_000L))
+        assertEquals(DexTimers.MAX_MS, extended.totalMs)
+        assertFalse(DexTimers.addTime(t0, -Long.MAX_VALUE, 1_000L).active)
         assertEquals(0L, r.leftMs(9_999_999L))
         assertEquals(DexTimers.MAX_MS, DexTimers.startTimer(Long.MAX_VALUE / 2, "", 0L).totalMs)
     }
