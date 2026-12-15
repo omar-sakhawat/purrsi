@@ -92,6 +92,22 @@ class V220IslandLiveTest {
     }
 
     @Test
+    fun activeCall_keepsElapsedTimeAndExposesOnlySourceHangupAction() {
+        val incoming = callNotification("Ali", listOf("Decline", "Answer"))
+        val active = callNotification("Ali", listOf("Mute", "End"))
+        DexCallWatch.onPostedParts("active-call", "com.android.dialer", incoming, "Phone", now = 10_000L)
+        DexCallWatch.onPostedParts("active-call", "com.android.dialer", active, "Phone", now = 18_000L)
+        val state = DexCallWatch.state.value
+        assertNotNull(state)
+        assertEquals(com.purrsi.feature.island.v22.CallPhase.ACTIVE, state!!.phase)
+        assertEquals(10_000L, state.sinceMs)
+        assertEquals(8, state.elapsedSec(18_000L))
+        assertFalse(state.canAnswer)
+        assertFalse(state.canDecline)
+        assertTrue(state.canHangup)
+    }
+
+    @Test
     fun callerName_prefersTheNonGenericField() {
         assertEquals("Ali", CallState.callerName("Ali", "Incoming call", "Phone"))
         assertEquals("Ali", CallState.callerName("Incoming call", "Ali", "Phone"))

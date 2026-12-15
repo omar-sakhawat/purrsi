@@ -3,6 +3,11 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 2.3.0 (`versionCode 38`)
+
+- Incoming-call cards now transition to an active-call card when the same call notification exposes a hang-up action (or an explicit in-call state).
+- The elapsed timer is preserved across the ringing-to-active transition; an End call action appears only when the dialer's own notification supplies its PendingIntent. No phone/call-log permission was added.
+
 ## 2.2.2 (`versionCode 37`)
 
 Clipboard privacy/reliability pass.

@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.asStateFlow
  *
  * Texts stay in memory only; nothing about a call is written to disk.
  */
+enum class CallPhase { RINGING, ACTIVE }
+
 data class CallState(
     val key: String,
     val pkg: String,
@@ -25,15 +27,22 @@ data class CallState(
     val appLabel: String,
     val answer: Notification.Action?,
     val decline: Notification.Action?,
-    /** Wall-clock time the call started ringing — the island shows mm:ss from here. */
+    val hangup: Notification.Action? = null,
+    val mute: Notification.Action? = null,
+    val phase: CallPhase = CallPhase.RINGING,
+    /** Wall-clock time this call started ringing; preserved when its notification becomes an active call. */
     val sinceMs: Long,
     val updatedAtMs: Long = sinceMs
 ) {
-    val canAnswer: Boolean get() = answer != null
-    val canDecline: Boolean get() = decline != null
+    val canAnswer: Boolean get() = phase == CallPhase.RINGING && answer != null
+    val canDecline: Boolean get() = phase == CallPhase.RINGING && decline != null
+    val canHangup: Boolean get() = phase == CallPhase.ACTIVE && hangup != null
 
-    /** Calls stop ringing on their own; show the card for at most 3 minutes (same rule as DexMessaging). */
-    fun alive(now: Long): Boolean = now - sinceMs < 3 * 60_000L
+    /** Ringing notifications expire quickly; active calls remain until the source removes/ends them. */
+    fun alive(now: Long): Boolean = when (phase) {
+        CallPhase.RINGING -> now - sinceMs < 3 * 60_000L
+        CallPhase.ACTIVE -> now - updatedAtMs < 4 * 60 * 60_000L
+    }
 
     /** Elapsed seconds since the call started ringing, never negative. */
     fun elapsedSec(now: Long): Int = ((now - sinceMs) / 1000L).coerceAtLeast(0L).toInt()
@@ -42,6 +51,9 @@ data class CallState(
         private const val MAX_NAME = 60
         private val ANSWER_WORDS = listOf("answer", "accept", "پاسخ", "جواب", "قبول", "پذیرفتن")
         private val DECLINE_WORDS = listOf("decline", "reject", "dismiss", "رد", "نپذیرفتن")
+        private val HANGUP_WORDS = listOf("hang up", "end call", "end", "disconnect", "پایان تماس", "قطع تماس")
+        private val MUTE_WORDS = listOf("mute", "بی‌صدا", "ساکت")
+        private val ACTIVE_HINTS = listOf("ongoing call", "in call", "call in progress", "تماس فعال", "در حال مکالمه", "تماس در جریان")
         private val GENERIC = listOf("incoming", "call", "تماس", "ورودی", "calling")
         private val MISSED = listOf("missed", "canceled", "cancelled", "ended", "declined", "from", "تماس از دست", "لغو شد")
 
@@ -54,6 +66,21 @@ data class CallState(
                 if (labels.any { l -> DECLINE_WORDS.any { l.contains(it) } || ANSWER_WORDS.any { l.contains(it) } }) return true
             }
             return labels.any { l -> ANSWER_WORDS.any { l.contains(it) } }
+        }
+
+        /** Active call phase: detect explicit hang-up action or a recognized in-call status. */
+        fun isActiveCall(n: Notification): Boolean {
+            if (n.category != Notification.CATEGORY_CALL || isRinging(n) || isMissedCall(n)) return false
+            val labels = n.actions?.map { it.title?.toString()?.lowercase().orEmpty() }.orEmpty()
+            if (labels.any { l -> HANGUP_WORDS.any { l.contains(it) } }) return true
+            val body = buildString {
+                append(n.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty())
+                append(' ')
+                append(n.extras?.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty())
+                append(' ')
+                append(n.extras?.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString().orEmpty())
+            }.lowercase()
+            return ACTIVE_HINTS.any { body.contains(it) }
         }
 
         /** True when a call notification became a "missed call" after the fact (should not ring the island). */
@@ -82,15 +109,20 @@ data class CallState(
         fun actionFor(n: Notification, words: List<String>): Notification.Action? =
             n.actions?.firstOrNull { a ->
                 val t = a.title?.toString()?.lowercase().orEmpty()
-                words.any { t.contains(it) }
+                words.any { word -> if (word == "end") t.trim() == word else t.contains(word) }
             }
 
         /**
          * Pure constructor — no StatusBarNotification needed, so the rules are unit-testable on a
          * plain JVM / Robolectric without faking the framework's notification-record type.
          */
-        fun fromParts(key: String, pkg: String, n: Notification, appLabel: String, now: Long): CallState? {
-            if (!isRinging(n)) return null
+        fun fromParts(
+            key: String, pkg: String, n: Notification, appLabel: String, now: Long,
+            previousSinceMs: Long? = null
+        ): CallState? {
+            val ringing = isRinging(n)
+            val active = !ringing && isActiveCall(n)
+            if (!ringing && !active) return null
             val ex = n.extras
             val title = ex?.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
             val text = (ex?.getCharSequence(Notification.EXTRA_TEXT)
@@ -102,7 +134,11 @@ data class CallState(
                 appLabel = appLabel,
                 answer = actionFor(n, ANSWER_WORDS),
                 decline = actionFor(n, DECLINE_WORDS),
-                sinceMs = now
+                hangup = actionFor(n, HANGUP_WORDS),
+                mute = actionFor(n, MUTE_WORDS),
+                phase = if (ringing) CallPhase.RINGING else CallPhase.ACTIVE,
+                sinceMs = previousSinceMs ?: now,
+                updatedAtMs = now
             )
         }
 
@@ -134,16 +170,18 @@ object DexCallWatch {
     /** Same as [onPosted] without the framework record type (unit tests). */
     fun onPostedParts(key: String, pkg: String, n: Notification, appLabel: String, now: Long = System.currentTimeMillis()) {
         val current = last
-        // a new notification for the same call (e.g. "call ended") must clear the ringing state
-        if (current != null && current.key == key && !CallState.isRinging(n)) {
-            clear()
-            return
-        }
         if (CallState.isMissedCall(n)) {
             if (current?.key == key) clear()
             return
         }
-        val fresh = CallState.fromParts(key, pkg, n, appLabel, now) ?: return
+        val fresh = CallState.fromParts(
+            key, pkg, n, appLabel, now,
+            previousSinceMs = current?.takeIf { it.key == key }?.sinceMs
+        )
+        if (fresh == null) {
+            if (current?.key == key) clear()
+            return
+        }
         last = fresh
         _state.value = fresh
     }
@@ -170,6 +208,7 @@ object DexCallWatch {
     /** Answer / decline through the notification's own PendingIntent. Returns true when the intent fired. */
     fun answer(context: Context): Boolean = fire(context, last?.answer)
     fun decline(context: Context): Boolean = fire(context, last?.decline)
+    fun hangup(context: Context): Boolean = fire(context, last?.hangup)
 
     private fun fire(context: Context, action: Notification.Action?): Boolean {
         val pi = action?.actionIntent ?: return false

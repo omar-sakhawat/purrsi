@@ -215,6 +215,7 @@ fun DynamicIslandNotchBar(
     call: com.purrsi.feature.island.v22.CallState? = null,
     onCallAnswer: () -> Unit = {},
     onCallDecline: () -> Unit = {},
+    onCallHangup: () -> Unit = {},
     /** 2.2.0: a one-time code just arrived; tap copies it, long-press dismisses. */
     otp: com.purrsi.feature.island.SmartAlert? = null,
     onOtpCopy: () -> Unit = {},
@@ -501,7 +502,7 @@ fun DynamicIslandNotchBar(
                                             // 2.2.0: dismissing a smart alert must never start a voice turn by accident
                                             IslandMode.OTP -> onDismissAlert(otpNow?.id.orEmpty())
                                             IslandMode.CLIP -> onDismissAlert(clipNow?.id.orEmpty())
-                                            IslandMode.CALL -> onCallDecline()
+                                            IslandMode.CALL -> if (callNow?.phase == com.purrsi.feature.island.v22.CallPhase.ACTIVE) onCallHangup() else onCallDecline()
                                             else -> onLongPressVoice()
                                         }
                                     }
@@ -558,7 +559,7 @@ fun DynamicIslandNotchBar(
                                 )
                                 IslandMode.EVENT -> EventIsland(islandEvent ?: lastEvent.value, isFa)
                                 IslandMode.GAME -> GameIsland(game, isFa)
-                                IslandMode.CALL -> CallIsland(callNow, isFa, onCallAnswer, onCallDecline)
+                                IslandMode.CALL -> CallIsland(callNow, isFa, onCallAnswer, onCallDecline, onCallHangup)
                                 else -> CompactIsland(
                                     mode = mode, isFa = isFa, liveState = liveState,
                                     amplitude = amplitude, focusRemainingSecs = focusRemainingSecs,
@@ -1954,7 +1955,8 @@ private fun CallIsland(
     call: com.purrsi.feature.island.v22.CallState?,
     isFa: Boolean,
     onAnswer: () -> Unit,
-    onDecline: () -> Unit
+    onDecline: () -> Unit,
+    onHangup: () -> Unit
 ) {
     val c = call ?: return
     val font = TextStyle(fontFamily = islandFont(isFa), textDirection = TextDirection.Content)
@@ -1967,8 +1969,9 @@ private fun CallIsland(
     }
     val elapsed = c.elapsedSec(now)
     val clock = "%d:%02d".format(elapsed / 60, elapsed % 60)
+    val ringing = c.phase == com.purrsi.feature.island.v22.CallPhase.RINGING
 
-    // breathing ring around the handset — the only movement, so it reads as "ringing"
+    // Breathing ring only while ringing; an active call stays visually calm.
     val pulse = rememberInfiniteTransition(label = "callPulse")
     val ringScale by pulse.animateFloat(
         initialValue = 0.86f, targetValue = 1.16f,
@@ -1983,7 +1986,10 @@ private fun CallIsland(
         // ---- pulsing handset
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(34.dp)) {
             Canvas(Modifier.fillMaxSize()) {
-                drawCircle(IslandGreen.copy(alpha = 0.22f * (1.2f - ringScale).coerceIn(0f, 1f)), size.minDimension * 0.5f * ringScale)
+                if (ringing) drawCircle(
+                    IslandGreen.copy(alpha = 0.22f * (1.2f - ringScale).coerceIn(0f, 1f)),
+                    size.minDimension * 0.5f * ringScale
+                )
                 drawCircle(IslandGreen.copy(alpha = 0.30f), size.minDimension * 0.40f)
             }
             DexIconPhoneCall(size = 15.dp, tint = IslandGreen)
@@ -2001,7 +2007,12 @@ private fun CallIsland(
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = if (isFa) "تماس ورودی" else "Incoming call",
+                    text = when {
+                        ringing && isFa -> "تماس ورودی"
+                        ringing -> "Incoming call"
+                        isFa -> "در حال مکالمه"
+                        else -> "In call"
+                    },
                     color = IslandMuted,
                     fontSize = 11.sp,
                     style = font,
@@ -2045,6 +2056,14 @@ private fun CallIsland(
                 tone = IslandGreen,
                 icon = { DexIconPhoneCall(size = 13.dp, tint = com.purrsi.ui.skin.DexContrast.onColor(IslandGreen)) },
                 onClick = onAnswer
+            )
+        }
+        if (c.canHangup) {
+            CallButton(
+                label = if (isFa) "پایان تماس" else "End call",
+                tone = IslandRed,
+                icon = { DexIconClose(size = 13.dp, tint = Color.White) },
+                onClick = onHangup
             )
         }
     }

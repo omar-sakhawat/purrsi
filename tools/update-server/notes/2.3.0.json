@@ -1,0 +1,4 @@
+{
+  "fa": "کارت تماس ورودی حالا هنگام پاسخ‌گویی، در صورت ارائهٔ دکمهٔ پایان تماس توسط شماره‌گیر، به وضعیت مکالمهٔ فعال تبدیل می‌شود. زمان تماس حفظ می‌شود و هیچ مجوز تلفن یا سابقهٔ تماس جدیدی لازم نیست.",
+  "en": "Incoming call cards now transition to an active-call view when the dialer's notification exposes an end-call action or explicit in-call state. The elapsed timer is preserved, with no new phone or call-log permission."
+}

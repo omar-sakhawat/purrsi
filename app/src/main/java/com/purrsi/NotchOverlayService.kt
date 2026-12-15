@@ -1589,6 +1589,11 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
                         val ok = com.purrsi.feature.island.v22.DexCallWatch.decline(this@NotchOverlayService)
                         if (!ok) pushIslandEvent(IslandEventKind.INFO, if (isFaState.value) "رد کردن ممکن نشد" else "Couldn't decline")
                     },
+                    onCallHangup = {
+                        hapticTick()
+                        val ok = com.purrsi.feature.island.v22.DexCallWatch.hangup(this@NotchOverlayService)
+                        if (!ok) pushIslandEvent(IslandEventKind.INFO, if (isFaState.value) "پایان تماس ممکن نشد" else "Couldn't end call")
+                    },
                     otp = otpAlertState.value,
                     onOtpCopy = {
                         hapticTick()
