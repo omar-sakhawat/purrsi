@@ -1,6 +1,7 @@
 package com.purrsi.diag.scene3d
 
 import android.content.Context
+import android.util.Log
 import android.view.Choreographer
 import android.view.TextureView
 import androidx.compose.foundation.layout.fillMaxSize
@@ -73,13 +74,16 @@ private class AnimatedCatView(context: Context) : TextureView(context), Choreogr
     private var moving = true
     private var clipName = "idle"
     private var startedAt = System.nanoTime()
+    private var firstFrameLogged = false
 
     init {
+        Log.i("Purrsi3D", "Initializing animated cat viewer")
         Utils.init()
         viewer = ModelViewer(this)
         val bytes = context.assets.open("scene3d/cat_animated.glb").use { it.readBytes() }
         viewer.loadModelGlb(ByteBuffer.wrap(bytes))
         viewer.transformToUnitCube()
+        Log.i("Purrsi3D", "Cat model loaded: asset=${viewer.asset != null}, clips=${viewer.animator?.animationCount ?: 0}")
     }
 
     fun updateScene(animate: Boolean, clip: String) {
@@ -90,10 +94,12 @@ private class AnimatedCatView(context: Context) : TextureView(context), Choreogr
     }
 
     fun resumeRendering() {
+        Log.i("Purrsi3D", "Resuming render loop")
         if (!running) { running = true; clock.postFrameCallback(this) }
     }
 
     fun pauseRendering() {
+        Log.i("Purrsi3D", "Pausing render loop")
         running = false
         clock.removeFrameCallback(this)
     }
@@ -110,6 +116,10 @@ private class AnimatedCatView(context: Context) : TextureView(context), Choreogr
             }
         }
         viewer.render(frameTimeNanos)
+        if (!firstFrameLogged) {
+            firstFrameLogged = true
+            Log.i("Purrsi3D", "First render invoked: width=$width height=$height, attached=$isAttachedToWindow, progress=${viewer.progress}")
+        }
         // Loading is asynchronous: render until assets are populated even if motion is disabled.
         if (moving || viewer.progress < 1f) clock.postFrameCallback(this)
     }

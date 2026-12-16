@@ -195,6 +195,9 @@ jobs:
           emulator-boot-timeout: 900
           emulator-options: -no-snapshot-save ${{ env.EMU_OPTS }}
           script: bash tools/emulator_qa.sh "$QA_APK"
+      - name: Install capture validation dependency
+        if: matrix.suite == 'scene3d'
+        run: python3 -m pip install Pillow
       - name: Capture 3D QA prototype on emulator
         if: matrix.suite == 'scene3d'
         uses: reactivecircus/android-emulator-runner@v2
@@ -213,12 +216,15 @@ jobs:
             set -eu
             mkdir -p qa_out_api${{ matrix.api }}_scene3d
             adb install -r "$QA_APK"
-            adb shell am start -W -n app.purrsi/com.purrsi.diag.scene3d.SceneProbeActivity
-            sleep 8
+            adb logcat -c
+            adb shell am start -W -n app.purrsi/com.purrsi.diag.scene3d.SceneProbeActivity | tee qa_out_api${{ matrix.api }}_scene3d/launch.txt
+            grep -q 'Status: ok' qa_out_api${{ matrix.api }}_scene3d/launch.txt
+            sleep 30
+            adb shell dumpsys window windows > qa_out_api${{ matrix.api }}_scene3d/windows.txt
             adb shell screencap -p /sdcard/scene3d.png
             adb pull /sdcard/scene3d.png qa_out_api${{ matrix.api }}_scene3d/scene3d.png
-            adb logcat -d -t 1000 > qa_out_api${{ matrix.api }}_scene3d/logcat.txt
-            test -s qa_out_api${{ matrix.api }}_scene3d/scene3d.png
+            adb logcat -d > qa_out_api${{ matrix.api }}_scene3d/logcat.txt
+            python3 tools/check_scene3d_capture.py qa_out_api${{ matrix.api }}_scene3d/scene3d.png
       - name: Upload QA report
         if: always()
         uses: actions/upload-artifact@v7
