@@ -9,7 +9,7 @@ suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 - Added offline, read-only status checks for screen brightness/auto-brightness, auto-rotate, Do Not Disturb, and ringer mode. These queries require no new permission; existing explicit settings changes remain permission-gated.
 - Hardened timer adjustments: safely clamp added/removed time to the supported 24-hour limit and prevent overflow or invalid persisted timer state.
 - Offline translation now handles long passages in sentence/word-boundary chunks without silently truncating the tail, preserves Unicode and spacing, and reports when input exceeds its safe limit.
-- Learned phone routines are now encrypted at rest with the Android Keystore; existing plaintext routine memory migrates on first read and fails closed if the key is unavailable.
+- Learned phone routines and per-app interaction memory are now encrypted at rest with the Android Keystore; existing plaintext records migrate on first read and fail closed if the key is unavailable.
 
 ## 2.6.1 (`versionCode 55`)
 

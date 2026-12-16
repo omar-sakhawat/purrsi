@@ -88,13 +88,33 @@ object DexAppMemory {
 
     private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+    /** Private app goals and UI labels can reveal personal activity; migrate old JSON to Keystore encryption. */
+    private fun readStored(c: Context, key: String): String {
+        val p = prefs(c)
+        val stored = p.getString(key, null).orEmpty()
+        if (stored.isBlank()) return "[]"
+        if (com.purrsi.data.DexSecretBox.isSealed(stored)) {
+            val plain = com.purrsi.data.DexSecretBox.open(stored)
+            if (plain.isNotBlank()) return plain
+            p.edit().remove(key).apply()
+            return "[]"
+        }
+        val sealed = com.purrsi.data.DexSecretBox.seal(stored)
+        if (com.purrsi.data.DexSecretBox.isSealed(sealed)) {
+            p.edit().putString(key, sealed).apply()
+            return stored
+        }
+        p.edit().remove(key).apply()
+        return "[]"
+    }
+
     fun elements(c: Context): List<Elem> = runCatching {
-        val a = JSONArray(prefs(c).getString(KEY_EL, "[]"))
+        val a = JSONArray(readStored(c, KEY_EL))
         (0 until a.length()).map { i -> a.getJSONObject(i).let { o -> Elem(o.optString("p"), o.optString("l"), o.optString("k"), o.optString("v"), o.optString("n"), o.optLong("at")) } }
     }.getOrDefault(emptyList())
 
     fun experiences(c: Context): List<Exp> = runCatching {
-        val a = JSONArray(prefs(c).getString(KEY_EXP, "[]"))
+        val a = JSONArray(readStored(c, KEY_EXP))
         (0 until a.length()).map { i -> a.getJSONObject(i).let { o -> Exp(o.optString("g"), o.optString("w"), o.optString("p"), o.optLong("at")) } }
     }.getOrDefault(emptyList())
 
@@ -107,7 +127,10 @@ object DexAppMemory {
             experiences(c).filterNot { it.goal.equals(DexRoutines.collapse(goal), true) }).take(MAX_EXP)
         val ea = JSONArray(); els.forEach { e -> ea.put(JSONObject().put("p", e.pkg).put("l", e.label).put("k", e.kind).put("v", e.vid).put("n", e.note).put("at", e.at)) }
         val xa = JSONArray(); exp.forEach { e -> xa.put(JSONObject().put("g", e.goal).put("w", e.path).put("p", e.pkgs).put("at", e.at)) }
-        prefs(c).edit().putString(KEY_EL, ea.toString()).putString(KEY_EXP, xa.toString()).apply()
+        val encryptedElements = com.purrsi.data.DexSecretBox.seal(ea.toString())
+        val encryptedExperiences = com.purrsi.data.DexSecretBox.seal(xa.toString())
+        if (!com.purrsi.data.DexSecretBox.isSealed(encryptedElements) || !com.purrsi.data.DexSecretBox.isSealed(encryptedExperiences)) return
+        prefs(c).edit().putString(KEY_EL, encryptedElements).putString(KEY_EXP, encryptedExperiences).apply()
     }
 
     fun hint(c: Context, pkg: String, goal: String): String = runCatching { hintFor(elements(c), experiences(c), pkg, goal) }.getOrDefault("")

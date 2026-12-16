@@ -6,6 +6,8 @@ import com.purrsi.feature.control.DexAgentFast
 import com.purrsi.feature.control.DexAppMemory
 import com.purrsi.feature.control.DexRoutines.RStep
 import com.purrsi.live.DexWebSearch
+import org.json.JSONArray
+import org.json.JSONObject
 import com.purrsi.data.DexSecretBox
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -80,10 +82,30 @@ class V1431AgentMemoryTest {
     fun learnStoresAndClears() {
         DexAppMemory.clear(ctx)
         DexAppMemory.learn(ctx, "send hello to Ali in Telegram", run)
+        val store = ctx.getSharedPreferences("purr_agent_appmem", Context.MODE_PRIVATE)
+        val encryptedElements = store.getString("elements_v1", "").orEmpty()
+        val encryptedExperiences = store.getString("experience_v1", "").orEmpty()
+        assertTrue(DexSecretBox.isSealed(encryptedElements))
+        assertTrue(DexSecretBox.isSealed(encryptedExperiences))
+        assertFalse(encryptedExperiences.contains("Ali"))
         assertEquals(2 to 1, DexAppMemory.count(ctx))
         assertTrue(DexAppMemory.hint(ctx, tg, "something else in telegram").contains("'Message'"))
         DexAppMemory.clear(ctx)
         assertEquals(0 to 0, DexAppMemory.count(ctx))
+    }
+
+    @Test
+    fun legacyPlainAppMemoryMigratesToEncryptedStorage() {
+        val store = ctx.getSharedPreferences("purr_agent_appmem", Context.MODE_PRIVATE)
+        store.edit().clear().putString("elements_v1", JSONArray().put(JSONObject().put("p", tg).put("l", "Search")
+            .put("k", "edit").put("v", "search_box").put("n", "").put("at", 1L)).toString())
+            .putString("experience_v1", JSONArray().put(JSONObject().put("g", "search a private place").put("w", "open Maps").put("p", tg).put("at", 1L)).toString()).commit()
+        assertEquals("Search", DexAppMemory.elements(ctx).single().label)
+        assertEquals("search a private place", DexAppMemory.experiences(ctx).single().goal)
+        assertTrue(DexSecretBox.isSealed(store.getString("elements_v1", "")))
+        assertTrue(DexSecretBox.isSealed(store.getString("experience_v1", "")))
+        assertFalse(store.getString("experience_v1", "").orEmpty().contains("private place"))
+        DexAppMemory.clear(ctx)
     }
 
     @Test
