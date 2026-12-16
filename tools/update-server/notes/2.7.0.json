@@ -1,4 +1,4 @@
 {
-  "fa": "تبدیل آفلاین واحدهای طول، وزن، حجم، مساحت، سرعت، زمان و دما گسترش یافت. ترجمهٔ آفلاین متن‌های بلند را بدون بریدن ادامهٔ متن انجام می‌دهد؛ وضعیت چند تنظیم گوشی هم قابل پرسیدن است، زمان تایمر در محدودهٔ امن می‌ماند و حافظهٔ Routineها و یادگیری هر برنامه رمزگذاری می‌شود.",
-  "en": "Expanded offline conversions to area, speed, and time; added status queries for phone settings; made timer adjustments safely respect the 24-hour limit, fixed long offline translations so they no longer silently truncate, and encrypted learned routines and per-app memory at rest with the Android Keystore."
+  "fa": "تبدیل آفلاین واحدهای طول، وزن، حجم، مساحت، سرعت، زمان و دما گسترش یافت. ترجمهٔ آفلاین متن‌های بلند را بدون بریدن ادامهٔ متن انجام می‌دهد؛ وضعیت چند تنظیم گوشی هم قابل پرسیدن است، زمان تایمر در محدودهٔ امن می‌ماند، حافظهٔ Routine و یادگیری هر برنامه رمزگذاری می‌شود و کلیپ‌بورد موارد حساس را ذخیره نمی‌کند.",
+  "en": "Expanded offline conversions to area, speed, and time; added status queries for phone settings; made timer adjustments safely respect the 24-hour limit, fixed long offline translations so they no longer silently truncate, encrypted learned routines and per-app memory at rest with the Android Keystore, and filtered sensitive clipboard entries from history."
 }

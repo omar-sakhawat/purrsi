@@ -45,6 +45,36 @@ import com.purrsi.ui.glass.GlassSurface
 import com.purrsi.ui.glass.GlassTextMuted
 import com.purrsi.ui.glass.GlassTextPrimary
 
+/** Privacy filter for the session-only clipboard history. */
+object DexClipboardSafety {
+    private val credentialWords = Regex("(?i)\\b(?:password|passwd|passcode|pin|otp|one[- ]time code|verification code|security code|confirmation code|login code|sign-in code|recovery code|api[-_ ]?key|secret|access token|bearer|private key|authorization)\\b")
+    private val recognizableTokens = Regex("(?i)(?:sk-[A-Za-z0-9_-]{20,}|AIza[A-Za-z0-9_-]{30,}|gh[pousr]_[A-Za-z0-9_]{20,}|xox[baprs]-\\S{10,})")
+    private val cardNumber = Regex("(?<!\\d)(?:[0-9٠-٩۰-۹][ -]?){13,19}(?!\\d)")
+
+    /** Avoid keeping common one-time codes, credential strings, and valid payment-card numbers in history. */
+    fun isSensitiveText(raw: String): Boolean {
+        if (raw.isBlank()) return false
+        if (credentialWords.containsMatchIn(raw) || recognizableTokens.containsMatchIn(raw)) return true
+        val digitsOnly = raw.filter(Char::isDigit)
+        if (digitsOnly.length in 4..8 && raw.all { it.isDigit() || it.isWhitespace() || it == '-' }) return true
+        val cardDigits = cardNumber.find(raw)?.value?.filter(Char::isDigit).orEmpty()
+        if (cardDigits.length in 13..19 && isLuhn(cardDigits)) return true
+        return false
+    }
+
+    private fun isLuhn(digits: String): Boolean {
+        var sum = 0
+        var double = false
+        for (i in digits.indices.reversed()) {
+            var n = digits[i].digitToInt()
+            if (double) { n *= 2; if (n > 9) n -= 9 }
+            sum += n
+            double = !double
+        }
+        return sum % 10 == 0
+    }
+}
+
 /**
  * Smart Clipboard — v13.0.0
  *
@@ -81,6 +111,8 @@ class SmartClipboardController(
         Thread(r, "purr-clipboard").apply { isDaemon = true; priority = Thread.MIN_PRIORITY }
     }
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    private val pruneTask = Runnable { pruneExpired() }
+    private val historyTtlMs = 15 * 60_000L
     @Volatile
     private var started = false
 
@@ -113,7 +145,16 @@ class SmartClipboardController(
             io.execute {
                 val text = runCatching {
                     val clip = manager()?.primaryClip
-                    if (clip != null && clip.itemCount > 0) clip.getItemAt(0)?.text?.toString() else null
+                    if (clip == null || clip.itemCount == 0) null else {
+                        val content = clip.getItemAt(0)?.text?.toString()
+                        val flagged = runCatching { clip.description.extras?.getBoolean("android.content.extra.IS_SENSITIVE", false) == true }.getOrDefault(false)
+                        val secretLabel = DexClipboardSafety.isSensitiveText(clip.description.label?.toString().orEmpty())
+                        if (flagged || secretLabel || content?.let(DexClipboardSafety::isSensitiveText) == true) {
+                            lastText = content
+                            if (content != null) main.post { _items.removeAll { it.text == content }; schedulePrune() }
+                            null
+                        } else content
+                    }
                 }.getOrNull()
                 if (!text.isNullOrBlank() && text != lastText) {
                     lastText = text
@@ -125,8 +166,27 @@ class SmartClipboardController(
     }
 
     fun addItem(text: String) {
-        _items.add(0, ClipItem(System.nanoTime(), text, System.currentTimeMillis()))
+        if (text.isBlank() || DexClipboardSafety.isSensitiveText(text)) return
+        pruneExpired()
+        val now = System.currentTimeMillis()
+        val safeText = text.take(200)
+        _items.removeAll { it.text == safeText }
+        _items.add(0, ClipItem(System.nanoTime(), safeText, now))
         while (_items.size > 20) _items.removeAt(_items.size - 1)
+        schedulePrune()
+    }
+
+    private fun pruneExpired() {
+        val now = System.currentTimeMillis()
+        _items.removeAll { now - it.timestamp >= historyTtlMs }
+        schedulePrune()
+    }
+
+    private fun schedulePrune() {
+        main.removeCallbacks(pruneTask)
+        val oldest = _items.minOfOrNull { it.timestamp } ?: return
+        val delay = (oldest + historyTtlMs - System.currentTimeMillis()).coerceAtLeast(0L)
+        main.postDelayed(pruneTask, delay)
     }
 
     fun copyItem(item: ClipItem) {
@@ -137,6 +197,7 @@ class SmartClipboardController(
 
     fun clearAll() {
         _items.clear()
+        main.removeCallbacks(pruneTask)
         lastText = null
         runCatching {
             io.execute {
