@@ -1060,19 +1060,25 @@ fun DexSkinTile(
         modifier = modifier.height(tileHeight).skinSurface(skin, SkinRole.TILE, active)
             .dexPress(accent = skin.palette.accent, role = Role.Button, onClick = onClick).padding(6.dp)
     ) {
-        icon(tint)
-        Spacer(Modifier.height(6.dp))
-        // 2.1.3 — the tile's type and icon sizes come from the scale (DexMetrics) instead of a literal that
-        // happened to be 11.5sp here and 10sp in four other files. A tile must look identical on every theme.
+        // A quiet icon well gives every theme a clearer shared hierarchy while the existing
+        // skinSurface still supplies the theme's own shape, texture and state colours.
+        Box(
+            modifier = Modifier.size(28.dp)
+                .clip(dexShapeFor(skin, 9.dp))
+                .background(fg.copy(alpha = if (active) 0.14f else 0.07f)),
+            contentAlignment = Alignment.Center
+        ) { icon(tint) }
+        Spacer(Modifier.height(3.dp))
         Text(
-            label, color = fg, fontSize = DexMetrics.Type.label, fontWeight = FontWeight.Medium,
+            label, color = fg, fontSize = DexMetrics.Type.label,
+            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1, overflow = TextOverflow.Ellipsis
         )
     }
 }
 
 @Composable
-fun DexSkinTileRow(@Suppress("UNUSED_PARAMETER") skin: DexSkin, content: @Composable RowScope.() -> Unit) {
+fun DexSkinTileRow(skin: DexSkin, content: @Composable RowScope.() -> Unit) {
     // 2.1.3 — one gap between tiles on every theme (it was 12dp on BRUTAL and 8dp on the other twelve, which
     // is a 4dp difference in the width of every tile on that screen). `skin` stays in the signature so call
     // sites keep reading as theme-aware.
@@ -1080,12 +1086,12 @@ fun DexSkinTileRow(@Suppress("UNUSED_PARAMETER") skin: DexSkin, content: @Compos
     // offset shadow, so an 8dp gutter left 3dp of real space and the four stickers of the row touched. The gutter
     // widens by exactly the shadow the theme draws, which keeps the visible space at 8dp on BRUTAL and 8dp
     // everywhere else, without giving the theme a different control width again.
-    val gutter = DexMetrics.Space.s + if (DexSkinState.skin == DexSkin.BRUTAL) 5.dp else 0.dp
+    val gutter = DexMetrics.Space.s + if (skin == DexSkin.BRUTAL) 5.dp else 0.dp
     Row(
         horizontalArrangement = Arrangement.spacedBy(gutter),
         modifier = Modifier.fillMaxWidth().then(
             // the row's own end offset must be reserved too, or the last shadow runs past the screen edge
-            if (DexSkinState.skin == DexSkin.BRUTAL) Modifier.padding(end = 5.dp) else Modifier
+            if (skin == DexSkin.BRUTAL) Modifier.padding(end = 5.dp) else Modifier
         ),
         content = content
     )
