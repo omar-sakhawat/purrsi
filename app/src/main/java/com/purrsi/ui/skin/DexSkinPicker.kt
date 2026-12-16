@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -103,24 +104,26 @@ fun DexSkinPickerSheet(isFa: Boolean, scrollState: androidx.compose.foundation.S
             )
             Spacer(Modifier.height(12.dp))
 
-            DexSkin.entries.chunked(gridCols).forEach { pair ->
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                    pair.forEach { skin ->
-                        SkinCard(
-                            skin = skin, selected = skin == current, isFa = isFa, modifier = Modifier.weight(1f),
-                            onClick = {
-                                if (skin != DexSkinState.skin) {
-                                    DexSkinState.apply(context, skin)
-                                    runCatching { PurrsiSoundEngine.play(context, PurrsiSoundEngine.Cue.TOGGLE_ON, volume = 0.5f) }
+            Column(Modifier.selectableGroup()) {
+                DexSkin.entries.chunked(gridCols).forEach { pair ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                        pair.forEach { skin ->
+                            SkinCard(
+                                skin = skin, selected = skin == current, isFa = isFa, modifier = Modifier.weight(1f),
+                                onClick = {
+                                    if (skin != DexSkinState.skin) {
+                                        DexSkinState.apply(context, skin)
+                                        runCatching { PurrsiSoundEngine.play(context, PurrsiSoundEngine.Cue.TOGGLE_ON, volume = 0.5f) }
+                                    }
                                 }
-                            }
-                        )
+                            )
+                        }
+                        repeat(gridCols - pair.size) { Spacer(Modifier.weight(1f)) }
                     }
-                    repeat(gridCols - pair.size) { Spacer(Modifier.weight(1f)) }
+                    Spacer(Modifier.height(12.dp))
                 }
-                Spacer(Modifier.height(12.dp))
-            }
 
+            }
             Spacer(Modifier.height(8.dp))
             SectionTitle(if (isFa) "تم جزیرهٔ پویا" else "DYNAMIC ISLAND STYLE", p)
             Spacer(Modifier.height(4.dp))
@@ -130,22 +133,24 @@ fun DexSkinPickerSheet(isFa: Boolean, scrollState: androidx.compose.foundation.S
                 color = p.muted, fontSize = 11.sp
             )
             Spacer(Modifier.height(10.dp))
-            IslandSkin.entries.chunked(gridCols).forEach { pair ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    pair.forEach { isl ->
-                        IslandCard(
-                            island = isl, app = current, selected = isl == currentIsland, isFa = isFa, modifier = Modifier.weight(1f),
-                            onClick = {
-                                DexSkinState.applyIsland(context, isl)
-                                runCatching { PurrsiSoundEngine.play(context, PurrsiSoundEngine.Cue.TOGGLE_ON, volume = 0.45f) }
-                            }
-                        )
+            Column(Modifier.selectableGroup()) {
+                IslandSkin.entries.chunked(gridCols).forEach { pair ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        pair.forEach { isl ->
+                            IslandCard(
+                                island = isl, app = current, selected = isl == currentIsland, isFa = isFa, modifier = Modifier.weight(1f),
+                                onClick = {
+                                    DexSkinState.applyIsland(context, isl)
+                                    runCatching { PurrsiSoundEngine.play(context, PurrsiSoundEngine.Cue.TOGGLE_ON, volume = 0.45f) }
+                                }
+                            )
+                        }
+                        repeat(gridCols - pair.size) { Spacer(Modifier.weight(1f)) }
                     }
-                    repeat(gridCols - pair.size) { Spacer(Modifier.weight(1f)) }
+                    Spacer(Modifier.height(10.dp))
                 }
-                Spacer(Modifier.height(10.dp))
-            }
 
+            }
             Spacer(Modifier.height(8.dp))
             SectionTitle(if (isFa) "کارایی" else "PERFORMANCE", p)
             Spacer(Modifier.height(8.dp))
@@ -200,7 +205,7 @@ fun DexSkinPickerSheet(isFa: Boolean, scrollState: androidx.compose.foundation.S
 
 @Composable
 private fun SectionTitle(text: String, p: DexPalette) {
-    Text(text, color = p.primaryBright, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    Text(text, color = readableThemeAccent(p, p.bg), fontSize = 12.sp, fontWeight = FontWeight.Bold)
 }
 
 @Composable
@@ -335,7 +340,7 @@ private fun IslandCard(island: IslandSkin, app: DexSkin, selected: Boolean, isFa
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (selected) {
-                Text("✓ ", color = cur.primaryBright, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("✓ ", color = readableThemeAccent(cur, cur.surface), fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             Text(
                 if (isFa) island.labelFa else island.labelEn, color = cur.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,

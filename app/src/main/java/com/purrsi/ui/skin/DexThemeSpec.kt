@@ -191,3 +191,7 @@ fun contrastProblems(threshold: Float = WCAG_AA_NORMAL): List<ContrastIssue> {
  * Delegate to the shared implementation so the audit and UI use the same gamma correction.
  */
 fun contrastRatio(a: Color, b: Color): Float = DexContrast.ratio(a, b).toFloat()
+
+/** Keep decorative accent colours only where they remain readable as text. */
+fun readableThemeAccent(palette: DexPalette, background: Color): Color =
+    if (contrastRatio(palette.primaryBright, background) >= WCAG_AA_NORMAL) palette.primaryBright else palette.text

@@ -16,6 +16,7 @@ import com.purrsi.ui.skin.islandTexture
 import com.purrsi.ui.skin.surfaceTexture
 import com.purrsi.ui.skin.themeSpecFor
 import com.purrsi.ui.skin.skinBubbleTextFor
+import com.purrsi.ui.skin.readableThemeAccent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -39,6 +40,16 @@ class V150ThemeSystemTest {
         // can incorrectly certify this combination as readable.
         assertEquals(4.478f, contrastRatio(Color(0xFF777777), Color.White), 0.01f)
         assertEquals(1f, contrastRatio(Color(0xFF777777), Color(0xFF777777)), 0.001f)
+    }
+
+    @Test
+    fun pickerAccentTextIsReadableOnBackgroundAndSurface() {
+        for (skin in DexSkin.entries) {
+            val p = skin.palette
+            for (bg in listOf(p.bg, p.surface)) {
+                assertTrue("${skin.id}: picker accent text needs AA contrast", contrastRatio(readableThemeAccent(p, bg), bg) >= WCAG_AA_NORMAL)
+            }
+        }
     }
 
     @Test
