@@ -13,3 +13,10 @@ This is a low-poly reference candidate for test builds only, not a final art sel
 ## Static mesh for renderer proof
 
 `cat_mesh.bin` is a derived triangulation of the author’s `OBJ/Cat.obj` from the same CC0 archive. It is normalized, flat-shaded with colors assigned by material name, and interleaves little-endian float32 xyz/rgb. Six vertices form an added seabed plane. It contains no skeleton or animation; the FBX remains a reference only. This is a QA demonstration, not final artwork.
+
+## Animated QA cat
+
+`cat_animated.glb` derives from `client/src/models/cat.glb` in https://github.com/NoahSurprenant/pspsps (MIT, copyright Noah Surprenant; see LICENSE-NOAH-MIT.txt). That model is derived from Kenney Cube Pets (CC0 1.0): https://kenney.nl/assets/cube-pets. The model has node animations (not a skinned skeleton): idle, walk, sit, sleep, wave, meow and dance. We added unlit glTF materials by mesh-name suffix; geometry and animations are unchanged. The model is a technical placeholder, not the final approved-quality cat.
+
+Original GLB SHA-256: f50aa959896ba520be60398ed8d3be939d81d63b0960b07efe7e29aadacee832
+Modified GLB SHA-256: 255328fa16c7d87193625be535a653a65a871bf5ec3f88d5441a74f647f4b443

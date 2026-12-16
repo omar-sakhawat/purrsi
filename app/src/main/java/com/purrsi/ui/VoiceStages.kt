@@ -544,7 +544,9 @@ internal fun SkinnedVoiceStage(
                     // pet behaviour and visual quality are verified. Public builds keep the existing pet.
                     com.purrsi.diag.scene3d.Stage3dCat(
                         animate = com.purrsi.ui.skin.DexSkinState.animatedEffects &&
-                            !com.purrsi.data.PurrsiPreferences.isReducedMotion(ctxForDay)
+                            !com.purrsi.data.PurrsiPreferences.isReducedMotion(ctxForDay),
+                        sleeping = petPose == PurrsiPose.SLEEP,
+                        touchTicket = petTicket
                     )
                 } else {
                     StageSpriteHost(

@@ -1,6 +1,7 @@
 package com.purrsi.diag.scene3d
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import android.opengl.GLES20
 import android.opengl.GLSurfaceView
 import android.opengl.Matrix
@@ -11,21 +12,12 @@ import java.nio.ByteOrder
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
 
-/** QA-only offline static 3D cat demonstration; not the final animated pet or scene. */
-class SceneProbeActivity : Activity() {
-    private lateinit var surface: GLSurfaceView
-
+/** QA-only preview of the same animated cat component used by the Ocean home stage. */
+class SceneProbeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        surface = GLSurfaceView(this).apply {
-            setEGLContextClientVersion(2)
-            setRenderer(ProbeRenderer(assets.open("scene3d/cat_mesh.bin").use { it.readBytes() }))
-        }
-        setContentView(surface)
+        setContent { Stage3dCat(animate = true, sleeping = false, touchTicket = 0) }
     }
-
-    override fun onResume() { super.onResume(); if (::surface.isInitialized) surface.onResume() }
-    override fun onPause() { if (::surface.isInitialized) surface.onPause(); super.onPause() }
 }
 
 /** Static CC0 cat and seabed; this QA sample is not a rigged or animated pet. */

@@ -1,50 +1,116 @@
 package com.purrsi.diag.scene3d
 
-import android.opengl.GLSurfaceView
+import android.content.Context
+import android.view.Choreographer
+import android.view.TextureView
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.google.android.filament.utils.ModelViewer
+import com.google.android.filament.utils.Utils
+import java.nio.ByteBuffer
+import kotlinx.coroutines.delay
 
-/** Experimental actual home-stage integration, available in QA builds only. */
+/** A real glTF animation on the experimental Ocean home stage, in QA builds only. */
 @Composable
-fun Stage3dCat(animate: Boolean) {
+fun Stage3dCat(animate: Boolean, sleeping: Boolean, touchTicket: Int) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
-    val surface = remember(context) {
-        GLSurfaceView(context).apply {
-            setEGLContextClientVersion(2)
-            setRenderer(ProbeRenderer(context.assets.open("scene3d/cat_mesh.bin").use { it.readBytes() }))
-            renderMode = GLSurfaceView.RENDERMODE_WHEN_DIRTY
+    var waving by remember { mutableStateOf(false) }
+    LaunchedEffect(touchTicket) {
+        if (touchTicket > 0) {
+            waving = true
+            delay(1500)
+            waving = false
         }
     }
-    DisposableEffect(owner, surface) {
+    val view = remember(context) { AnimatedCatView(context) }
+    DisposableEffect(owner, view) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
-                Lifecycle.Event.ON_RESUME -> surface.onResume()
-                Lifecycle.Event.ON_PAUSE -> surface.onPause()
+                Lifecycle.Event.ON_RESUME -> view.resumeRendering()
+                Lifecycle.Event.ON_PAUSE -> view.pauseRendering()
                 else -> Unit
             }
         }
         owner.lifecycle.addObserver(observer)
-        if (owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) surface.onResume()
+        if (owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) view.resumeRendering()
         onDispose {
             owner.lifecycle.removeObserver(observer)
-            surface.onPause()
+            view.pauseRendering()
         }
     }
     AndroidView(
-        factory = { surface },
+        factory = { view },
         modifier = Modifier.fillMaxSize(),
         update = {
-            it.renderMode = if (animate) GLSurfaceView.RENDERMODE_CONTINUOUSLY else GLSurfaceView.RENDERMODE_WHEN_DIRTY
-            it.requestRender()
-        },
+            val clip = when {
+                sleeping -> "sleep"
+                waving -> "wave"
+                else -> "idle"
+            }
+            it.updateScene(animate, clip)
+        }
     )
+}
+
+/** The viewer destroys its native resources when this TextureView detaches. */
+private class AnimatedCatView(context: Context) : TextureView(context), Choreographer.FrameCallback {
+    private val viewer: ModelViewer
+    private val clock = Choreographer.getInstance()
+    private var running = false
+    private var moving = true
+    private var clipName = "idle"
+    private var startedAt = System.nanoTime()
+
+    init {
+        Utils.init()
+        viewer = ModelViewer(this)
+        val bytes = context.assets.open("scene3d/cat_animated.glb").use { it.readBytes() }
+        viewer.loadModelGlb(ByteBuffer.wrap(bytes))
+        viewer.transformToUnitCube()
+    }
+
+    fun updateScene(animate: Boolean, clip: String) {
+        moving = animate
+        if (clipName != clip) { clipName = clip; startedAt = System.nanoTime() }
+        // Even a still view needs one frame for a pose or lifecycle change.
+        if (running) { clock.removeFrameCallback(this); clock.postFrameCallback(this) }
+    }
+
+    fun resumeRendering() {
+        if (!running) { running = true; clock.postFrameCallback(this) }
+    }
+
+    fun pauseRendering() {
+        running = false
+        clock.removeFrameCallback(this)
+    }
+
+    override fun doFrame(frameTimeNanos: Long) {
+        if (!running) return
+        viewer.animator?.apply {
+            val index = (0 until animationCount).firstOrNull { getAnimationName(it) == clipName } ?: 0
+            if (animationCount > 0) {
+                val duration = getAnimationDuration(index)
+                val elapsed = if (moving) ((frameTimeNanos - startedAt).coerceAtLeast(0L) / 1_000_000_000f) else 0f
+                applyAnimation(index, if (duration > 0f) elapsed % duration else 0f)
+                updateBoneMatrices()
+            }
+        }
+        viewer.render(frameTimeNanos)
+        // Loading is asynchronous: render until assets are populated even if motion is disabled.
+        if (moving || viewer.progress < 1f) clock.postFrameCallback(this)
+    }
 }
