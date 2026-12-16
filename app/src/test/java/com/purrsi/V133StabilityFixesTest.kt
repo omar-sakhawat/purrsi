@@ -133,7 +133,11 @@ class V133StabilityFixesTest {
     fun grounding_blockIsPerKeyAndExpires() {
         PurrsiPreferences.setGroundingBlockedForKey(context, realKey, 60_000L)
         assertTrue(PurrsiPreferences.isGroundingBlockedForKey(context, realKey))
-        assertFalse(PurrsiPreferences.isGroundingBlockedForKey(context, "AIzaSyTESTKEY00000000000000000000000000"))
+        // The second synthetic key must differ in the last 10 characters, which are used
+        // by the production fingerprint. Identical fixtures cannot test per-key isolation.
+        val otherKey = "AIzaSyTESTKEY00000000000000000000000001"
+        assertTrue(otherKey != realKey)
+        assertFalse(PurrsiPreferences.isGroundingBlockedForKey(context, otherKey))
         PurrsiPreferences.setGroundingBlockedForKey(context, realKey, -1L)
         assertFalse(PurrsiPreferences.isGroundingBlockedForKey(context, realKey))
     }
