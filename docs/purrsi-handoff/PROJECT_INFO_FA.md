@@ -1,6 +1,8 @@
 # اطلاعات پروژهٔ Purrsi
 
 ## مشخصات
+- وضعیت مخزن هنگام نگارش: خصوصی؛ درخواست فعلی کاربر این است که پس از بررسی امنیتی عمومی شود.
+- مالک/مخزن: `omar-sakhawat/purrsi`؛ شاخهٔ پیش‌فرض مشاهده‌شده: `main`، شاخهٔ کاری: `dev`.
 - نوع پروژه: دستیار و همراه مجازی اندرویدی با رابط Jetpack Compose.
 - نسخهٔ فعلی مبنا: **3.0.1**؛ `versionCode` برابر 57.
 - مخزن: `omar-sakhawat/purrsi`، شاخهٔ کاری در زمان ثبت: `dev`.
@@ -29,6 +31,13 @@
 - `app/src/main/java/com/purrsi/data/PurrsiPreferences.kt`
 - `app/src/main/java/com/purrsi/feature/settings/DexSettingsSheet.kt`
 - `app/src/main/java/com/purrsi/ui/DexPetSheet.kt`
+
+## نگهداری محصول و انتشار
+- انتشار مرجع: نسخهٔ 3.0.1 (versionCode 57).
+- workflowهای ساخت اندروید در `.github/workflows/` قرار دارند؛ build آزمایشی Tester از release عادی جداست.
+- آزمون‌های unit و UI در `app/src/test/`, `app/src/testQa/` و پیکربندی‌های Gradle؛ اسکریپت‌های emulator/QA زیر `tools/`.
+- در مستندات یا مخزن نباید کلید API، توکن، رمز یا کلید امضای واقعی وجود داشته باشد؛ مقادیر تست باید واضحاً fake باشند.
+- هیچ credential واقعی در این سند درج نشده است.
 
 ## آزمون‌ها و CI
 - اجرای `:app:compileDebugKotlin` در محیط قبلی چند بار بدون نتیجهٔ نهایی پس از timeout متوقف شد؛ کامپایل تغییرهای محلی تأیید نشده است.

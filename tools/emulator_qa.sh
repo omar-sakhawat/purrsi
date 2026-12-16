@@ -196,7 +196,7 @@ else:
     else:
         tap(ed); sh("adb shell input keyevent KEYCODE_MOVE_END")
         for _ in range(60): sh("adb shell input keyevent KEYCODE_DEL")
-        sh("adb shell input text AIzaSyQAdummyKEY0000000000000000000000x"); time.sleep(1)
+        sh("adb shell input text AIzaSyTESTKEY00000000000000000000000000"); time.sleep(1)
         sh("adb shell input keyevent KEYCODE_BACK"); time.sleep(1)  # hide IME
         root=dump("settings2"); sv=find(root,"ذخیره","Save")
         if sv: tap(sv)

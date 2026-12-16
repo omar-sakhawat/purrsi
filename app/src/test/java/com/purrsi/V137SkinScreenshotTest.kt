@@ -87,7 +87,7 @@ class V137SkinScreenshotTest {
         val app = ApplicationProvider.getApplicationContext<Application>()
         ShadowSettings.setCanDrawOverlays(true)
         PurrsiPreferences.setUiLanguage(app, UiLanguage.FA)
-        PurrsiPreferences.setApiKey(app, "AIzaTEST_screenshot_only_000000000000000")
+        PurrsiPreferences.setApiKey(app, "AIzaSyTESTKEY00000000000000000000000000")
         // 2.1.3 — effects OFF for the theme matrix. This test exists to photograph the *layout* of every theme;
         // with the new staggered entrances and the always-on decoration running, it both produced frames caught
         // mid-animation (flaky-looking shots) and spent minutes stepping the compose clock through infinite

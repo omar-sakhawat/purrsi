@@ -20,7 +20,7 @@ class V134QaAgentTest {
     private val context: Context
         get() = ApplicationProvider.getApplicationContext()
 
-    private val realKey = "AIzaSyA1b2C3d4E5f6G7h8I9j0K_LmNoPqRs-TU"
+    private val realKey = "AIzaSyTESTKEY00000000000000000000000000"
 
     @Test
     fun agent_isOffByDefault() {

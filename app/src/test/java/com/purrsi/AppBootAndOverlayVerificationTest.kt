@@ -526,7 +526,7 @@ class AppBootAndOverlayVerificationTest {
         assertTrue(PurrsiPreferences.isGoogleGeminiKey("AQ.Ab8RN6TestVertexExpressKey12345678901234567890"))
         assertFalse(PurrsiPreferences.isGoogleGeminiKey("gsk_groqTestKey1234567890"))
         val sanitized = com.purrsi.diag.DexDiagLog.sanitizeFreeText(
-            "Testing AIzaSyAbCdEfGhIjKlMnOpQrStUv12345 and AQ.Ab8RN6SecretKey1234567890 and github_pat_11ABCDEF1234567890_secretXYZ"
+            "Testing AIzaSyAbCdEfGhIjKlMnOpQrStUv12345 and AQ.Ab8RN6SecretKey1234567890 and ghp_TEST_ONLY_NOT_A_CREDENTIAL_000000000000"
         )
         assertFalse("Gemini AIza key must be redacted!", sanitized.contains("AIzaSyAbCdEf"))
         assertFalse("Google AQ. key must be redacted!", sanitized.contains("AQ.Ab8RN6Secret"))

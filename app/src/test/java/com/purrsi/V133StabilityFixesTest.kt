@@ -41,7 +41,7 @@ class V133StabilityFixesTest {
         DexSecretBox.keyProviderForTests = null
     }
 
-    private val realKey = "AIzaSyA1b2C3d4E5f6G7h8I9j0K_LmNoPqRs-TU"
+    private val realKey = "AIzaSyTESTKEY00000000000000000000000000"
 
     @Test
     fun keyGuard_stripsInvisibleBidiMarksAndSpaces() {
@@ -133,7 +133,7 @@ class V133StabilityFixesTest {
     fun grounding_blockIsPerKeyAndExpires() {
         PurrsiPreferences.setGroundingBlockedForKey(context, realKey, 60_000L)
         assertTrue(PurrsiPreferences.isGroundingBlockedForKey(context, realKey))
-        assertFalse(PurrsiPreferences.isGroundingBlockedForKey(context, "AIzaSyDIFFERENTkeyDIFFERENTkey0000000"))
+        assertFalse(PurrsiPreferences.isGroundingBlockedForKey(context, "AIzaSyTESTKEY00000000000000000000000000"))
         PurrsiPreferences.setGroundingBlockedForKey(context, realKey, -1L)
         assertFalse(PurrsiPreferences.isGroundingBlockedForKey(context, realKey))
     }
