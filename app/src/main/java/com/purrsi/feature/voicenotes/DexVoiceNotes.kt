@@ -168,11 +168,31 @@ object DexVoiceNotes {
 
     fun dir(c: Context) = File(c.filesDir, "voicenotes").apply { mkdirs() }
 
+    /** Transcript text and summaries can be sensitive; migrate legacy JSON and fail closed without Keystore. */
+    private fun readStored(c: Context): String {
+        val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val stored = p.getString(KEY, null).orEmpty()
+        if (stored.isBlank()) return "[]"
+        if (com.purrsi.data.DexSecretBox.isSealed(stored)) {
+            val plain = com.purrsi.data.DexSecretBox.open(stored)
+            if (plain.isNotBlank()) return plain
+            p.edit().remove(KEY).apply()
+            return "[]"
+        }
+        val sealed = com.purrsi.data.DexSecretBox.seal(stored)
+        if (com.purrsi.data.DexSecretBox.isSealed(sealed)) {
+            p.edit().putString(KEY, sealed).apply()
+            return stored
+        }
+        p.edit().remove(KEY).apply()
+        return "[]"
+    }
+
     fun ensureLoaded(c: Context) {
         synchronized(lock) {
             if (loaded) return
             loaded = true
-            val arr = runCatching { JSONArray(c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "[]")) }.getOrDefault(JSONArray())
+            val arr = runCatching { JSONArray(readStored(c)) }.getOrDefault(JSONArray())
             val list = (0 until arr.length()).mapNotNull { fromJson(arr.getJSONObject(it)) }
                 // a transcription interrupted by the app being killed → "pending" (retry button)
                 .map { if (it.status == NoteStatus.TRANSCRIBING) it.copy(status = NoteStatus.PENDING) else it }
@@ -183,7 +203,9 @@ object DexVoiceNotes {
     private fun persist(c: Context) {
         val arr = JSONArray()
         _notes.value.forEach { arr.put(toJson(it)) }
-        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, arr.toString()).apply()
+        val sealed = com.purrsi.data.DexSecretBox.seal(arr.toString())
+        if (!com.purrsi.data.DexSecretBox.isSealed(sealed)) return
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, sealed).apply()
     }
 
     private fun update(c: Context, id: Long, f: (VoiceNote) -> VoiceNote) {
@@ -209,7 +231,7 @@ object DexVoiceNotes {
         synchronized(lock) {
             dir(c).listFiles()?.forEach { it.delete() }
             _notes.value = emptyList()
-            persist(c)
+            c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY).apply()
         }
     }
 

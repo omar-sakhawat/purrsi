@@ -11,6 +11,7 @@ import com.purrsi.feature.pet.StarGameState
 import com.purrsi.feature.vision.DexCameraOcr
 import com.purrsi.feature.vision.DexOcr
 import com.purrsi.feature.vision.DexScreenSee
+import com.purrsi.data.DexSecretBox
 import com.purrsi.feature.voicenotes.DexVoiceNotes
 import com.purrsi.feature.voicenotes.NoteStatus
 import com.purrsi.feature.voicenotes.VoiceNote
@@ -24,6 +25,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.After
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -38,6 +41,12 @@ import kotlin.random.Random
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = DexApplication::class)
 class V140Wave6Test {
+
+    @Before
+    fun installTestSecretBox() = TestSecretBox.install()
+
+    @After
+    fun clearTestSecretBox() { DexSecretBox.keyProviderForTests = null }
 
     private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context>()
 
@@ -201,6 +210,9 @@ class V140Wave6Test {
         DexVoiceNotes.clearAll(ctx)
         DexVoiceNotes.addForTest(ctx, "خرید نان", "خرید نان", 3_000, 1_000L)
         DexVoiceNotes.addForTest(ctx, "Call mom", "Call mom", 2_000, 2_000L, "en")
+        val stored = ctx.getSharedPreferences("purr_voice_notes", android.content.Context.MODE_PRIVATE).getString("items", "").orEmpty()
+        assertTrue(DexSecretBox.isSealed(stored))
+        assertFalse(stored.contains("Call mom"))
         assertEquals(listOf(2_000L, 1_000L), DexVoiceNotes.notes.value.map { it.id })
         DexVoiceNotes.delete(ctx, 2_000L)
         assertEquals(1, DexVoiceNotes.notes.value.size)

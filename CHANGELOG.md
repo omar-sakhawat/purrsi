@@ -11,6 +11,7 @@ suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 - Offline translation now handles long passages in sentence/word-boundary chunks without silently truncating the tail, preserves Unicode and spacing, and reports when input exceeds its safe limit.
 - Learned phone routines and per-app interaction memory are now encrypted at rest with the Android Keystore; existing plaintext records migrate on first read and fail closed if the key is unavailable.
 - Clipboard history now skips Android-marked sensitive clips, credential/verification strings, one-time numeric codes, and valid payment-card numbers; each item is removed from session memory 15 minutes after capture.
+- Voice-note transcripts and summaries now use Android Keystore encryption in app storage; legacy plaintext indexes migrate when opened, and clear-all removes the stored index directly.
 
 ## 2.6.1 (`versionCode 55`)
 
