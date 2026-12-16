@@ -29,7 +29,7 @@ class SceneProbeActivity : Activity() {
 }
 
 /** Static CC0 cat and seabed; this QA sample is not a rigged or animated pet. */
-private class ProbeRenderer(mesh: ByteArray) : GLSurfaceView.Renderer {
+internal class ProbeRenderer(mesh: ByteArray) : GLSurfaceView.Renderer {
     private val vertexCount = mesh.size / 24
     private val vertices = ByteBuffer.allocateDirect(mesh.size).order(ByteOrder.LITTLE_ENDIAN).apply {
         put(mesh); position(0)

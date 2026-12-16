@@ -212,6 +212,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")
     // Audit L5: aligned with the lifecycle 2.9.4 that activity-compose 1.13.0 already resolves at runtime
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.4")
     implementation("androidx.activity:activity-compose:1.13.0")
 
     // NavigationEvent predictive-back (android/skills navigation-event) — requires compileSdk 36

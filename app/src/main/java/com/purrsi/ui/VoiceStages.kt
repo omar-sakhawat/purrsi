@@ -539,14 +539,23 @@ internal fun SkinnedVoiceStage(
                     }
                 }
             ) {
-                StageSpriteHost(
-                    pose = petPose,
-                    liveState = liveState,
-                    amplitudeState = amplitudeState,
-                    softBodyState = stageSoftBodyState,
-                    accessory = accessory,
-                    beatSyncActive = beatSyncActive
-                )
+                if (com.purrsi.BuildConfig.DEX_QA_ENABLED && skin == com.purrsi.ui.skin.DexSkin.OCEAN) {
+                    // Real 3D work-in-progress, restricted to QA builds until lifecycle, performance,
+                    // pet behaviour and visual quality are verified. Public builds keep the existing pet.
+                    com.purrsi.diag.scene3d.Stage3dCat(
+                        animate = com.purrsi.ui.skin.DexSkinState.animatedEffects &&
+                            !com.purrsi.data.PurrsiPreferences.isReducedMotion(ctxForDay)
+                    )
+                } else {
+                    StageSpriteHost(
+                        pose = petPose,
+                        liveState = liveState,
+                        amplitudeState = amplitudeState,
+                        softBodyState = stageSoftBodyState,
+                        accessory = accessory,
+                        beatSyncActive = beatSyncActive
+                    )
+                }
             }
         }
     }, onOpenPetCard = onOpenPetCard)
