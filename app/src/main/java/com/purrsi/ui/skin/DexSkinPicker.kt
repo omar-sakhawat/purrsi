@@ -125,6 +125,8 @@ fun DexSkinPickerSheet(isFa: Boolean, scrollState: androidx.compose.foundation.S
 
             }
             Spacer(Modifier.height(8.dp))
+            ThemeAccentSection(current, isFa)
+            Spacer(Modifier.height(18.dp))
             SectionTitle(if (isFa) "تم جزیرهٔ پویا" else "DYNAMIC ISLAND STYLE", p)
             Spacer(Modifier.height(4.dp))
             Text(
@@ -201,6 +203,46 @@ fun DexSkinPickerSheet(isFa: Boolean, scrollState: androidx.compose.foundation.S
             }
         }
     )
+}
+
+/** First step: per-theme colors persist independently; full theme and 3D tint wiring is still pending. */
+@Composable
+private fun ThemeAccentSection(skin: DexSkin, isFa: Boolean) {
+    val context = LocalContext.current
+    val p = skin.palette
+    var selected by remember(skin) { androidx.compose.runtime.mutableStateOf(ThemeAccentStore.get(context, skin)) }
+    SectionTitle(if (isFa) "رنگ اختصاصی تم" else "THEME COLOR", p)
+    Spacer(Modifier.height(4.dp))
+    Text(
+        if (isFa) "رنگ هر تم جدا ذخیره می‌شود؛ فعلاً فقط در همین بخش پیش‌نمایش دارد."
+        else "Saved separately per theme; currently previewed in this section only.",
+        color = p.muted, fontSize = 11.sp
+    )
+    Spacer(Modifier.height(10.dp))
+    ThemeAccentChoice.entries.chunked(3).forEach { choices ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            choices.forEach { choice ->
+                val active = choice == selected
+                val sample = choice.color ?: p.accent
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                        .background(p.surface)
+                        .border(if (active) 2.dp else 1.dp, if (active) p.text else p.border, RoundedCornerShape(12.dp))
+                        .selectable(selected = active, role = Role.RadioButton) {
+                            ThemeAccentStore.set(context, skin, choice)
+                            selected = choice
+                        }.padding(horizontal = 8.dp, vertical = 10.dp)
+                ) {
+                    Box(Modifier.size(14.dp).clip(CircleShape).background(sample).border(1.dp, p.text.copy(alpha = .45f), CircleShape))
+                    Spacer(Modifier.width(6.dp))
+                    Text(if (isFa) choice.fa else choice.en, color = p.text, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            repeat(3 - choices.size) { Spacer(Modifier.weight(1f)) }
+        }
+        Spacer(Modifier.height(8.dp))
+    }
 }
 
 @Composable
