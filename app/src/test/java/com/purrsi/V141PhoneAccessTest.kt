@@ -173,4 +173,15 @@ class V141PhoneAccessTest {
         assertTrue(xml.contains("canTakeScreenshot=\"true\"") && xml.contains("canPerformGestures=\"true\""))
 
     }
+
+    @Test
+    fun accessibilityDisclosureCoversFocusModeMetadataAndOnDemandScreenReading() {
+        val f = listOf(File("src/main/res/values/strings.xml"), File("app/src/main/res/values/strings.xml")).first { it.isFile }
+        val strings = f.readText()
+        val disclosure = strings.substringAfter("<string name=\"dex_a11y_desc\">").substringBefore("</string>")
+        listOf("Focus mode", "package name", "event time", "does not read screen content", "requested screen-reading",
+            "حالت تمرکز", "نام بستهٔ برنامه", "زمان رویداد", "محتوای صفحه را نمی‌خواند", "شما خواسته‌اید")
+            .forEach { assertTrue("missing accessibility disclosure: $it", disclosure.contains(it, ignoreCase = true)) }
+        assertFalse(disclosure.contains("Nothing is collected or sent in the background"))
+    }
 }
