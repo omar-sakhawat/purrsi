@@ -3,6 +3,12 @@
 Notable changes to Purrsi. Versions follow `vX.Y.Z` tags on `main`; the numeric
 suffix in the project's internal notes (v13.x, v14.x) maps to these releases.
 
+## 3.0.1 (`versionCode 57`)
+
+- Fixed Dynamic Island layout customization: adjust safe horizontal position, top offset, width and height independently; changes apply live, persist across restarts, and can be reset. Existing island themes remain available in the theme picker.
+- Improved island placement stability by keeping side activity bubbles within the screen and applying vertical placement through the overlay window layout.
+- Clarified Accessibility disclosure for Focus mode and documented the phone permissions used by optional features.
+
 ## 2.7.0 (`versionCode 56`)
 
 - Bundled offline conversions for metric/imperial length, area, speed, time, mass, volume, and temperature, including hectares, weeks, pints, spoken Persian/English numbers, and cross-dimension rejection.
