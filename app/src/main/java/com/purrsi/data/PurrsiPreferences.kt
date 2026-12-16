@@ -324,6 +324,10 @@ object PurrsiPreferences {
     const val KEY_REQUESTED_POSE_NONCE = "purr_requested_pose_nonce"
 
     const val KEY_DYNAMIC_NOTCH = "purr_v7_dynamic_notch"
+    const val KEY_ISLAND_WIDTH_SCALE = "purr_v23_island_width_scale"
+    const val KEY_ISLAND_HEIGHT_SCALE = "purr_v23_island_height_scale"
+    const val KEY_ISLAND_X_POSITION = "purr_v23_island_x_position"
+    const val KEY_ISLAND_Y_OFFSET_DP = "purr_v23_island_y_offset_dp"
     const val KEY_CAT_INSIDE_NOTCH = "purr_v7_cat_inside_notch"
     const val KEY_GYRO_PHYSICS = "purr_v7_gyro_physics"
     const val KEY_SFX_ENABLED = "purr_v7_sfx_enabled"
@@ -1083,6 +1087,44 @@ object PurrsiPreferences {
 
     fun setDynamicNotchEnabled(context: Context, enabled: Boolean) {
         getPrefs(context).edit().putBoolean(KEY_DYNAMIC_NOTCH, enabled).apply()
+    }
+
+    fun getIslandWidthScale(context: Context): Float =
+        getPrefs(context).getFloat(KEY_ISLAND_WIDTH_SCALE, 1f).coerceIn(0.70f, 1.35f)
+
+    fun setIslandWidthScale(context: Context, value: Float) {
+        getPrefs(context).edit().putFloat(KEY_ISLAND_WIDTH_SCALE, value.coerceIn(0.70f, 1.35f)).apply()
+    }
+
+    fun getIslandHeightScale(context: Context): Float =
+        getPrefs(context).getFloat(KEY_ISLAND_HEIGHT_SCALE, 1f).coerceIn(0.70f, 1.35f)
+
+    fun setIslandHeightScale(context: Context, value: Float) {
+        getPrefs(context).edit().putFloat(KEY_ISLAND_HEIGHT_SCALE, value.coerceIn(0.70f, 1.35f)).apply()
+    }
+
+    /** Horizontal position as a -1..1 fraction of the safe travel distance. */
+    fun getIslandXPosition(context: Context): Float =
+        getPrefs(context).getFloat(KEY_ISLAND_X_POSITION, 0f).coerceIn(-1f, 1f)
+
+    fun setIslandXPosition(context: Context, value: Float) {
+        getPrefs(context).edit().putFloat(KEY_ISLAND_X_POSITION, value.coerceIn(-1f, 1f)).apply()
+    }
+
+    fun getIslandYOffsetDp(context: Context): Int =
+        getPrefs(context).getInt(KEY_ISLAND_Y_OFFSET_DP, 0).coerceIn(0, 160)
+
+    fun setIslandYOffsetDp(context: Context, value: Int) {
+        getPrefs(context).edit().putInt(KEY_ISLAND_Y_OFFSET_DP, value.coerceIn(0, 160)).apply()
+    }
+
+    fun resetIslandAppearance(context: Context) {
+        getPrefs(context).edit()
+            .remove(KEY_ISLAND_WIDTH_SCALE)
+            .remove(KEY_ISLAND_HEIGHT_SCALE)
+            .remove(KEY_ISLAND_X_POSITION)
+            .remove(KEY_ISLAND_Y_OFFSET_DP)
+            .apply()
     }
 
     fun isCatInsideNotch(context: Context): Boolean {

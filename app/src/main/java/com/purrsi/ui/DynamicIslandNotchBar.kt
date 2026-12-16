@@ -171,6 +171,9 @@ private fun islandFont(isFa: Boolean): androidx.compose.ui.text.font.FontFamily 
 fun DynamicIslandNotchBar(
     catInside: Boolean,
     isExpanded: Boolean,
+    islandWidthScale: Float = 1f,
+    islandHeightScale: Float = 1f,
+    islandHorizontalPosition: Float = 0f,
     liveState: LiveState,
     isLoadingChat: Boolean,
     statusText: String?,
@@ -338,8 +341,8 @@ fun DynamicIslandNotchBar(
         }
     }
 
-    val targetW = (islandSize.widthDp + if (bumpBoost && primary != IslandMode.EXPANDED) 26f else 0f)
-        .coerceAtMost(maxIslandW)
+    val targetW = ((islandSize.widthDp + if (bumpBoost && primary != IslandMode.EXPANDED) 26f else 0f) *
+        islandWidthScale.coerceIn(0.70f, 1.35f)).coerceIn(100f, maxIslandW)
     val textGrow = when (primary) {
         IslandMode.EXPANDED -> 96f * (fontScale - 1f)   // header + three tile labels
         IslandMode.EVENT -> 26f * (fontScale - 1f)
@@ -356,15 +359,16 @@ fun DynamicIslandNotchBar(
         .coerceIn(120f, maxIslandH)
 
     val expandedCompactHeight = 236f + (if (hasMedia) 46f else 0f) + (if (hasFocus) 10f else 0f) + 34f * (fontScale - 1f).coerceAtLeast(0f)
-    val targetH = when {
-        statusBarCapsule -> 24f // match the standard Android status-bar row; never cover the app toolbar
+    val baseTargetH = when {
+        statusBarCapsule -> 24f // compact capsule; user scale remains bounded by the safe screen height
         // The expanded island is the only state whose content is not known ahead of time: the moment
         // card appears and disappears, media adds a row, large fonts grow everything. It uses the
         // measured height as soon as there is one, so no empty band can survive under the controls.
         primary == IslandMode.EXPANDED && measuredExpandedDp != null -> expandedMeasuredH
         primary == IslandMode.EXPANDED -> expandedCompactHeight
         else -> islandSize.heightDp + textGrow + if (bumpBoost) 6f else 0f
-    }.coerceAtMost(maxIslandH)
+    }
+    val targetH = (baseTargetH * islandHeightScale.coerceIn(0.70f, 1.35f)).coerceIn(20f, maxIslandH)
     val targetCorner = if (primary == IslandMode.EXPANDED) 30f else minOf(targetH / 2f, 30f)
 
     // v13.7.1: the split bubble must never push the pill sideways (that was the "jerk to the left" when an event
@@ -381,6 +385,9 @@ fun DynamicIslandNotchBar(
     val hAnim = remember { Animatable(targetH) }
     val cAnim = remember { Animatable(targetCorner) }
     var holdH by remember { mutableFloatStateOf(targetH) }
+    // Keep the complete island (including side activity bubbles) inside the display during animation.
+    val islandPositionRangeDp = ((screenWDp - maxOf(targetW, wAnim.value) - slotW - 16f) / 2f).coerceAtLeast(0f)
+    val islandOffsetDp = islandPositionRangeDp * islandHorizontalPosition.coerceIn(-1f, 1f)
 
     /*
      * v13.7.4 — the real fix for "the island shakes when I touch it": the overlay window is now a FIXED, full-width
@@ -430,6 +437,7 @@ fun DynamicIslandNotchBar(
                     // ===================== The island pill (always centred) =====================
                     Box(
                         modifier = Modifier
+                            .offset(x = islandOffsetDp.dp)
                             .layout { measurable, _ ->
                                 val w = (wAnim.value * density).roundToInt().coerceAtLeast(1)
                                 val h = (hAnim.value * density).roundToInt().coerceAtLeast(1)
@@ -605,7 +613,7 @@ fun DynamicIslandNotchBar(
                         visible = secondary != null && !statusBarCapsule,
                         modifier = Modifier.offset {
                             androidx.compose.ui.unit.IntOffset(
-                                ((wAnim.value / 2f + 6f + 15f) * density).roundToInt(),
+                                ((wAnim.value / 2f + 6f + 15f + islandOffsetDp) * density).roundToInt(),
                                 (((hAnim.value - 30f) / 2f).coerceAtLeast(0f) * density).roundToInt()
                             )
                         },

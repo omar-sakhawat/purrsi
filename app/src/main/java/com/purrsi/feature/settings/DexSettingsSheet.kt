@@ -44,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -176,6 +177,10 @@ fun PurrsiSettingsSheet(
 
     var showAdvancedNetwork by rememberSaveable { mutableStateOf(false) }
     var showPosePreview by rememberSaveable { mutableStateOf(false) }
+    var islandWidthScale by remember { mutableFloatStateOf(PurrsiPreferences.getIslandWidthScale(context)) }
+    var islandHeightScale by remember { mutableFloatStateOf(PurrsiPreferences.getIslandHeightScale(context)) }
+    var islandHorizontalPosition by remember { mutableFloatStateOf(PurrsiPreferences.getIslandXPosition(context)) }
+    var islandYOffsetDp by remember { mutableIntStateOf(PurrsiPreferences.getIslandYOffsetDp(context)) }
 
     var isTestingConn by rememberSaveable { mutableStateOf(false) }
     var connTestOk by rememberSaveable { mutableStateOf(false) }
@@ -742,6 +747,66 @@ fun PurrsiSettingsSheet(
                     .padding(14.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(if (isFa) "شخصی‌سازی کامل جزیرهٔ پویا" else "Customize Dynamic Island",
+                            color = DexTextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text(if (isFa) "تغییر زندهٔ جایگاه و اندازه؛ برای تغییر ظاهر، تم‌ها را باز کنید."
+                            else "Live position and size controls. Open themes to customize its look.",
+                            color = DexTextMuted, fontSize = 10.sp)
+                    }
+                    SmallActionPill(if (isFa) "بازنشانی" else "Reset", DexPurple, Color.White) {
+                        islandWidthScale = 1f
+                        islandHeightScale = 1f
+                        islandHorizontalPosition = 0f
+                        islandYOffsetDp = 0
+                        PurrsiPreferences.resetIslandAppearance(context)
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                IslandTuningSlider(
+                    title = if (isFa) "جایگاه افقی" else "Horizontal position",
+                    valueText = when {
+                        islandHorizontalPosition < -0.02f -> if (isFa) "چپ" else "Left"
+                        islandHorizontalPosition > 0.02f -> if (isFa) "راست" else "Right"
+                        else -> if (isFa) "مرکز" else "Center"
+                    },
+                    value = islandHorizontalPosition,
+                    valueRange = -1f..1f,
+                    onValueChange = { islandHorizontalPosition = it; PurrsiPreferences.setIslandXPosition(context, it) }
+                )
+                IslandTuningSlider(
+                    title = if (isFa) "فاصله از بالای صفحه" else "Distance from top",
+                    valueText = if (isFa) DexBidi.ltr("${islandYOffsetDp}dp") else "${islandYOffsetDp}dp",
+                    value = islandYOffsetDp.toFloat(),
+                    valueRange = 0f..160f,
+                    onValueChange = { islandYOffsetDp = it.toInt(); PurrsiPreferences.setIslandYOffsetDp(context, it.toInt()) }
+                )
+                IslandTuningSlider(
+                    title = if (isFa) "عرض" else "Width",
+                    valueText = "${(islandWidthScale * 100).toInt()}%",
+                    value = islandWidthScale,
+                    valueRange = 0.70f..1.35f,
+                    onValueChange = { islandWidthScale = it; PurrsiPreferences.setIslandWidthScale(context, it) }
+                )
+                IslandTuningSlider(
+                    title = if (isFa) "ارتفاع" else "Height",
+                    valueText = "${(islandHeightScale * 100).toInt()}%",
+                    value = islandHeightScale,
+                    valueRange = 0.70f..1.35f,
+                    onValueChange = { islandHeightScale = it; PurrsiPreferences.setIslandHeightScale(context, it) }
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(dexShape(14.dp))
+                    .background(DexSurface)
+                    .border(dexStroke(), DexBorder, dexShape(14.dp))
+                    .padding(14.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = if (isFa) "اندازه روی صفحه" else "On-screen size",
                         color = DexTextPrimary,
@@ -1166,6 +1231,33 @@ fun PurrsiSettingsSheet(
             }
         }
     )
+}
+
+@Composable
+private fun IslandTuningSlider(
+    title: String,
+    valueText: String,
+    value: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+    onValueChange: (Float) -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Text(title, color = DexTextPrimary, fontSize = 11.sp, modifier = Modifier.weight(1f))
+            Text(valueText, color = DexPurpleGlow, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        }
+        Slider(
+            value = value.coerceIn(valueRange),
+            onValueChange = onValueChange,
+            valueRange = valueRange,
+            modifier = Modifier.fillMaxWidth().height(32.dp),
+            colors = SliderDefaults.colors(
+                thumbColor = DexPurpleBright,
+                activeTrackColor = DexPurple,
+                inactiveTrackColor = DexCard
+            )
+        )
+    }
 }
 
 @Composable

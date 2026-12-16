@@ -162,6 +162,10 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
     private val softBodyState = mutableStateOf(SoftBodySnapshot())
     private val showPointerStickState = mutableStateOf(false)
     private val dynamicNotchEnabled = mutableStateOf(true)
+    private val islandWidthScaleState = mutableFloatStateOf(1f)
+    private val islandHeightScaleState = mutableFloatStateOf(1f)
+    private val islandXPositionState = mutableFloatStateOf(0f)
+    private val islandYOffsetDpState = mutableIntStateOf(0)
     private val notchlessStatusBarState = mutableStateOf(false)
     private val catInsideNotch = mutableStateOf(false)
     private val isNotchExpanded = mutableStateOf(false)
@@ -1039,6 +1043,13 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
                 dynamicNotchEnabled.value = PurrsiPreferences.isDynamicNotchEnabled(this)
                 syncNotchWindowVisibility()
             }
+            PurrsiPreferences.KEY_ISLAND_WIDTH_SCALE -> islandWidthScaleState.floatValue = PurrsiPreferences.getIslandWidthScale(this)
+            PurrsiPreferences.KEY_ISLAND_HEIGHT_SCALE -> islandHeightScaleState.floatValue = PurrsiPreferences.getIslandHeightScale(this)
+            PurrsiPreferences.KEY_ISLAND_X_POSITION -> islandXPositionState.floatValue = PurrsiPreferences.getIslandXPosition(this)
+            PurrsiPreferences.KEY_ISLAND_Y_OFFSET_DP -> {
+                islandYOffsetDpState.intValue = PurrsiPreferences.getIslandYOffsetDp(this)
+                applyIslandWindowPosition()
+            }
             PurrsiPreferences.KEY_CAT_INSIDE_NOTCH -> {
                 val wantInside = PurrsiPreferences.isCatInsideNotch(this)
                 if (wantInside != catInsideNotch.value) {
@@ -1133,6 +1144,10 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
         petSizeDpState.intValue = PurrsiPreferences.getPetSizeDp(this)
         autonomousLifeEnabled.value = PurrsiPreferences.isAutonomousLifeEnabled(this)
         dynamicNotchEnabled.value = PurrsiPreferences.isDynamicNotchEnabled(this)
+        islandWidthScaleState.floatValue = PurrsiPreferences.getIslandWidthScale(this)
+        islandHeightScaleState.floatValue = PurrsiPreferences.getIslandHeightScale(this)
+        islandXPositionState.floatValue = PurrsiPreferences.getIslandXPosition(this)
+        islandYOffsetDpState.intValue = PurrsiPreferences.getIslandYOffsetDp(this)
         catInsideNotch.value = PurrsiPreferences.isCatInsideNotch(this)
         gyroPhysicsEnabled.value = PurrsiPreferences.isGyroPhysicsEnabled(this)
         isFaState.value = PurrsiPreferences.isPersian(this)
@@ -1506,6 +1521,18 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
         return if (isNoDisplayCutout()) 0 else (dm.density * 6).toInt()
     }
 
+    private fun computeIslandTopY(): Int = computeSmartTopCapsuleY() +
+        (islandYOffsetDpState.intValue * resources.displayMetrics.density).toInt()
+
+    private fun applyIslandWindowPosition() {
+        if (!::notchParams.isInitialized) return
+        val desired = computeIslandTopY()
+        if (notchParams.y == desired) return
+        notchParams.y = desired
+        val v = notchView
+        if (v?.isAttachedToWindow == true) runCatching { windowManager.updateViewLayout(v, notchParams) }
+    }
+
     private fun setupDynamicNotchWindow() {
         notchlessStatusBarState.value = isNoDisplayCutout()
         val overlayType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -1529,7 +1556,7 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            y = computeSmartTopCapsuleY()
+            y = computeIslandTopY()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 layoutInDisplayCutoutMode =
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
@@ -1545,13 +1572,7 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
                 com.purrsi.diag.DexDiagLog.captureWindowCutoutMetrics(this@NotchOverlayService, insets)
                 val noCutout = isNoDisplayCutout()
                 if (notchlessStatusBarState.value != noCutout) notchlessStatusBarState.value = noCutout
-                notchParams?.let { lp ->
-                    val desiredY = computeSmartTopCapsuleY()
-                    if (lp.y != desiredY && notchView != null) {
-                        lp.y = desiredY
-                        runCatching { windowManager.updateViewLayout(notchView, lp) }
-                    }
-                }
+                applyIslandWindowPosition()
                 insets
             }
 
@@ -1575,6 +1596,9 @@ class NotchOverlayService : LifecycleService(), SensorEventListener {
                     },
                     catInside = catInsideNotch.value,
                     isExpanded = isNotchExpanded.value,
+                    islandWidthScale = islandWidthScaleState.floatValue,
+                    islandHeightScale = islandHeightScaleState.floatValue,
+                    islandHorizontalPosition = islandXPositionState.floatValue,
                     liveState = liveClient.state.value,
                     isLoadingChat = chatClient.isLoading.value,
                     statusText = notchAlertTextState.value ?: liveClient.lastActionStatus.value,
