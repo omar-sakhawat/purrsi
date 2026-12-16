@@ -8,8 +8,8 @@
         android:protectionLevel="signature" />
 
     <application>
-        <!-- Internal QA probe only; not externally launchable and absent from public builds. -->
-        <activity android:name="com.purrsi.diag.scene3d.SceneProbeActivity" android:exported="false" />
+        <!-- QA-only visual demo; no user data or privileged actions, absent from public builds. -->
+        <activity android:name="com.purrsi.diag.scene3d.SceneProbeActivity" android:exported="true" />
         <!-- test channel for Purrsi Tester: signature permission, call() only -->
         <provider
             android:name="com.purrsi.diag.DexQaProvider"

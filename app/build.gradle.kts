@@ -71,6 +71,7 @@ android {
     // src/qa/AndroidManifest.xml. Their unit tests live in src/testQa.
     sourceSets {
         getByName("main").java.srcDir(if (dexQa) "src/qa/java" else "src/pub/java")
+        if (dexQa) getByName("main").assets.srcDir("src/qa/assets")
         if (dexQa) {
             getByName("test").java.srcDir("src/testQa/java")
             getByName("release").manifest.srcFile("src/qa/AndroidManifest.xml")

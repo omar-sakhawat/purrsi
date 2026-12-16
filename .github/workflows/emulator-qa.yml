@@ -13,7 +13,7 @@ on:
         description: "Emulator API levels (JSON list) — 30 = Android 11 like the owner's phone"
         default: "[30]"
       suites:
-        description: "Parallel suites (JSON list): perf, func, crawl, soak, visual, visualo"
+        description: "Parallel suites (JSON list): perf, func, crawl, soak, visual, visualo, scene3d"
         default: '["perf","func","crawl","soak"]'
       target:
         description: "System image: aosp_atd (light, CI-optimised, no GMS) or google_apis (full)"
@@ -106,7 +106,7 @@ jobs:
       # perf A/B stays on google_apis (ARM translation) so the ARM-only 14.3.2 baseline and the arm64 candidate compare fairly
       # v14.3.6: visual suites need real rendering (ATD screenshots are black) → google_apis too
       # v14.4: the crawl suite captures a shot after every tap, so it needs the same real rendering
-      EMU_TARGET: ${{ (matrix.suite == 'perf' || startsWith(matrix.suite, 'visual') || matrix.suite == 'crawl') && 'google_apis' || github.event.inputs.target || 'aosp_atd' }}
+      EMU_TARGET: ${{ (matrix.suite == 'perf' || startsWith(matrix.suite, 'visual') || matrix.suite == 'crawl' || matrix.suite == 'scene3d') && 'google_apis' || github.event.inputs.target || 'aosp_atd' }}
       EMU_OPTS: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
     steps:
       - uses: actions/checkout@v7
@@ -175,6 +175,7 @@ jobs:
           emulator-options: ${{ env.EMU_OPTS }}
           script: echo "AVD snapshot generated"
       - name: Run QA suite on emulator
+        if: matrix.suite != 'scene3d'
         uses: reactivecircus/android-emulator-runner@v2
         env:
           QA_OUT: qa_out_api${{ matrix.api }}_${{ matrix.suite }}
@@ -194,6 +195,30 @@ jobs:
           emulator-boot-timeout: 900
           emulator-options: -no-snapshot-save ${{ env.EMU_OPTS }}
           script: bash tools/emulator_qa.sh "$QA_APK"
+      - name: Capture 3D QA prototype on emulator
+        if: matrix.suite == 'scene3d'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ env.EMU_TARGET }}
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 3072M
+          disk-size: 4096M
+          force-avd-creation: false
+          disable-animations: false
+          emulator-boot-timeout: 900
+          emulator-options: -no-snapshot-save ${{ env.EMU_OPTS }}
+          script: |
+            set -eu
+            mkdir -p qa_out_api${{ matrix.api }}_scene3d
+            adb install -r "$QA_APK"
+            adb shell am start -W -n app.purrsi/com.purrsi.diag.scene3d.SceneProbeActivity
+            sleep 8
+            adb shell screencap -p /sdcard/scene3d.png
+            adb pull /sdcard/scene3d.png qa_out_api${{ matrix.api }}_scene3d/scene3d.png
+            adb logcat -d -t 1000 > qa_out_api${{ matrix.api }}_scene3d/logcat.txt
+            test -s qa_out_api${{ matrix.api }}_scene3d/scene3d.png
       - name: Upload QA report
         if: always()
         uses: actions/upload-artifact@v7

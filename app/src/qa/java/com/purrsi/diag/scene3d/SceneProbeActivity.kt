@@ -11,7 +11,7 @@ import java.nio.ByteOrder
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
 
-/** QA-only offline 3D rendering probe; this is not the final pet or a themed scene. */
+/** QA-only offline static 3D cat demonstration; not the final animated pet or scene. */
 class SceneProbeActivity : Activity() {
     private lateinit var surface: GLSurfaceView
 
@@ -19,7 +19,7 @@ class SceneProbeActivity : Activity() {
         super.onCreate(savedInstanceState)
         surface = GLSurfaceView(this).apply {
             setEGLContextClientVersion(2)
-            setRenderer(ProbeRenderer())
+            setRenderer(ProbeRenderer(assets.open("scene3d/cat_mesh.bin").use { it.readBytes() }))
         }
         setContentView(surface)
     }
@@ -28,26 +28,12 @@ class SceneProbeActivity : Activity() {
     override fun onPause() { if (::surface.isInitialized) surface.onPause(); super.onPause() }
 }
 
-/** A depth-tested, face-colored tetrahedron. No textures, network, external assets or native dependencies. */
-private class ProbeRenderer : GLSurfaceView.Renderer {
-    private val data = floatArrayOf(
-        // Each face has its own color so depth and rotation are apparent.
-         0f,  1f,  0f,  0.32f, 0.85f, 0.95f,
-        -1f, -1f,  1f,  0.32f, 0.85f, 0.95f,
-         1f, -1f,  1f,  0.32f, 0.85f, 0.95f,
-         0f,  1f,  0f,  0.55f, 0.37f, 0.90f,
-         1f, -1f,  1f,  0.55f, 0.37f, 0.90f,
-         0f, -1f, -1f,  0.55f, 0.37f, 0.90f,
-         0f,  1f,  0f,  0.15f, 0.45f, 0.70f,
-         0f, -1f, -1f,  0.15f, 0.45f, 0.70f,
-        -1f, -1f,  1f,  0.15f, 0.45f, 0.70f,
-        -1f, -1f,  1f,  0.09f, 0.18f, 0.35f,
-         0f, -1f, -1f,  0.09f, 0.18f, 0.35f,
-         1f, -1f,  1f,  0.09f, 0.18f, 0.35f,
-    )
-    private val vertices = ByteBuffer.allocateDirect(data.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer().apply {
-        put(data); position(0)
-    }
+/** Static CC0 cat and seabed; this QA sample is not a rigged or animated pet. */
+private class ProbeRenderer(mesh: ByteArray) : GLSurfaceView.Renderer {
+    private val vertexCount = mesh.size / 24
+    private val vertices = ByteBuffer.allocateDirect(mesh.size).order(ByteOrder.LITTLE_ENDIAN).apply {
+        put(mesh); position(0)
+    }.asFloatBuffer()
     private val projection = FloatArray(16)
     private val view = FloatArray(16)
     private val model = FloatArray(16)
@@ -56,7 +42,7 @@ private class ProbeRenderer : GLSurfaceView.Renderer {
     private var program = 0
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
-        GLES20.glClearColor(0.025f, 0.045f, 0.09f, 1f)
+        GLES20.glClearColor(0.015f, 0.12f, 0.18f, 1f)
         GLES20.glEnable(GLES20.GL_DEPTH_TEST)
         val vs = compile(GLES20.GL_VERTEX_SHADER, """
             uniform mat4 uMvp;
@@ -80,7 +66,7 @@ private class ProbeRenderer : GLSurfaceView.Renderer {
         GLES20.glDeleteShader(vs)
         GLES20.glDeleteShader(fs)
         check(linked[0] != 0) { "3D probe link failed: $error" }
-        Matrix.setLookAtM(view, 0, 0f, 1.1f, 5f, 0f, 0f, 0f, 0f, 1f, 0f)
+        Matrix.setLookAtM(view, 0, 0f, 1.0f, 5.5f, 0f, 0f, 0f, 0f, 1f, 0f)
     }
 
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
@@ -105,7 +91,7 @@ private class ProbeRenderer : GLSurfaceView.Renderer {
         GLES20.glVertexAttribPointer(color, 3, GLES20.GL_FLOAT, false, 24, vertices)
         GLES20.glEnableVertexAttribArray(position)
         GLES20.glEnableVertexAttribArray(color)
-        GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, 12)
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, vertexCount)
         GLES20.glDisableVertexAttribArray(position)
         GLES20.glDisableVertexAttribArray(color)
     }
