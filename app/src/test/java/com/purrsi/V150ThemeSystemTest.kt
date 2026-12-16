@@ -15,6 +15,7 @@ import com.purrsi.ui.skin.contrastRatio
 import com.purrsi.ui.skin.islandTexture
 import com.purrsi.ui.skin.surfaceTexture
 import com.purrsi.ui.skin.themeSpecFor
+import com.purrsi.ui.skin.skinBubbleTextFor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -38,6 +39,16 @@ class V150ThemeSystemTest {
         // can incorrectly certify this combination as readable.
         assertEquals(4.478f, contrastRatio(Color(0xFF777777), Color.White), 0.01f)
         assertEquals(1f, contrastRatio(Color(0xFF777777), Color(0xFF777777)), 0.001f)
+    }
+
+    @Test
+    fun arcadeErrorBubbleUsesReadableTextForBothSpeakers() {
+        val errorFill = Color(0xFF5A1630)
+        for (isUser in listOf(false, true)) {
+            val text = skinBubbleTextFor(DexSkin.ARCADE, isUser, isError = true)
+            assertTrue("Arcade error text needs normal-text contrast", contrastRatio(text, errorFill) >= WCAG_AA_NORMAL)
+        }
+        assertEquals(Color.Black, skinBubbleTextFor(DexSkin.ARCADE, isUser = true, isError = false))
     }
 
     @Test

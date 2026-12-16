@@ -94,11 +94,16 @@ fun androidx.compose.ui.Modifier.skinBubble(isUser: Boolean, isError: Boolean): 
     }
 }
 
-fun skinBubbleText(isUser: Boolean): androidx.compose.ui.graphics.Color {
-    val skin = DexSkinState.skin
+fun skinBubbleText(isUser: Boolean, isError: Boolean = false): androidx.compose.ui.graphics.Color =
+    skinBubbleTextFor(DexSkinState.skin, isUser, isError)
+
+/** Foreground follows the actual bubble fill, including error states. */
+fun skinBubbleTextFor(skin: DexSkin, isUser: Boolean, isError: Boolean): androidx.compose.ui.graphics.Color {
     val p = skin.palette
     return when (skin) {
-        DexSkin.CYBER, DexSkin.NOTHING, DexSkin.ARCADE -> if (isUser) androidx.compose.ui.graphics.Color.Black else p.text
+        DexSkin.CYBER, DexSkin.NOTHING -> if (isUser) androidx.compose.ui.graphics.Color.Black else p.text
+        // ARCADE errors always use the dark red fill, even for user messages.
+        DexSkin.ARCADE -> if (isUser && !isError) androidx.compose.ui.graphics.Color.Black else p.text
         DexSkin.BRUTAL -> Ink
         DexSkin.MATRIX -> p.primaryGlow
         DexSkin.GLASS, DexSkin.SYNTHWAVE, DexSkin.SAKURA -> if (isUser) androidx.compose.ui.graphics.Color.White else p.text

@@ -530,7 +530,7 @@ internal fun ChatBubbleItem(msg: ChatMessage, isFa: Boolean) {
             ) {
                 Text(
                     text = msg.text,
-                    color = com.purrsi.ui.skin.skinBubbleText(msg.isUser),
+                    color = skinBubbleText(msg.isUser, msg.isError),
                     fontSize = 13.sp,
                     lineHeight = 20.sp,
                     style = TextStyle(
