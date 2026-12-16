@@ -176,8 +176,9 @@ fun contrastProblems(threshold: Float = WCAG_AA_NORMAL): List<ContrastIssue> {
         check("text/bg", p.text, p.bg, threshold)
         check("text/card", p.text, p.card, threshold)
         check("text/surface", p.text, p.surface, threshold)
-        // muted text is used for secondary labels — large-text threshold is the honest bar
-        check("muted/card", p.muted, p.card, WCAG_AA_LARGE)
+        // Secondary labels are often small, so they must meet the normal-text threshold too.
+        check("muted/card", p.muted, p.card, threshold)
+        check("muted/surface", p.muted, p.surface, threshold)
         // the island text sits on the island body
         val islandBody = if (p.isLight) Color(0xFF111111) else p.bg
         val islandText = if (themeSpecFor(skin).light) Color(0xFFFFF9EE) else p.text
@@ -186,16 +187,7 @@ fun contrastProblems(threshold: Float = WCAG_AA_NORMAL): List<ContrastIssue> {
     return out
 }
 
-/** WCAG 2.1 relative luminance contrast ratio, 1..21. */
-fun contrastRatio(a: Color, b: Color): Float {
-    val la = a.relativeLuminance()
-    val lb = b.relativeLuminance()
-    val hi = maxOf(la, lb)
-    val lo = minOf(la, lb)
-    return (hi + 0.05f) / (lo + 0.05f)
-}
-
-private fun Color.relativeLuminance(): Float {
-    fun channel(c: Float): Float = if (c <= 0.03928f) c / 12.92f else ((c + 0.055f) / 1.055f).let { it * it * 2.4f }
-    return 0.2126f * channel(red) + 0.7152f * channel(green) + 0.0722f * channel(blue)
-}
+/** WCAG 2.1 relative luminance contrast ratio, 1..21.
+ * Delegate to the shared implementation so the audit and UI use the same gamma correction.
+ */
+fun contrastRatio(a: Color, b: Color): Float = DexContrast.ratio(a, b).toFloat()

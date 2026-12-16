@@ -95,7 +95,13 @@ fun DexSkinPickerSheet(isFa: Boolean, scrollState: androidx.compose.foundation.S
             ) {
             Spacer(Modifier.height(16.dp))
             SectionTitle(if (isFa) "تم اپ" else "APP THEME", p)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
+            Text(
+                if (isFa) "یک ظاهر برای تمام بخش‌های پرسی انتخاب کن."
+                else "Choose a look for all of Purrsi.",
+                color = p.muted, fontSize = 12.sp
+            )
+            Spacer(Modifier.height(12.dp))
 
             DexSkin.entries.chunked(gridCols).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
@@ -246,10 +252,19 @@ private fun SkinCard(skin: DexSkin, selected: Boolean, isFa: Boolean, modifier: 
             if (isFa) skin.taglineFa else skin.taglineEn, color = cur.muted, fontSize = 11.sp,
             maxLines = 2, overflow = TextOverflow.Ellipsis
         )
-        Spacer(Modifier.height(5.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            listOf(skin.palette.bg, skin.palette.primary, skin.palette.accent, skin.palette.accent2).forEach {
-                Box(Modifier.size(12.dp).clip(CircleShape).background(it).border(1.dp, Color.White.copy(alpha = 0.2f), CircleShape))
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                if (selected) (if (isFa) "فعال" else "ACTIVE") else (if (isFa) "پیش‌نمایش" else "PREVIEW"),
+                color = if (selected) cur.text else cur.muted,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f)
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(skin.palette.bg, skin.palette.primary, skin.palette.accent, skin.palette.accent2).forEach {
+                    Box(Modifier.size(12.dp).clip(CircleShape).background(it).border(1.dp, Color.White.copy(alpha = 0.2f), CircleShape))
+                }
             }
         }
     }
@@ -261,16 +276,9 @@ fun SkinMiniPreview(skin: DexSkin, modifier: Modifier, animate: Boolean = false)
     val context = LocalContext.current
     val p = skin.palette
     Box(modifier.clip(RoundedCornerShape(14.dp))) {
-        if (skin == DexSkin.NOIR) {
-            Canvas(Modifier.fillMaxSize()) {
-                drawRect(Color(0xFF0A0A0F))
-                drawCircle(Brush.radialGradient(listOf(Color(0xFF7C3AED).copy(alpha = 0.35f), Color.Transparent),
-                    center = Offset(size.width / 2, size.height * 0.4f), radius = size.width * 0.7f))
-                drawCircle(Color(0xFFB469E6).copy(alpha = 0.6f), radius = size.width * 0.26f, center = Offset(size.width / 2, size.height * 0.42f), style = Stroke(1.5f * density))
-            }
-        } else {
-            DexSkinBackdrop(skin, animate = animate)
-        }
+        // Use the real backdrop for every skin. A legacy special case rendered Noir purple,
+        // even though the actual theme is black and gold.
+        DexSkinBackdrop(skin, animate = animate)
         Column(Modifier.fillMaxSize().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.width(56.dp).height(10.dp).skinSurface(skin, SkinRole.CHIP))
             Spacer(Modifier.weight(1f))

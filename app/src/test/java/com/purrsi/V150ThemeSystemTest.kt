@@ -1,6 +1,7 @@
 package com.purrsi
 
 import com.purrsi.ui.skin.DexSkin
+import androidx.compose.ui.graphics.Color
 import com.purrsi.ui.skin.IslandSkin
 import com.purrsi.ui.skin.IslandSkinSpec
 import com.purrsi.ui.skin.IslandShapeStyle
@@ -31,6 +32,15 @@ import org.junit.Test
 class V150ThemeSystemTest {
 
     @Test
+    fun contrastRatio_matchesWcagReferenceValues() {
+        assertEquals(21f, contrastRatio(Color.Black, Color.White), 0.001f)
+        // #777 on white is just below the AA threshold; an incorrect gamma formula
+        // can incorrectly certify this combination as readable.
+        assertEquals(4.478f, contrastRatio(Color(0xFF777777), Color.White), 0.01f)
+        assertEquals(1f, contrastRatio(Color(0xFF777777), Color(0xFF777777)), 0.001f)
+    }
+
+    @Test
     fun everySkinHasAThemeSpec() {
         assertEquals(DexSkin.entries.size, allThemeSpecs.size)
         for (skin in DexSkin.entries) {
@@ -59,7 +69,7 @@ class V150ThemeSystemTest {
         assertTrue(
             "Themes with unreadable text:\n" + issues.joinToString("\n") {
                 "  ${it.skin.id}: ${it.pair} = ${"%.2f".format(it.ratio)} (needs %.2f)".format(
-                    if (it.pair.startsWith("muted")) WCAG_AA_LARGE else WCAG_AA_NORMAL
+                    WCAG_AA_NORMAL
                 )
             },
             issues.isEmpty()
