@@ -92,6 +92,11 @@ internal class AnimatedCatView(context: Context, world: String) : SurfaceView(co
         // compiling Filament's skinned shader. Not a production backend policy.
         val engine = if (world == "riggedcat") Engine.create(Engine.Backend.VULKAN) else Engine.create()
         viewer = ModelViewer(this, engine = engine, uiHelper = uiHelper)
+        if (world == "riggedcat") {
+            // A frontal key light for evaluating the textured rigged candidate.
+            val lights = engine.lightManager
+            lights.setDirection(lights.getInstance(viewer.light), 0f, -0.45f, -1f)
+        }
         // Limit costly effects in the experimental QA renderer, especially on
         // software-backed emulators; this is not the final quality policy.
         viewer.view.isPostProcessingEnabled = false
