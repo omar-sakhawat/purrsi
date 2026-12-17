@@ -91,9 +91,9 @@ internal class AnimatedCatView(context: Context, world: String) : SurfaceView(co
         // Isolated backend experiment for the skinned candidate: API 30 CI's
         // software OpenGL reports only 256 vertex uniform vectors and aborts
         // compiling Filament's skinned shader. Not a production backend policy.
-        val engine = if (world == "riggedcat") Engine.create(Engine.Backend.VULKAN) else Engine.create()
+        val engine = if (world == "riggedcat" || world.endsWith("_rigged")) Engine.create(Engine.Backend.VULKAN) else Engine.create()
         viewer = ModelViewer(this, engine = engine, uiHelper = uiHelper)
-        if (world == "riggedcat") {
+        if (world == "riggedcat" || world.endsWith("_rigged")) {
             // A frontal key light for evaluating the textured rigged candidate.
             val lights = engine.lightManager
             lights.setDirection(lights.getInstance(viewer.light), 0f, -0.45f, -1f)
@@ -106,7 +106,7 @@ internal class AnimatedCatView(context: Context, world: String) : SurfaceView(co
         // opaque TextureView can expose the window background instead of the 3D frame.
         viewer.renderer.clearOptions = viewer.renderer.clearOptions.apply {
             clear = true
-            clearColor = when (world) {
+            clearColor = when (world.removeSuffix("_rigged")) {
                 "ocean" -> floatArrayOf(0.015f, 0.08f, 0.12f, 1f)
                 "sakura" -> floatArrayOf(0.08f, 0.025f, 0.09f, 1f)
                 "synthwave" -> floatArrayOf(0.09f, 0.015f, 0.14f, 1f)

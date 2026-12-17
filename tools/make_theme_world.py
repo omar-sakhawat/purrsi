@@ -6,16 +6,31 @@ import struct
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-source = root / 'app/src/qa/assets/scene3d/cat_animated.glb'
 import sys
 world = sys.argv[1]
+rigged = '--rigged' in sys.argv[2:]
+source = root / ('app/src/qa/assets/scene3d/riggedcat_world.glb' if rigged else 'app/src/qa/assets/scene3d/cat_animated.glb')
 assert world in ('sakura', 'synthwave', 'cyber', 'arcade', 'holo', 'ember', 'gold', 'noir', 'glass', 'nothing', 'brutal', 'matrix')
-target = root / ('app/src/qa/assets/scene3d/' + world + '_world.glb')
+target = root / ('app/src/qa/assets/scene3d/' + world + ('_rigged' if rigged else '') + '_world.glb')
 b = source.read_bytes()
 assert b[:4] == b'glTF' and struct.unpack_from('<I', b, 4)[0] == 2
 json_size, json_kind = struct.unpack_from('<II', b, 12)
 assert json_kind == 0x4e4f534a
 model = json.loads(b[20:20 + json_size])
+if rigged:
+    # Scale the rig to match these QA platforms while keeping skinned meshes at
+    # scene root, as required for portable glTF skinning semantics.
+    scene = model['scenes'][model.get('scene', 0)]
+    mesh_roots = [n for n in scene['nodes'] if 'skin' in model['nodes'][n]]
+    skeleton_roots = [n for n in scene['nodes'] if n not in mesh_roots]
+    if not mesh_roots or not skeleton_roots:
+        raise ValueError('Expected separate skinned mesh and skeleton roots')
+    wrapper = {'name': 'QA rigged cat skeleton placement', 'scale': [2.5, 2.5, 2.5], 'children': skeleton_roots}
+    model['nodes'].append(wrapper)
+    # glTF ignores parent transforms on a skinned mesh; only transform the rig.
+    scene['nodes'] = mesh_roots + [len(model['nodes']) - 1]
+    if 'KHR_materials_unlit' not in model.setdefault('extensionsUsed', []):
+        model['extensionsUsed'].append('KHR_materials_unlit')
 offset = 20 + json_size
 bin_size, bin_kind = struct.unpack_from('<II', b, offset)
 assert bin_kind == 0x004e4942
