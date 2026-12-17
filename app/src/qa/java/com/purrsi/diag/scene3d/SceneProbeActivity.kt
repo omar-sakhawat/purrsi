@@ -34,7 +34,12 @@ class SceneProbeActivity : ComponentActivity() {
                 directView = AnimatedCatView(this, world)
                 setContentView(directView)
             }
-            else -> setContent { Stage3dCat(animate = true, sleeping = false, touchTicket = 0, world = world) }
+            else -> {
+                val clip = intent.getStringExtra("clip")?.takeIf {
+                    world == "riggedcat" && it in setOf("idle", "idle_alt", "walk", "run", "jump", "eat", "sit", "sleep", "call")
+                }
+                setContent { Stage3dCat(animate = true, sleeping = false, touchTicket = 0, world = world, previewClip = clip) }
+            }
         }
     }
 

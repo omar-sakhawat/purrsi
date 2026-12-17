@@ -28,7 +28,9 @@ for WORLD in riggedcat ocean sakura synthwave cyber arcade holo ember gold noir 
   echo "Capturing $WORLD"
   timeout 20s adb shell am force-stop app.purrsi
   timeout 20s adb logcat -c
-  timeout 60s adb shell am start -W -n app.purrsi/com.purrsi.diag.scene3d.SceneProbeActivity --es world "$WORLD" > "$OUT/launch-$WORLD.txt"
+  clip_args=()
+  if [ "$WORLD" = riggedcat ]; then clip_args=(--es clip walk); fi
+  timeout 60s adb shell am start -W -n app.purrsi/com.purrsi.diag.scene3d.SceneProbeActivity --es world "$WORLD" "${clip_args[@]}" > "$OUT/launch-$WORLD.txt"
   grep -q 'Status: ok' "$OUT/launch-$WORLD.txt"
   sleep 20
   timeout 20s adb shell dumpsys window > "$OUT/window-$WORLD.txt"
@@ -46,6 +48,11 @@ for WORLD in riggedcat ocean sakura synthwave cyber arcade holo ember gold noir 
   fi
   timeout 30s adb shell screencap -p /sdcard/scene3d.png
   timeout 30s adb pull /sdcard/scene3d.png "$OUT/$WORLD.png"
+  if [ "$WORLD" = riggedcat ]; then
+    sleep 0.6
+    timeout 30s adb shell screencap -p /sdcard/scene3d-second.png
+    timeout 30s adb pull /sdcard/scene3d-second.png "$OUT/riggedcat-second.png"
+  fi
   timeout 20s adb logcat -d > "$OUT/logcat-$WORLD.txt" || true
   # A launcher, crash or ANR dialog can be nonblank. Require the actual probe
   # window to have focus and reject explicit crashes as well as blank frames.
@@ -59,6 +66,7 @@ for WORLD in riggedcat ocean sakura synthwave cyber arcade holo ember gold noir 
   fi
   python3 tools/check_scene3d_capture.py "$OUT/$WORLD.png" || true
 done
+python3 tools/check_scene3d_motion.py "$OUT/riggedcat.png" "$OUT/riggedcat-second.png"
 failed=0
 for WORLD in riggedcat ocean sakura synthwave cyber arcade holo ember gold noir glass nothing brutal matrix; do
   python3 tools/check_scene3d_capture.py "$OUT/$WORLD.png" || failed=1
