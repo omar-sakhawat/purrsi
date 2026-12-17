@@ -46,7 +46,7 @@ fun ReferenceBackdrop(theme: String) {
 /** The original quick actions remain accessible from the menu. */
 @Composable
 fun ReferenceHeader(isFa: Boolean, onSettings: () -> Unit, onStudio: () -> Unit,
-                    onSearch: () -> Unit, onClipboard: () -> Unit, onIsland: () -> Unit) {
+                    onSearch: () -> Unit, onClipboard: () -> Unit, onIsland: () -> Unit, onFloating: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
         Box {
@@ -61,6 +61,7 @@ fun ReferenceHeader(isFa: Boolean, onSettings: () -> Unit, onStudio: () -> Unit,
                 DropdownMenuItem(text = { Text(if (isFa) "جستجو" else "Search") }, onClick = { menu = false; onSearch() })
                 DropdownMenuItem(text = { Text(if (isFa) "کلیپ‌بورد" else "Clipboard") }, onClick = { menu = false; onClipboard() })
                 DropdownMenuItem(text = { Text(if (isFa) "جزیره" else "Island") }, onClick = { menu = false; onIsland() })
+                DropdownMenuItem(text = { Text(if (isFa) "پرسی روی صفحه" else "Floating Purrsi") }, onClick = { menu = false; onFloating() })
             }
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
@@ -73,5 +74,47 @@ fun ReferenceHeader(isFa: Boolean, onSettings: () -> Unit, onStudio: () -> Unit,
             .clickable(role = Role.Button, onClick = onSettings), contentAlignment = Alignment.Center) {
             DexIconSettings(size = 20.dp, tint = Color.White)
         }
+    }
+}
+
+/** Five real destinations; labels never imply unavailable game or shop features. */
+@Composable
+fun ReferenceDock(theme: String, isFa: Boolean, voiceRunning: Boolean,
+                  onHome: () -> Unit, onChat: () -> Unit, onMic: () -> Unit,
+                  onCare: () -> Unit, onStudio: () -> Unit) {
+    val accent = when (theme) {
+        "cyber", "synthwave" -> Color(0xFFF18BFD)
+        "sakura" -> Color(0xFFFFAFD1)
+        "arcade" -> Color(0xFFFFC261)
+        "glass" -> Color(0xFFC9C0FF)
+        "gold", "noir" -> Color(0xFFF1D27C)
+        "matrix" -> Color(0xFF7CF9A8)
+        "ember" -> Color(0xFFFFB77D)
+        "brutal" -> Color(0xFFFFD54F)
+        "nothing" -> Color(0xFFFF9297)
+        else -> Color(0xFF8FEFFF)
+    }
+    Row(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
+        .background(Color(0xD5091229)).border(1.dp, accent.copy(alpha = .5f), androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
+        .padding(horizontal = 3.dp, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically) {
+        DockItem(if (isFa) "خانه" else "Home", accent, onHome, Modifier.weight(1f)) { com.purrsi.ui.DexIconGrid(size = 20.dp, tint = it) }
+        DockItem(if (isFa) "گفتگو" else "Chat", Color.White, onChat, Modifier.weight(1f)) { com.purrsi.ui.DexIconChat(size = 20.dp, tint = it) }
+        DockItem(if (voiceRunning) (if (isFa) "توقف" else "Stop") else (if (isFa) "صدا" else "Voice"), accent, onMic, Modifier.weight(1f)) {
+            if (voiceRunning) com.purrsi.ui.DexIconStop(size = 24.dp, tint = it) else com.purrsi.ui.DexIconMic(size = 24.dp, tint = it)
+        }
+        DockItem(if (isFa) "مراقبت" else "Care", Color.White, onCare, Modifier.weight(1f)) { com.purrsi.ui.DexIconHeart(size = 20.dp, tint = it) }
+        DockItem(if (isFa) "ظاهر" else "Style", Color.White, onStudio, Modifier.weight(1f)) { com.purrsi.ui.DexIconSparkle(size = 20.dp, tint = it) }
+    }
+}
+
+@Composable
+private fun DockItem(label: String, color: Color, action: () -> Unit, modifier: Modifier, icon: @Composable (Color) -> Unit) {
+    Column(modifier.heightIn(min = 50.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+        .clickable(role = Role.Button, onClick = action), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center) {
+        icon(color)
+        Spacer(Modifier.height(2.dp))
+        Text(label, color = color, fontSize = 10.sp, maxLines = 1, fontWeight = FontWeight.Medium)
     }
 }

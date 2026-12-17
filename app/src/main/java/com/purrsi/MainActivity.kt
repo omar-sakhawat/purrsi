@@ -996,6 +996,7 @@ private fun PurrsiFlagshipApp(
                             onStudio = { showStudioSheet = true },
                             onSearch = { showSpotlight = true },
                             onClipboard = { showClipboardPanel = true },
+                            onFloating = { onToggleScreenPet() },
                             onIsland = {
                                 if (!isScreenPetActive) onToggleScreenPet()
                                 val nextInside = !catInsideNotch
@@ -1308,7 +1309,14 @@ private fun PurrsiFlagshipApp(
                     Spacer(modifier = Modifier.height(10.dp))
                     val voiceRunning = liveClient.isConnected() || liveState == LiveState.CONNECTING
 
-                    if (activeSkin != com.purrsi.ui.skin.DexSkin.NOIR) {
+                    if (BuildConfig.DEX_QA_ENABLED) {
+                        com.purrsi.diag.scene3d.ReferenceDock(
+                            theme = activeSkin.id, isFa = isFa, voiceRunning = voiceRunning,
+                            onHome = { mainTab = 0 }, onChat = { mainTab = 1 },
+                            onMic = { startOrStopInAppVoice() }, onCare = { showPetSheet = true },
+                            onStudio = { showStudioSheet = true }
+                        )
+                    } else if (activeSkin != com.purrsi.ui.skin.DexSkin.NOIR) {
                         com.purrsi.ui.skin.DexSkinDock(
                             skin = activeSkin,
                             isFa = isFa,

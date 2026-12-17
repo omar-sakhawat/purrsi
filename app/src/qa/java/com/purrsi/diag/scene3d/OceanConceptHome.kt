@@ -34,7 +34,7 @@ fun OceanConceptHome(s: DexHomeState, a: DexHomeActions, sprite: @Composable (Dp
             horizontalAlignment = Alignment.CenterHorizontally) {
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
                 val catSize = minOf(maxWidth * 0.96f, maxHeight * 1.23f)
-                sprite(catSize)
+                Box(Modifier.offset(y = 26.dp)) { sprite(catSize) }
             }
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
