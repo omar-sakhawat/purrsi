@@ -32,3 +32,7 @@ Two CC0 rocks from Kenney Nature Kit 2.1 are merged into the Ocean QA scene, wit
 ## Additional theme-world prototypes
 
 `tools/make_theme_world.py` builds Sakura and Synthwave scene prototypes around the same animated cat, using original simple geometry plus CC0 Kenney props. Sakura includes blossoms and lanterns; Synthwave includes a sunset, skyline and palms. These QA scenes are unfinished, have not been visually verified, and do not represent final approved fidelity.
+
+## Cyber and Arcade QA worlds
+
+The same generator also creates simple placeholder geometry for Cyber (street, towers, glowing signs) and Arcade (platform, towers, coins). Each is wired to its matching theme only in QA. These worlds and the renderer are not yet visually verified.

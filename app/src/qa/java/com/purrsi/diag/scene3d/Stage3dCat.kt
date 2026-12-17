@@ -3,7 +3,7 @@ package com.purrsi.diag.scene3d
 import android.content.Context
 import android.util.Log
 import android.view.Choreographer
-import android.view.TextureView
+import android.view.SurfaceView
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -66,8 +66,8 @@ fun Stage3dCat(animate: Boolean, sleeping: Boolean, touchTicket: Int, world: Str
     )
 }
 
-/** The viewer destroys its native resources when this TextureView detaches. */
-private class AnimatedCatView(context: Context, world: String) : TextureView(context), Choreographer.FrameCallback {
+/** The viewer destroys its native resources when this SurfaceView detaches. */
+private class AnimatedCatView(context: Context, world: String) : SurfaceView(context), Choreographer.FrameCallback {
     private val viewer: ModelViewer
     private val clock = Choreographer.getInstance()
     private var running = false

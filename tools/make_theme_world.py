@@ -9,7 +9,7 @@ root = Path(__file__).resolve().parents[1]
 source = root / 'app/src/qa/assets/scene3d/cat_animated.glb'
 import sys
 world = sys.argv[1]
-assert world in ('sakura', 'synthwave')
+assert world in ('sakura', 'synthwave', 'cyber', 'arcade')
 target = root / ('app/src/qa/assets/scene3d/' + world + '_world.glb')
 b = source.read_bytes()
 assert b[:4] == b'glTF' and struct.unpack_from('<I', b, 4)[0] == 2
@@ -92,7 +92,7 @@ if world == 'sakura':
     add_mesh('Sakura lanterns', lamps, lantern)
     add_static_prop(model, binary, props/'flower_purpleA.glb', 'Kenney garden flower', (-.95,0,.45), .38)
     add_static_prop(model, binary, props/'rock_smallFlatA.glb', 'Kenney garden rock', (.95,0,.25), .36)
-else:
+elif world == 'synthwave':
     floor = material('Synthwave / midnight ground', [.10,.035,.20,1])
     neon = material('Synthwave / neon magenta', [1,.08,.56,1])
     sun = material('Synthwave / sunset orange', [1,.43,.18,1])
@@ -111,6 +111,35 @@ else:
     add_mesh('Synthwave neon markers',grid,aqua)
     add_static_prop(model, binary, props/'tree_palm.glb', 'Kenney synthwave palm left', (-1.7,0,-.8), .6)
     add_static_prop(model, binary, props/'tree_palm.glb', 'Kenney synthwave palm right', (1.7,0,-.8), .6)
+elif world == 'cyber':
+    floor = material('Cyber / street', [.025,.035,.075,1])
+    tower = material('Cyber / architecture', [.09,.10,.20,1])
+    magenta = material('Cyber / neon magenta', [.98,.08,.38,1])
+    cyan = material('Cyber / neon cyan', [.04,.82,.92,1])
+    add_mesh('Cyber street', cone(0,-.22,0,2.05,.16,24,1.95), floor)
+    buildings=[]; signs=[]
+    for x,z,h in [(-1.65,-.9,1.9),(-1.15,-1.2,1.45),(1.20,-1.2,1.7),(1.72,-.9,2.1)]:
+        buildings += cone(x,-.06,z,.22,h,4,.22)
+        signs += octa(x,.7,z+.22,.15,.28,.025)
+    add_mesh('Cyber skyline',buildings,tower)
+    add_mesh('Cyber signs',signs,magenta)
+    lights=[]
+    for x in [-1.65,-.8,0,.8,1.65]: lights += cone(x,-.045,.8,.035,.025,6,.035)
+    add_mesh('Cyber street lights',lights,cyan)
+elif world == 'arcade':
+    floor = material('Arcade / platform', [.14,.10,.34,1])
+    block = material('Arcade / blocks', [.12,.67,.67,1])
+    accent = material('Arcade / cherry', [.98,.24,.43,1])
+    gold = material('Arcade / coins', [1,.75,.12,1])
+    add_mesh('Arcade game floor', cone(0,-.22,0,2.05,.16,8,1.95), floor)
+    cubes=[]; coins=[]
+    for x,z,h in [(-1.4,-.8,.65),(-1.1,-1.0,1.05),(1.2,-.9,.8),(1.55,-.8,1.2)]:
+        cubes += cone(x,-.06,z,.3,h,4,.3)
+    for x,y in [(-1.5,1.3),(-1.0,1.55),(1.0,1.5),(1.5,1.35)]:
+        coins += octa(x,y,-.9,.13,.16,.035)
+    add_mesh('Arcade towers',cubes,block)
+    add_mesh('Arcade coins',coins,gold)
+    add_mesh('Arcade heart gem',octa(0,1.55,-1.05,.18,.2,.08),accent)
 while len(binary)%4: binary.append(0)
 model['buffers'][0]['byteLength'] = len(binary)
 j = json.dumps(model, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)

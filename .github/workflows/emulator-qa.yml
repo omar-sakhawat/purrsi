@@ -217,14 +217,18 @@ jobs:
             mkdir -p qa_out_api${{ matrix.api }}_scene3d
             adb install -r "$QA_APK"
             adb logcat -c
-            adb shell am start -W -n app.purrsi/com.purrsi.diag.scene3d.SceneProbeActivity | tee qa_out_api${{ matrix.api }}_scene3d/launch.txt
-            grep -q 'Status: ok' qa_out_api${{ matrix.api }}_scene3d/launch.txt
-            sleep 30
-            adb shell dumpsys window windows > qa_out_api${{ matrix.api }}_scene3d/windows.txt
-            adb shell screencap -p /sdcard/scene3d.png
-            adb pull /sdcard/scene3d.png qa_out_api${{ matrix.api }}_scene3d/scene3d.png
-            adb logcat -d > qa_out_api${{ matrix.api }}_scene3d/logcat.txt
-            python3 tools/check_scene3d_capture.py qa_out_api${{ matrix.api }}_scene3d/scene3d.png
+            OUT=qa_out_api${{ matrix.api }}_scene3d
+            for WORLD in ocean sakura synthwave cyber arcade; do
+              adb shell am force-stop app.purrsi
+              adb shell am start -W -n app.purrsi/com.purrsi.diag.scene3d.SceneProbeActivity --es world "$WORLD" > "$OUT/launch-$WORLD.txt"
+              grep -q 'Status: ok' "$OUT/launch-$WORLD.txt"
+              sleep 20
+              adb shell screencap -p /sdcard/scene3d.png
+              adb pull /sdcard/scene3d.png "$OUT/$WORLD.png"
+            done
+            adb shell dumpsys window windows > "$OUT/windows.txt"
+            adb logcat -d > "$OUT/logcat.txt"
+            for WORLD in ocean sakura synthwave cyber arcade; do python3 tools/check_scene3d_capture.py "$OUT/$WORLD.png"; done
       - name: Upload QA report
         if: always()
         uses: actions/upload-artifact@v7

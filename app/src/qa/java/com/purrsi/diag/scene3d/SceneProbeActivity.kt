@@ -16,7 +16,8 @@ import javax.microedition.khronos.opengles.GL10
 class SceneProbeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { Stage3dCat(animate = true, sleeping = false, touchTicket = 0) }
+        val world = intent.getStringExtra("world")?.takeIf { it in setOf("ocean", "sakura", "synthwave", "cyber", "arcade") } ?: "ocean"
+        setContent { Stage3dCat(animate = true, sleeping = false, touchTicket = 0, world = world) }
     }
 }
 
