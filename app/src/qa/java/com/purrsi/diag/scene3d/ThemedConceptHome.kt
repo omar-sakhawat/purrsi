@@ -70,9 +70,22 @@ fun ThemedConceptHome(theme: String, s: DexHomeState, a: DexHomeActions, sprite:
             }
             "sakura" -> StudyCard(if (s.isFa) "پرسی" else "Purrsi", s.mood, ink, panel, accent,
                 Modifier.fillMaxWidth(0.75f), onPetCard)
-            "cyber", "synthwave" -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
-                StudyCard(if (s.isFa) "پرسی" else "Purrsi", (if (s.isFa) "سطح " else "Level ") + s.level,
-                    ink, panel, accent, Modifier.fillMaxWidth(0.54f), onPetCard)
+            "cyber", "synthwave" -> Box(Modifier.fillMaxWidth(), contentAlignment = AbsoluteAlignment.CenterLeft) {
+                val avatar = remember(context, theme) {
+                    context.assets.open("theme2d/cat-$theme.webp").use { requireNotNull(BitmapFactory.decodeStream(it)).asImageBitmap() }
+                }
+                Row(Modifier.fillMaxWidth(.54f).clip(RoundedCornerShape(22.dp)).background(panel)
+                    .border(1.dp, accent.copy(alpha = .7f), RoundedCornerShape(22.dp)).clickable(onClick = onPetCard)
+                    .padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Image(avatar, contentDescription = null, modifier = Modifier.size(48.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape).border(1.dp, accent, androidx.compose.foundation.shape.CircleShape),
+                        contentScale = ContentScale.Crop)
+                    Spacer(Modifier.width(8.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(if (s.isFa) "پرسی" else "Purrsi", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        Text((if (s.isFa) "سطح " else "Level ") + s.level, color = ink.copy(alpha = .8f), fontSize = 11.sp, maxLines = 1)
+                    }
+                }
             }
         }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
