@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#101827">
+    <SurfaceView android:id="@+id/cat_surface" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <TextView android:id="@+id/cat_fallback" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:gravity="center" android:padding="24dp" android:textColor="#FFFFFF" android:textSize="18sp"
+        android:text="3D cat model not installed. Add cat3d/cat.glb to the app assets." />
+</FrameLayout>

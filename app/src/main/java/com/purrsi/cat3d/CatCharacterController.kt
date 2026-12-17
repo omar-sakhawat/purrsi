@@ -1,0 +1,138 @@
+package com.purrsi.cat3d
+
+import android.opengl.Matrix
+import android.view.Choreographer
+import android.view.SurfaceView
+import com.google.android.filament.android.UiHelper
+import com.google.android.filament.utils.ModelViewer
+import com.google.android.filament.utils.Utils
+import java.nio.ByteBuffer
+import kotlin.math.sqrt
+
+/** Main-thread-only Filament controller. The GLB must be self-contained. */
+class CatCharacterController(surface: SurfaceView, glb: ByteArray) : Choreographer.FrameCallback {
+    private val helper = UiHelper(UiHelper.ContextErrorPolicy.DONT_CHECK)
+    private val viewer: ModelViewer
+    private val clock = Choreographer.getInstance()
+    private var running = false
+    private var current = 0
+    private var previous = -1
+    private var start = 0L
+    private var previousStart = 0L
+    private var fadeStart = 0L
+    private var targetYaw = 0f
+    private var targetPitch = 0f
+    private var yaw = 0f
+    private var pitch = 0f
+    @Volatile private var targetMouth = 0f
+    private var mouth = 0f
+    private var lastFrame = 0L
+    private val initialTransforms = mutableMapOf<Int, FloatArray>()
+
+    init {
+        Utils.init()
+        viewer = ModelViewer(surface, uiHelper = helper)
+        viewer.view.isPostProcessingEnabled = false
+        viewer.view.setShadowingEnabled(false)
+        viewer.loadModelGlb(ByteBuffer.wrap(glb))
+        requireNotNull(viewer.asset) { "Unable to load GLB" }
+        viewer.transformToUnitCube()
+        viewer.asset?.entities?.forEach { entity ->
+            val tm = viewer.engine.transformManager
+            val i = tm.getInstance(entity)
+            if (i != 0) initialTransforms[entity] = tm.getTransform(i, FloatArray(16))
+        }
+        play("idle")
+    }
+
+    /** Missing clip names are ignored instead of switching to an unrelated animation. */
+    fun play(name: String): Boolean {
+        val animator = viewer.animator ?: return false
+        val next = (0 until animator.animationCount).firstOrNull {
+            animator.getAnimationName(it).equals(name, ignoreCase = true)
+        } ?: return false
+        if (next != current || start == 0L) {
+            previous = if (start == 0L) -1 else current
+            previousStart = start
+            current = next
+            start = System.nanoTime()
+            fadeStart = start
+        }
+        return true
+    }
+
+    fun lookAt(x: Float, y: Float) {
+        targetYaw = (x.coerceIn(0f, 1f) - .5f) * 40f
+        targetPitch = (y.coerceIn(0f, 1f) - .5f) * 24f
+    }
+
+    /** Call with PCM already acquired by the app. This does not open the microphone. */
+    fun submitPcm(samples: ShortArray, count: Int = samples.size) {
+        val n = count.coerceIn(0, samples.size)
+        if (n == 0) { targetMouth = 0f; return }
+        var sum = 0.0
+        for (i in 0 until n) { val v = samples[i] / 32768.0; sum += v * v }
+        targetMouth = (sqrt(sum / n).toFloat() * 5f).coerceIn(0f, 1f)
+    }
+
+    fun resume() { if (!running) { running = true; lastFrame = 0L; clock.postFrameCallback(this) } }
+    fun pause() { running = false; clock.removeFrameCallback(this); targetMouth = 0f }
+
+    override fun doFrame(frameTimeNanos: Long) {
+        if (!running) return
+        val dt = if (lastFrame == 0L) 0f else ((frameTimeNanos - lastFrame) / 1e9f).coerceIn(0f, .1f)
+        lastFrame = frameTimeNanos
+        val a = viewer.animator
+        if (a != null && a.animationCount > 0) {
+            val duration = a.getAnimationDuration(current)
+            val t = ((frameTimeNanos - start).coerceAtLeast(0L) / 1e9f)
+            a.applyAnimation(current, if (duration > 0f) t % duration else 0f)
+            if (previous >= 0) {
+                val alpha = ((frameTimeNanos - fadeStart) / 250_000_000f).coerceIn(0f, 1f)
+                val oldDuration = a.getAnimationDuration(previous)
+                val oldTime = (frameTimeNanos - previousStart).coerceAtLeast(0L) / 1e9f
+                a.applyCrossFade(previous, if (oldDuration > 0f) oldTime % oldDuration else 0f, alpha)
+                if (alpha >= 1f) previous = -1
+            }
+        }
+        val smoothing = (dt * 8f).coerceIn(0f, 1f)
+        yaw += (targetYaw - yaw) * smoothing
+        pitch += (targetPitch - pitch) * smoothing
+        mouth += (targetMouth - mouth) * smoothing
+        updateHead(a != null && a.animationCount > 0)
+        updateMouth()
+        a?.updateBoneMatrices()
+        if (helper.isReadyToRender) viewer.render(frameTimeNanos)
+        clock.postFrameCallback(this)
+    }
+
+    private fun updateHead(animated: Boolean) {
+        val asset = viewer.asset ?: return
+        val tm = viewer.engine.transformManager
+        for (name in listOf("Head", "Neck")) {
+            val entity = asset.getEntitiesByName(name).firstOrNull() ?: continue
+            val instance = tm.getInstance(entity)
+            if (instance == 0) continue
+            val base = if (animated) tm.getTransform(instance, FloatArray(16)) else initialTransforms[entity]?.copyOf() ?: continue
+            val rotation = FloatArray(16); Matrix.setIdentityM(rotation, 0)
+            val scale = if (name == "Neck") .3f else .7f
+            Matrix.rotateM(rotation, 0, yaw * scale, 0f, 1f, 0f)
+            Matrix.rotateM(rotation, 0, pitch * scale, 1f, 0f, 0f)
+            val out = FloatArray(16); Matrix.multiplyMM(out, 0, base, 0, rotation, 0)
+            tm.setTransform(instance, out)
+        }
+    }
+
+    private fun updateMouth() {
+        val asset = viewer.asset ?: return
+        val rm = viewer.engine.renderableManager
+        for (entity in asset.entities) {
+            val instance = rm.getInstance(entity)
+            if (instance == 0) continue
+            val names = asset.getMorphTargetNames(entity)
+            val index = names.indexOfFirst { it.equals("mouthOpen", true) || it.equals("jawOpen", true) }
+            if (index < 0 || index >= rm.getMorphTargetCount(instance)) continue
+            rm.setMorphWeights(instance, floatArrayOf(mouth), index)
+        }
+    }
+}

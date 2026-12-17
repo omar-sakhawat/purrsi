@@ -196,8 +196,8 @@ kotlin {
 }
 
 dependencies {
-    // Experimental glTF renderer is compiled into QA builds only.
-    if (dexQa) implementation("com.google.android.filament:filament-utils-android:1.56.0")
+    // Native Filament glTF viewer, no game-engine SDK.
+    implementation("com.google.android.filament:filament-utils-android:1.56.0")
 
     // BOM 2025.09.01 pins Compose 1.9.2 — the exact version activity-compose 1.13.0 / lifecycle-*-compose
     // 2.9.4 pull onto the runtime classpath. The old 2024.10.01 BOM compiled our FlowRow call sites

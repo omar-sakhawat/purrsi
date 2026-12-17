@@ -94,6 +94,7 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.Purrsi">
+        <activity android:name=".cat3d.Cat3dActivity" android:exported="false" />
 
         <activity
             android:name=".MainActivity"

@@ -163,6 +163,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Debug-only opt-in keeps the existing Compose application intact.
+        if (BuildConfig.DEBUG && intent.getBooleanExtra("purrsi_3d_preview", false)) {
+            startActivity(android.content.Intent(this, com.purrsi.cat3d.Cat3dActivity::class.java))
+            finish()
+            return
+        }
         // v13.8: load Afghan/Iranian month-name preference for the home date line
         runCatching { com.purrsi.feature.today.DexDayPrefs.calendarStyle(this) }
         // v13.9: keep the next adhan reminder armed (idempotent)
