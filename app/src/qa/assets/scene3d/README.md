@@ -20,3 +20,7 @@ This is a low-poly reference candidate for test builds only, not a final art sel
 
 Original GLB SHA-256: f50aa959896ba520be60398ed8d3be939d81d63b0960b07efe7e29aadacee832
 Modified GLB SHA-256: 255328fa16c7d87193625be535a653a65a871bf5ec3f88d5441a74f647f4b443
+
+## Experimental Ocean world
+
+`ocean_world.glb` is produced by `tools/make_ocean_scene.py` from the animated cat above. The script creates original simplified geometry for seabed, rocks, coral, plants and bubbles, then packages it with the cat and its existing animations. This is an unfinished QA prototype, not the approved final visual design.

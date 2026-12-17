@@ -86,7 +86,7 @@ private class AnimatedCatView(context: Context) : TextureView(context), Choreogr
             clear = true
             clearColor = floatArrayOf(0.015f, 0.08f, 0.12f, 1f)
         }
-        val bytes = context.assets.open("scene3d/cat_animated.glb").use { it.readBytes() }
+        val bytes = context.assets.open("scene3d/ocean_world.glb").use { it.readBytes() }
         viewer.loadModelGlb(ByteBuffer.wrap(bytes))
         viewer.transformToUnitCube()
         Log.i("Purrsi3D", "Cat model loaded: asset=${viewer.asset != null}, clips=${viewer.animator?.animationCount ?: 0}")
