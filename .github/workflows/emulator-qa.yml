@@ -200,6 +200,7 @@ jobs:
         run: python3 -m pip install Pillow
       - name: Capture 3D QA prototype on emulator
         if: matrix.suite == 'scene3d'
+        timeout-minutes: 12
         uses: reactivecircus/android-emulator-runner@v2
         env:
           QA_OUT: qa_out_api${{ matrix.api }}_scene3d
@@ -212,7 +213,7 @@ jobs:
           disk-size: 4096M
           force-avd-creation: false
           disable-animations: false
-          emulator-boot-timeout: 900
+          emulator-boot-timeout: 360
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           script: bash tools/capture_3d_worlds.sh
       - name: Upload QA report
