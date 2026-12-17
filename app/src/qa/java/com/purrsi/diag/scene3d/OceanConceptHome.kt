@@ -43,8 +43,8 @@ fun OceanConceptHome(s: DexHomeState, a: DexHomeActions, sprite: @Composable (Dp
             }
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ActionPill(if (s.isFa) "گفتگو" else "Chat", Modifier.weight(1f), Color(0xFF1253B0), a.onChat)
-                ActionPill(if (s.isFa) "مراقبت" else "Care", Modifier.weight(1f), Color(0xFF078F9B), onPetCard)
+                ActionPill(if (s.isFa) "گفتگو" else "Chat", if (s.isFa) "با پرسی صحبت کن" else "Talk with Purrsi", Modifier.weight(1f), Color(0xFF1253B0), false, a.onChat)
+                ActionPill(if (s.isFa) "مراقبت" else "Care", if (s.isFa) "مراقبت از پرسی" else "Care for Purrsi", Modifier.weight(1f), Color(0xFF078F9B), true, onPetCard)
             }
         }
     }
@@ -67,9 +67,22 @@ private fun InfoCard(title: String, value: String, modifier: Modifier, action: (
 }
 
 @Composable
-private fun ActionPill(label: String, modifier: Modifier, color: Color, action: () -> Unit) {
-    Box(modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(50)).background(color)
+private fun ActionPill(label: String, detail: String, modifier: Modifier, color: Color, care: Boolean, action: () -> Unit) {
+    Box(modifier.heightIn(min = 56.dp).clip(RoundedCornerShape(50)).background(
+        androidx.compose.ui.graphics.Brush.verticalGradient(listOf(color.copy(alpha = .82f), color)))
         .border(1.dp, Color(0xAA8BE4FF), RoundedCornerShape(50)).clickable(onClick = action), contentAlignment = Alignment.Center) {
-        Text(label, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            Box(Modifier.size(34.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                .background(Color.White.copy(alpha = .13f)).border(1.dp, Color.White.copy(alpha = .25f), androidx.compose.foundation.shape.CircleShape),
+                contentAlignment = Alignment.Center) {
+                if (care) com.purrsi.ui.DexIconHeart(size = 20.dp, tint = Color.White)
+                else com.purrsi.ui.DexIconChat(size = 20.dp, tint = Color.White)
+            }
+            Spacer(Modifier.width(7.dp))
+            Column {
+                Text(label, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1)
+                Text(detail, color = Color(0xFFCEE8F7), fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
     }
 }

@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -69,8 +70,10 @@ fun ThemedConceptHome(theme: String, s: DexHomeState, a: DexHomeActions, sprite:
             }
             "sakura" -> StudyCard(if (s.isFa) "پرسی" else "Purrsi", s.mood, ink, panel, accent,
                 Modifier.fillMaxWidth(0.75f), onPetCard)
-            "cyber", "synthwave" -> StudyCard(if (s.isFa) "پرسی" else "Purrsi", (if (s.isFa) "سطح " else "Level ") + s.level,
-                ink, panel, accent, Modifier.fillMaxWidth(0.54f).align(Alignment.Start), onPetCard)
+            "cyber", "synthwave" -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+                StudyCard(if (s.isFa) "پرسی" else "Purrsi", (if (s.isFa) "سطح " else "Level ") + s.level,
+                    ink, panel, accent, Modifier.fillMaxWidth(0.54f), onPetCard)
+            }
         }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
             val catSize = minOf(maxWidth * 0.98f, maxHeight * 1.23f)
@@ -80,11 +83,33 @@ fun ThemedConceptHome(theme: String, s: DexHomeState, a: DexHomeActions, sprite:
                 sprite(catSize)
             }
             if (theme == "cyber" || theme == "sakura") {
-                Column(Modifier.align(Alignment.TopStart).widthIn(max = 112.dp).padding(top = 12.dp),
+                Column(Modifier.align(AbsoluteAlignment.TopLeft).widthIn(max = 112.dp).padding(top = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     StudyCard(if (s.isFa) "حال" else "Mood", s.mood, ink, panel, accent, Modifier.fillMaxWidth(), onPetCard)
                     StudyCard(if (s.isFa) "انرژی" else "Energy", "${s.energy.coerceIn(0,100)}%", ink, panel, accent,
                         Modifier.fillMaxWidth(), onPetCard, s.energy)
+                }
+                if (theme == "sakura") {
+                    Column(Modifier.align(AbsoluteAlignment.TopRight).padding(top = 12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.size(48.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(panel).border(1.dp, accent.copy(alpha = .7f), androidx.compose.foundation.shape.CircleShape)
+                            .clickable(onClick = a.onChat), contentAlignment = Alignment.Center) {
+                            com.purrsi.ui.DexIconChat(size = 22.dp, tint = accent)
+                        }
+                        Text(if (s.isFa) "گفتگو" else "Chat", color = ink, fontSize = 10.sp)
+                    }
+                }
+            }
+        }
+        if (theme == "cyber") {
+            Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                StudyCard(if (s.isFa) "پرسی" else "Purrsi", s.statusLabel, ink, panel, accent,
+                    Modifier.weight(1f), a.onChat)
+                Box(Modifier.size(50.dp).clip(RoundedCornerShape(16.dp)).background(panel)
+                    .border(1.dp, accent, RoundedCornerShape(16.dp)).clickable(onClick = a.onChat), contentAlignment = Alignment.Center) {
+                    com.purrsi.ui.DexIconChat(size = 24.dp, tint = accent)
                 }
             }
         }
@@ -96,7 +121,7 @@ fun ThemedConceptHome(theme: String, s: DexHomeState, a: DexHomeActions, sprite:
             Spacer(Modifier.height(6.dp))
         }
         if (theme == "cyber" || theme == "sakura" || theme == "synthwave") {
-            ReferenceQuickActions(s.isFa, accent, panel, onPetCard, a.onFocus, a.onStyle, a.onMic)
+            ReferenceQuickActions(s.isFa, theme != "synthwave", accent, panel, onPetCard, a.onFocus, a.onStyle, a.onMic, a.onChat)
         } else {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 StudyAction(if (s.isFa) "گفتگو" else "Chat", Modifier.weight(1f), accent, a.onChat, glass, theme == "arcade", false)
@@ -143,9 +168,10 @@ private fun StudyAction(label: String, modifier: Modifier, accent: Color, action
 }
 
 @Composable
-private fun ReferenceQuickActions(isFa: Boolean, accent: Color, panel: Color, care: () -> Unit,
-                                  focus: () -> Unit, style: () -> Unit, voice: () -> Unit) {
+private fun ReferenceQuickActions(isFa: Boolean, fiveActions: Boolean, accent: Color, panel: Color, care: () -> Unit,
+                                  focus: () -> Unit, style: () -> Unit, voice: () -> Unit, chat: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        if (fiveActions) CompactAction(if (isFa) "گفتگو" else "Chat", accent, panel, chat, Modifier.weight(1f)) { com.purrsi.ui.DexIconChat(size = 20.dp, tint = it) }
         CompactAction(if (isFa) "مراقبت" else "Care", accent, panel, care, Modifier.weight(1f)) { com.purrsi.ui.DexIconHeart(size = 20.dp, tint = it) }
         CompactAction(if (isFa) "تمرکز" else "Focus", accent, panel, focus, Modifier.weight(1f)) { com.purrsi.ui.DexIconClock(size = 20.dp, tint = it) }
         CompactAction(if (isFa) "ظاهر" else "Style", accent, panel, style, Modifier.weight(1f)) { com.purrsi.ui.DexIconSparkle(size = 20.dp, tint = it) }
