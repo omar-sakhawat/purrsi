@@ -94,17 +94,20 @@ fun ReferenceDock(theme: String, isFa: Boolean, voiceRunning: Boolean,
         "nothing" -> Color(0xFFFF9297)
         else -> Color(0xFF8FEFFF)
     }
+    val glassDock = theme == "glass"
+    val dockInk = if (glassDock) Color(0xFF4A427A) else Color.White
+    val dockAccent = if (glassDock) Color(0xFF7255D3) else accent
     Row(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
-        .background(Color(0xD5091229)).border(1.dp, accent.copy(alpha = .5f), androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
+        .background(if (glassDock) Color(0xEADDD9F8) else Color(0xD5091229)).border(1.dp, accent.copy(alpha = .5f), androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
         .padding(horizontal = 3.dp, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically) {
-        DockItem(if (isFa) "خانه" else "Home", accent, onHome, Modifier.weight(1f)) { com.purrsi.ui.DexIconGrid(size = 20.dp, tint = it) }
-        DockItem(if (isFa) "گفتگو" else "Chat", Color.White, onChat, Modifier.weight(1f)) { com.purrsi.ui.DexIconChat(size = 20.dp, tint = it) }
-        DockItem(if (voiceRunning) (if (isFa) "توقف" else "Stop") else (if (isFa) "صدا" else "Voice"), accent, onMic, Modifier.weight(1f)) {
+        DockItem(if (isFa) "خانه" else "Home", dockAccent, onHome, Modifier.weight(1f)) { com.purrsi.ui.DexIconGrid(size = 20.dp, tint = it) }
+        DockItem(if (isFa) "گفتگو" else "Chat", dockInk, onChat, Modifier.weight(1f)) { com.purrsi.ui.DexIconChat(size = 20.dp, tint = it) }
+        DockItem(if (voiceRunning) (if (isFa) "توقف" else "Stop") else (if (isFa) "صدا" else "Voice"), dockAccent, onMic, Modifier.weight(1f)) {
             if (voiceRunning) com.purrsi.ui.DexIconStop(size = 24.dp, tint = it) else com.purrsi.ui.DexIconMic(size = 24.dp, tint = it)
         }
-        DockItem(if (isFa) "مراقبت" else "Care", Color.White, onCare, Modifier.weight(1f)) { com.purrsi.ui.DexIconHeart(size = 20.dp, tint = it) }
-        DockItem(if (isFa) "ظاهر" else "Style", Color.White, onStudio, Modifier.weight(1f)) { com.purrsi.ui.DexIconSparkle(size = 20.dp, tint = it) }
+        DockItem(if (isFa) "مراقبت" else "Care", dockInk, onCare, Modifier.weight(1f)) { com.purrsi.ui.DexIconHeart(size = 20.dp, tint = it) }
+        DockItem(if (isFa) "ظاهر" else "Style", dockInk, onStudio, Modifier.weight(1f)) { com.purrsi.ui.DexIconSparkle(size = 20.dp, tint = it) }
     }
 }
 
