@@ -39,7 +39,7 @@ fun ThemedConceptHome(theme: String, s: DexHomeState, a: DexHomeActions, sprite:
     val glass = theme == "glass" || theme == "gold"
     val ink = if (glass) Color(0xFF292447) else Color.White
     val panel = if (glass) Color(0xDDE4E2FC) else Color(0xD40B1026)
-    val accent = when (theme) {
+    val defaultAccent = when (theme) {
         "cyber" -> Color(0xFFCA62F5)
         "sakura" -> Color(0xFFFF98C2)
         "arcade" -> Color(0xFFFF8BC9)
@@ -52,6 +52,12 @@ fun ThemedConceptHome(theme: String, s: DexHomeState, a: DexHomeActions, sprite:
         "ember" -> Color(0xFFFF9A56)
         else -> Color(0xFFFF68BA)
     }
+    // When the user changed the current theme's stored highlight, respect it;
+    // otherwise keep the reference-specific art direction. Body text stays fixed.
+    val themeSkin = com.purrsi.ui.skin.DexSkin.fromId(theme)
+    val livePalette = com.purrsi.ui.skin.DexSkinState.palette
+    val selected = com.purrsi.ui.skin.ThemeAccentStore.get(context, themeSkin)
+    val accent = if (selected == com.purrsi.ui.skin.ThemeAccentChoice.DEFAULT) defaultAccent else livePalette.accent
     BoxWithConstraints(Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)).background(panel)) {
         Image(backdrop, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x99070617)))).padding(10.dp),
@@ -70,12 +76,11 @@ fun ThemedConceptHome(theme: String, s: DexHomeState, a: DexHomeActions, sprite:
                     ink, panel, accent, Modifier.fillMaxWidth(0.6f).align(Alignment.Start), onPetCard)
             }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+                val catSize = minOf(maxWidth * 0.98f, maxHeight * 1.23f)
                 if (bakedScene) {
-                    Box(Modifier.graphicsLayer { alpha = 0f }) {
-                        sprite(minOf(maxWidth * 0.98f, maxHeight * 1.23f))
-                    }
+                    Box(Modifier.graphicsLayer { alpha = 0f }) { sprite(catSize) }
                 } else {
-                    sprite(minOf(maxWidth * 0.98f, maxHeight * 1.23f))
+                    sprite(catSize)
                 }
             }
             if (theme == "cyber" || theme == "synthwave" || bakedScene) {

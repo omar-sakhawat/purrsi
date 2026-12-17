@@ -87,6 +87,19 @@ for WORLD in "${WORLDS[@]}"; do
   python3 tools/check_scene3d_capture.py "$OUT/$WORLD.png" || true
 done
 if [[ " ${WORLDS[*]} " == *" blinkcat "* ]]; then
+  # Check explicit open/closed frames in all newly animated themed cats.
+  for THEME in sakura arcade glass; do
+    for FRAME in open closed; do
+      timeout 20s adb shell am force-stop app.purrsi
+      timeout 60s adb shell am start -W -n app.purrsi/com.purrsi.diag.scene3d.SceneProbeActivity --es world "illustrated-$THEME" --es clip "$FRAME" > "$OUT/launch-$THEME-$FRAME.txt"
+      sleep 3
+      timeout 20s adb shell dumpsys window > "$OUT/window-$THEME-$FRAME.txt"
+      grep -E 'mCurrentFocus=.*app[.]purrsi/com[.]purrsi[.]diag[.]scene3d[.]SceneProbeActivity' "$OUT/window-$THEME-$FRAME.txt"
+      timeout 30s adb shell screencap -p /sdcard/purrsi-frame.png
+      timeout 30s adb pull /sdcard/purrsi-frame.png "$OUT/$THEME-$FRAME.png" >/dev/null
+    done
+    python3 tools/check_scene3d_motion.py "$OUT/$THEME-open.png" "$OUT/$THEME-closed.png"
+  done
   # Also capture the actual app home, not just the isolated animation probe.
   # An untouched fresh install maps the legacy classic default to Ocean.
   # 540x1200 at the Pixel 6 default density is only ~206dp wide, which is not a

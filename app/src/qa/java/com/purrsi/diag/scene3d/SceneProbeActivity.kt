@@ -19,7 +19,7 @@ class SceneProbeActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val world = intent.getStringExtra("world")?.takeIf { it in setOf("ocean", "sakura", "synthwave", "cyber", "arcade", "holo", "ember", "gold", "noir", "glass", "nothing", "brutal", "matrix", "riggedcat", "mainecat", "blinkcat", "sakura_rigged", "ocean_rigged", "synthwave_rigged", "cyber_rigged", "arcade_rigged", "holo_rigged", "ember_rigged", "gold_rigged", "noir_rigged", "glass_rigged", "nothing_rigged", "brutal_rigged", "matrix_rigged") } ?: "ocean"
+        val world = intent.getStringExtra("world")?.takeIf { it in setOf("ocean", "sakura", "synthwave", "cyber", "arcade", "holo", "ember", "gold", "noir", "glass", "nothing", "brutal", "matrix", "riggedcat", "mainecat", "blinkcat", "illustrated-sakura", "illustrated-arcade", "illustrated-glass", "sakura_rigged", "ocean_rigged", "synthwave_rigged", "cyber_rigged", "arcade_rigged", "holo_rigged", "ember_rigged", "gold_rigged", "noir_rigged", "glass_rigged", "nothing_rigged", "brutal_rigged", "matrix_rigged") } ?: "ocean"
         when (intent.getStringExtra("probe")) {
             // Controls isolate graphics/emulator issues from Compose interop.
             "static" -> {
@@ -37,7 +37,7 @@ class SceneProbeActivity : ComponentActivity() {
             else -> {
                 val clip = intent.getStringExtra("clip")?.takeIf {
                     (world == "riggedcat" && it in setOf("idle", "idle_alt", "walk", "run", "jump", "eat", "sit", "sleep", "call")) ||
-                        (world == "blinkcat" && it in setOf("open", "closed"))
+                        (world in setOf("blinkcat", "illustrated-sakura", "illustrated-arcade", "illustrated-glass") && it in setOf("open", "closed"))
                 }
                 setContent { Stage3dCat(animate = true, sleeping = false, touchTicket = 0, world = world, previewClip = clip) }
             }
