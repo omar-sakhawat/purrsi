@@ -13,6 +13,14 @@ trap collect_diagnostics EXIT
 timeout 180s adb install -r "${QA_APK:?QA_APK required}"
 timeout 20s adb shell wm size 540x1200
 timeout 20s adb logcat -c
+DEFAULT_WORLDS="riggedcat ocean_rigged sakura_rigged synthwave_rigged cyber_rigged arcade_rigged holo_rigged ember_rigged gold_rigged noir_rigged glass_rigged nothing_rigged brutal_rigged matrix_rigged ocean sakura synthwave cyber arcade holo ember gold noir glass nothing brutal matrix"
+read -r -a WORLDS <<< "${QA_WORLDS:-$DEFAULT_WORLDS}"
+for WORLD in "${WORLDS[@]}"; do
+  case "$WORLD" in
+    riggedcat|mainecat|ocean|sakura|synthwave|cyber|arcade|holo|ember|gold|noir|glass|nothing|brutal|matrix|ocean_rigged|sakura_rigged|synthwave_rigged|cyber_rigged|arcade_rigged|holo_rigged|ember_rigged|gold_rigged|noir_rigged|glass_rigged|nothing_rigged|brutal_rigged|matrix_rigged) ;;
+    *) echo "Unknown scene: $WORLD" >&2; exit 1 ;;
+  esac
+done
 # Isolated renderer controls: the static OpenGL reference and direct Filament view
 # distinguish an emulator graphics problem from the Compose embedding path.
 for PROBE in static direct; do
@@ -24,7 +32,7 @@ for PROBE in static direct; do
   timeout 30s adb pull /sdcard/scene3d-control.png "$OUT/control-$PROBE.png"
   timeout 20s adb logcat -d > "$OUT/logcat-control-$PROBE.txt" || true
 done
-for WORLD in riggedcat ocean_rigged sakura_rigged synthwave_rigged cyber_rigged arcade_rigged holo_rigged ember_rigged gold_rigged noir_rigged glass_rigged nothing_rigged brutal_rigged matrix_rigged ocean sakura synthwave cyber arcade holo ember gold noir glass nothing brutal matrix; do
+for WORLD in "${WORLDS[@]}"; do
   echo "Capturing $WORLD"
   timeout 20s adb shell am force-stop app.purrsi
   timeout 20s adb logcat -c
@@ -66,9 +74,11 @@ for WORLD in riggedcat ocean_rigged sakura_rigged synthwave_rigged cyber_rigged 
   fi
   python3 tools/check_scene3d_capture.py "$OUT/$WORLD.png" || true
 done
-python3 tools/check_scene3d_motion.py "$OUT/riggedcat.png" "$OUT/riggedcat-second.png"
+if [[ " ${WORLDS[*]} " == *" riggedcat "* ]]; then
+  python3 tools/check_scene3d_motion.py "$OUT/riggedcat.png" "$OUT/riggedcat-second.png"
+fi
 failed=0
-for WORLD in riggedcat ocean_rigged sakura_rigged synthwave_rigged cyber_rigged arcade_rigged holo_rigged ember_rigged gold_rigged noir_rigged glass_rigged nothing_rigged brutal_rigged matrix_rigged ocean sakura synthwave cyber arcade holo ember gold noir glass nothing brutal matrix; do
+for WORLD in "${WORLDS[@]}"; do
   python3 tools/check_scene3d_capture.py "$OUT/$WORLD.png" || failed=1
 done
 exit "$failed"

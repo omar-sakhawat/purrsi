@@ -55,5 +55,15 @@ const animations = ['idle', 'walk', 'sit', 'sleep', 'wave', 'meow', 'dance'];
       if (result.issues.numErrors || external || !json.skins?.length || !names.has('idle')) failed = true;
     } catch (error) { failed = true; console.error(`${world} rigged: ${error.message}`); }
   }
+  try {
+    const file = 'app/src/qa/assets/scene3d/mainecat_world.glb';
+    const bytes = fs.readFileSync(file);
+    const result = await validator.validateBytes(new Uint8Array(bytes), { uri: file, maxIssues: 50 });
+    const json = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString('utf8'));
+    const names = new Set((json.animations || []).map(animation => animation.name));
+    const external = (json.buffers || []).some(buffer => buffer.uri) || (json.images || []).some(image => image.uri);
+    console.log(`maine cat: errors=${result.issues.numErrors}, warnings=${result.issues.numWarnings}, external=${external}`);
+    if (result.issues.numErrors || external || !json.skins?.length || !['idle','walk','sleep'].every(name => names.has(name))) failed = true;
+  } catch (error) { failed = true; console.error(`maine cat: ${error.message}`); }
   if (failed) process.exitCode = 1;
 })();

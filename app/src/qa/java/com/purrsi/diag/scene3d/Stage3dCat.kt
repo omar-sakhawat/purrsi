@@ -91,9 +91,9 @@ internal class AnimatedCatView(context: Context, world: String) : SurfaceView(co
         // Isolated backend experiment for the skinned candidate: API 30 CI's
         // software OpenGL reports only 256 vertex uniform vectors and aborts
         // compiling Filament's skinned shader. Not a production backend policy.
-        val engine = if (world == "riggedcat" || world.endsWith("_rigged")) Engine.create(Engine.Backend.VULKAN) else Engine.create()
+        val engine = if (world == "riggedcat" || world == "mainecat" || world.endsWith("_rigged")) Engine.create(Engine.Backend.VULKAN) else Engine.create()
         viewer = ModelViewer(this, engine = engine, uiHelper = uiHelper)
-        if (world == "riggedcat" || world.endsWith("_rigged")) {
+        if (world == "riggedcat" || world == "mainecat" || world.endsWith("_rigged")) {
             // A frontal key light for evaluating the textured rigged candidate.
             val lights = engine.lightManager
             lights.setDirection(lights.getInstance(viewer.light), 0f, -0.45f, -1f)
