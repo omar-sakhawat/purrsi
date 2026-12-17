@@ -28,6 +28,10 @@ import kotlinx.coroutines.delay
 /** A real glTF animation on the experimental Ocean home stage, in QA builds only. */
 @Composable
 fun Stage3dCat(animate: Boolean, sleeping: Boolean, touchTicket: Int, world: String = "ocean", previewClip: String? = null) {
+    if (world == "blinkcat") {
+        BlinkCat(animate = animate, sleeping = sleeping, previewClip = previewClip)
+        return
+    }
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     var waving by remember { mutableStateOf(false) }

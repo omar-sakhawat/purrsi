@@ -17,7 +17,7 @@ DEFAULT_WORLDS="riggedcat ocean_rigged sakura_rigged synthwave_rigged cyber_rigg
 read -r -a WORLDS <<< "${QA_WORLDS:-$DEFAULT_WORLDS}"
 for WORLD in "${WORLDS[@]}"; do
   case "$WORLD" in
-    riggedcat|mainecat|ocean|sakura|synthwave|cyber|arcade|holo|ember|gold|noir|glass|nothing|brutal|matrix|ocean_rigged|sakura_rigged|synthwave_rigged|cyber_rigged|arcade_rigged|holo_rigged|ember_rigged|gold_rigged|noir_rigged|glass_rigged|nothing_rigged|brutal_rigged|matrix_rigged) ;;
+    riggedcat|mainecat|blinkcat|ocean|sakura|synthwave|cyber|arcade|holo|ember|gold|noir|glass|nothing|brutal|matrix|ocean_rigged|sakura_rigged|synthwave_rigged|cyber_rigged|arcade_rigged|holo_rigged|ember_rigged|gold_rigged|noir_rigged|glass_rigged|nothing_rigged|brutal_rigged|matrix_rigged) ;;
     *) echo "Unknown scene: $WORLD" >&2; exit 1 ;;
   esac
 done
@@ -38,6 +38,7 @@ for WORLD in "${WORLDS[@]}"; do
   timeout 20s adb logcat -c
   clip_args=()
   if [ "$WORLD" = riggedcat ]; then clip_args=(--es clip walk); fi
+  if [ "$WORLD" = blinkcat ]; then clip_args=(--es clip open); fi
   timeout 60s adb shell am start -W -n app.purrsi/com.purrsi.diag.scene3d.SceneProbeActivity --es world "$WORLD" "${clip_args[@]}" > "$OUT/launch-$WORLD.txt"
   grep -q 'Status: ok' "$OUT/launch-$WORLD.txt"
   sleep 20
@@ -60,6 +61,15 @@ for WORLD in "${WORLDS[@]}"; do
     sleep 0.6
     timeout 30s adb shell screencap -p /sdcard/scene3d-second.png
     timeout 30s adb pull /sdcard/scene3d-second.png "$OUT/riggedcat-second.png"
+  fi
+  if [ "$WORLD" = blinkcat ]; then
+    timeout 60s adb shell am start -W -n app.purrsi/com.purrsi.diag.scene3d.SceneProbeActivity --es world blinkcat --es clip closed > "$OUT/launch-blinkcat-closed.txt"
+    sleep 3
+    timeout 30s adb shell screencap -p /sdcard/scene3d-closed.png
+    timeout 30s adb pull /sdcard/scene3d-closed.png "$OUT/blinkcat-closed.png"
+    timeout 20s adb shell dumpsys window > "$OUT/window-blinkcat-closed.txt"
+    grep -E 'mCurrentFocus=.*app[.]purrsi/com[.]purrsi[.]diag[.]scene3d[.]SceneProbeActivity' "$OUT/window-blinkcat-closed.txt"
+    python3 tools/check_scene3d_motion.py "$OUT/blinkcat.png" "$OUT/blinkcat-closed.png"
   fi
   timeout 20s adb logcat -d > "$OUT/logcat-$WORLD.txt" || true
   # A launcher, crash or ANR dialog can be nonblank. Require the actual probe

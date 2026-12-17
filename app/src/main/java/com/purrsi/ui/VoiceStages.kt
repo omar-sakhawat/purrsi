@@ -559,7 +559,8 @@ internal fun SkinnedVoiceStage(
                     com.purrsi.diag.scene3d.Stage3dCat(
                         animate = com.purrsi.ui.skin.DexSkinState.animatedEffects &&
                             !com.purrsi.data.PurrsiPreferences.isReducedMotion(ctxForDay),
-                        world = skin.id,
+                        // QA-only 2D blink art study on Ocean; all other scenes remain unchanged.
+                        world = if (skin == com.purrsi.ui.skin.DexSkin.OCEAN) "blinkcat" else skin.id,
                         sleeping = petPose == PurrsiPose.SLEEP,
                         touchTicket = petTicket
                     )
