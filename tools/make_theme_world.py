@@ -9,7 +9,7 @@ root = Path(__file__).resolve().parents[1]
 source = root / 'app/src/qa/assets/scene3d/cat_animated.glb'
 import sys
 world = sys.argv[1]
-assert world in ('sakura', 'synthwave', 'cyber', 'arcade')
+assert world in ('sakura', 'synthwave', 'cyber', 'arcade', 'holo', 'ember', 'gold')
 target = root / ('app/src/qa/assets/scene3d/' + world + '_world.glb')
 b = source.read_bytes()
 assert b[:4] == b'glTF' and struct.unpack_from('<I', b, 4)[0] == 2
@@ -140,6 +140,40 @@ elif world == 'arcade':
     add_mesh('Arcade towers',cubes,block)
     add_mesh('Arcade coins',coins,gold)
     add_mesh('Arcade heart gem',octa(0,1.55,-1.05,.18,.2,.08),accent)
+elif world == 'holo':
+    floor = material('Holo / floor', [.025,.08,.15,1])
+    light = material('Holo / hologram', [.08,.85,.85,1])
+    frame = material('Holo / frame', [.12,.25,.33,1])
+    add_mesh('Holo platform',cone(0,-.22,0,2.05,.16,24,1.95),floor)
+    pillars=[]; lights=[]
+    for x,z in [(-1.5,-.8),(1.5,-.8)]:
+        pillars += cone(x,-.06,z,.16,1.6,8,.12)
+        lights += octa(x,1.65,z,.18,.18,.18)
+    add_mesh('Holo pillars',pillars,frame)
+    add_mesh('Holo beacons',lights,light)
+elif world == 'ember':
+    floor = material('Ember / charcoal', [.15,.07,.04,1])
+    rock = material('Ember / stone', [.26,.13,.08,1])
+    glow = material('Ember / glow', [1,.35,.07,1])
+    add_mesh('Ember ground',cone(0,-.22,0,2.05,.16,20,1.95),floor)
+    stones=[]; sparks=[]
+    for x,z,h in [(-1.4,-.8,.85),(-1.1,-1.0,1.15),(1.2,-.9,1.0),(1.6,-.7,.7)]:
+        stones += octa(x,h*.35-.06,z,.4,h*.5,.32)
+    for x,y,z in [(-1.25,1.1,-.5),(-1.6,1.5,-.7),(1.3,1.3,-.7),(1.6,1.7,-.5)]:
+        sparks += octa(x,y,z,.06,.08,.06)
+    add_mesh('Ember stones',stones,rock)
+    add_mesh('Ember sparks',sparks,glow)
+elif world == 'gold':
+    floor = material('Gold / marble', [.10,.075,.045,1])
+    gold = material('Gold / metallic', [.85,.62,.22,1])
+    accent = material('Gold / highlights', [1,.85,.5,1])
+    add_mesh('Gold gallery floor',cone(0,-.22,0,2.05,.16,24,1.95),floor)
+    columns=[]; ornaments=[]
+    for x,z in [(-1.5,-.8),(1.5,-.8)]:
+        columns += cone(x,-.06,z,.18,1.7,12,.18)
+        ornaments += octa(x,1.7,z,.25,.12,.25)
+    add_mesh('Gold gallery columns',columns,gold)
+    add_mesh('Gold ornaments',ornaments,accent)
 while len(binary)%4: binary.append(0)
 model['buffers'][0]['byteLength'] = len(binary)
 j = json.dumps(model, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)

@@ -36,3 +36,7 @@ Two CC0 rocks from Kenney Nature Kit 2.1 are merged into the Ocean QA scene, wit
 ## Cyber and Arcade QA worlds
 
 The same generator also creates simple placeholder geometry for Cyber (street, towers, glowing signs) and Arcade (platform, towers, coins). Each is wired to its matching theme only in QA. These worlds and the renderer are not yet visually verified.
+
+## Holo, Ember and Gold QA worlds
+
+The generator also creates initial geometric QA scenes: a holo deck with beacons, an ember stone shelter, and a gold gallery. They remain placeholders, are not final art, and have not been visually verified.

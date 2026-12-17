@@ -544,7 +544,10 @@ internal fun SkinnedVoiceStage(
                     com.purrsi.ui.skin.DexSkin.SAKURA,
                     com.purrsi.ui.skin.DexSkin.SYNTHWAVE,
                     com.purrsi.ui.skin.DexSkin.CYBER,
-                    com.purrsi.ui.skin.DexSkin.ARCADE
+                    com.purrsi.ui.skin.DexSkin.ARCADE,
+                    com.purrsi.ui.skin.DexSkin.HOLO,
+                    com.purrsi.ui.skin.DexSkin.EMBER,
+                    com.purrsi.ui.skin.DexSkin.GOLD
                 )) {
                     // Real 3D work-in-progress, restricted to QA builds until lifecycle, performance,
                     // pet behaviour and visual quality are verified. Public builds keep the existing pet.
