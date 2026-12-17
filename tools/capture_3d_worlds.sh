@@ -2,9 +2,18 @@
 set -euo pipefail
 OUT="${QA_OUT:?QA_OUT required}"
 mkdir -p "$OUT"
+# Keep diagnostics even when a launch, screenshot, or emulator itself fails.
+collect_diagnostics() {
+  status=$?
+  adb shell dumpsys window windows > "$OUT/windows.txt" 2>&1 || true
+  adb logcat -d > "$OUT/logcat.txt" 2>&1 || true
+  echo "capture script exit=$status" > "$OUT/capture-status.txt"
+}
+trap collect_diagnostics EXIT
 adb install -r "${QA_APK:?QA_APK required}"
 adb logcat -c
 for WORLD in ocean sakura synthwave cyber arcade holo ember gold; do
+  echo "Capturing $WORLD"
   adb shell am force-stop app.purrsi
   adb shell am start -W -n app.purrsi/com.purrsi.diag.scene3d.SceneProbeActivity --es world "$WORLD" > "$OUT/launch-$WORLD.txt"
   grep -q 'Status: ok' "$OUT/launch-$WORLD.txt"
@@ -12,8 +21,8 @@ for WORLD in ocean sakura synthwave cyber arcade holo ember gold; do
   adb shell screencap -p /sdcard/scene3d.png
   adb pull /sdcard/scene3d.png "$OUT/$WORLD.png"
 done
-adb shell dumpsys window windows > "$OUT/windows.txt"
-adb logcat -d > "$OUT/logcat.txt"
+failed=0
 for WORLD in ocean sakura synthwave cyber arcade holo ember gold; do
-  python3 tools/check_scene3d_capture.py "$OUT/$WORLD.png"
+  python3 tools/check_scene3d_capture.py "$OUT/$WORLD.png" || failed=1
 done
+exit "$failed"
