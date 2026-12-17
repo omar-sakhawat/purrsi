@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +31,7 @@ import com.purrsi.ui.skin.DexHomeState
 /** Separate 2D studies for the six reference-backed themes, not final designs. */
 @Composable
 fun ThemedConceptHome(theme: String, s: DexHomeState, a: DexHomeActions, sprite: @Composable (Dp) -> Unit, onPetCard: () -> Unit) {
+    LaunchedEffect(theme) { android.util.Log.i("Purrsi2D", "ConceptHome rendered theme=$theme") }
     if (theme == "ocean") { OceanConceptHome(s, a, sprite, onPetCard); return }
     val context = LocalContext.current
     val backdrop = remember(context, theme) {
