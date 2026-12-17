@@ -57,60 +57,102 @@ fun ThemedConceptHome(theme: String, s: DexHomeState, a: DexHomeActions, sprite:
     val livePalette = com.purrsi.ui.skin.DexSkinState.palette
     val selected = com.purrsi.ui.skin.ThemeAccentStore.get(context, themeSkin)
     val accent = if (selected == com.purrsi.ui.skin.ThemeAccentChoice.DEFAULT) defaultAccent else livePalette.accent
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().padding(4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally) {
-            // Unlike a single recoloured template, the cards move per reference: glass
-            // floats at the top, Sakura uses a single calm banner, cyber uses an ID card,
-            // arcade shows energy and mood at top, and synthwave uses the bottom cards.
-            when (theme) {
-                "glass", "arcade" -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StudyCard(if (s.isFa) "حال پرسی" else "Mood", s.mood, ink, panel, accent, Modifier.weight(1f), onPetCard)
-                    StudyCard(if (s.isFa) "انرژی" else "Energy", "${s.energy.coerceIn(0,100)}%", ink, panel, accent, Modifier.weight(1f), onPetCard)
-                }
-                "sakura" -> StudyCard(if (s.isFa) "پرسی" else "Purrsi", s.statusLabel, ink, panel, accent,
-                    Modifier.fillMaxWidth(0.75f), onPetCard)
-                "cyber" -> StudyCard(if (s.isFa) "پرسی" else "Purrsi", (if (s.isFa) "سطح " else "Level ") + s.level,
-                    ink, panel, accent, Modifier.fillMaxWidth(0.6f).align(Alignment.Start), onPetCard)
+    Column(Modifier.fillMaxSize().padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        when (theme) {
+            "glass", "arcade" -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StudyCard(if (s.isFa) "حال پرسی" else "Mood", s.mood, ink, panel, accent, Modifier.weight(1f), onPetCard)
+                StudyCard(if (s.isFa) "انرژی" else "Energy", "${s.energy.coerceIn(0,100)}%", ink, panel, accent, Modifier.weight(1f), onPetCard, s.energy)
             }
-            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
-                val catSize = minOf(maxWidth * 0.98f, maxHeight * 1.23f)
-                if (bakedScene) {
-                    Box(Modifier.graphicsLayer { alpha = 0f }) { sprite(catSize) }
-                } else {
-                    sprite(catSize)
+            "sakura" -> StudyCard(if (s.isFa) "پرسی" else "Purrsi", s.statusLabel, ink, panel, accent,
+                Modifier.fillMaxWidth(0.75f), onPetCard)
+            "cyber", "synthwave" -> StudyCard(if (s.isFa) "پرسی" else "Purrsi", (if (s.isFa) "سطح " else "Level ") + s.level,
+                ink, panel, accent, Modifier.fillMaxWidth(0.54f).align(Alignment.Start), onPetCard)
+        }
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+            val catSize = minOf(maxWidth * 0.98f, maxHeight * 1.23f)
+            if (bakedScene) {
+                Box(Modifier.graphicsLayer { alpha = 0f }) { sprite(catSize) }
+            } else {
+                sprite(catSize)
+            }
+            if (theme == "cyber" || theme == "sakura") {
+                Column(Modifier.align(Alignment.TopStart).widthIn(max = 112.dp).padding(top = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    StudyCard(if (s.isFa) "حال" else "Mood", s.mood, ink, panel, accent, Modifier.fillMaxWidth(), onPetCard)
+                    StudyCard(if (s.isFa) "انرژی" else "Energy", "${s.energy.coerceIn(0,100)}%", ink, panel, accent,
+                        Modifier.fillMaxWidth(), onPetCard, s.energy)
                 }
             }
-            if (theme == "cyber" || theme == "synthwave" || bakedScene) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StudyCard(if (s.isFa) "حال پرسی" else "Mood", s.mood, ink, panel, accent, Modifier.weight(1f), onPetCard)
-                    StudyCard(if (s.isFa) "انرژی" else "Energy", "${s.energy.coerceIn(0,100)}%", ink, panel, accent, Modifier.weight(1f), onPetCard)
-                }
-                Spacer(Modifier.height(8.dp))
-            }
-            Spacer(Modifier.height(8.dp))
+        }
+        if (theme == "synthwave" || bakedScene) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StudyAction(if (s.isFa) "گفتگو" else "Chat", Modifier.weight(1f), accent, a.onChat)
-                StudyAction(if (s.isFa) "مراقبت" else "Care", Modifier.weight(1f), accent, onPetCard)
+                StudyCard(if (s.isFa) "حال پرسی" else "Mood", s.mood, ink, panel, accent, Modifier.weight(1f), onPetCard)
+                StudyCard(if (s.isFa) "انرژی" else "Energy", "${s.energy.coerceIn(0,100)}%", ink, panel, accent, Modifier.weight(1f), onPetCard, s.energy)
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+        if (theme == "cyber" || theme == "sakura" || theme == "synthwave") {
+            ReferenceQuickActions(s.isFa, accent, panel, onPetCard, a.onFocus, a.onStyle, a.onMic)
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                StudyAction(if (s.isFa) "گفتگو" else "Chat", Modifier.weight(1f), accent, a.onChat, glass)
+                if (theme == "arcade") {
+                    Box(Modifier.size(48.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(Color(0xFFB67927)).border(2.dp, Color(0xFFFFD58E), androidx.compose.foundation.shape.CircleShape)
+                        .clickable(onClick = onPetCard), contentAlignment = Alignment.Center) {
+                        com.purrsi.ui.DexIconPaw(size = 24.dp, tint = Color.White)
+                    }
+                }
+                StudyAction(if (s.isFa) "مراقبت" else "Care", Modifier.weight(1f), accent, onPetCard, glass)
             }
         }
     }
 }
 
 @Composable
-private fun StudyCard(title: String, value: String, ink: Color, panel: Color, accent: Color, modifier: Modifier, action: () -> Unit) {
+private fun StudyCard(title: String, value: String, ink: Color, panel: Color, accent: Color, modifier: Modifier, action: () -> Unit, progress: Int? = null) {
     Column(modifier.clip(RoundedCornerShape(16.dp)).background(panel)
         .border(1.dp, accent.copy(alpha = .6f), RoundedCornerShape(16.dp)).clickable(onClick = action)
         .padding(horizontal = 12.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(title, color = ink.copy(alpha = .8f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(value, color = ink, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (progress != null) {
+            Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50)).background(ink.copy(alpha = .16f))) {
+                Box(Modifier.fillMaxWidth(progress.coerceIn(0, 100) / 100f).height(4.dp).background(accent))
+            }
+        }
     }
 }
 
 @Composable
-private fun StudyAction(label: String, modifier: Modifier, accent: Color, action: () -> Unit) {
-    Box(modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xDD101328))
+private fun StudyAction(label: String, modifier: Modifier, accent: Color, action: () -> Unit, light: Boolean) {
+    val bg = if (light) Color(0xE8E6E4FA) else Color(0xDD101328)
+    val fg = if (light) Color(0xFF292447) else Color.White
+    Box(modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(20.dp)).background(bg)
         .border(1.dp, accent, RoundedCornerShape(20.dp)).clickable(onClick = action), contentAlignment = Alignment.Center) {
-        Text(label, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1)
+        Text(label, color = fg, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1)
+    }
+}
+
+@Composable
+private fun ReferenceQuickActions(isFa: Boolean, accent: Color, panel: Color, care: () -> Unit,
+                                  focus: () -> Unit, style: () -> Unit, voice: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        CompactAction(if (isFa) "مراقبت" else "Care", accent, panel, care, Modifier.weight(1f)) { com.purrsi.ui.DexIconHeart(size = 20.dp, tint = it) }
+        CompactAction(if (isFa) "تمرکز" else "Focus", accent, panel, focus, Modifier.weight(1f)) { com.purrsi.ui.DexIconClock(size = 20.dp, tint = it) }
+        CompactAction(if (isFa) "ظاهر" else "Style", accent, panel, style, Modifier.weight(1f)) { com.purrsi.ui.DexIconSparkle(size = 20.dp, tint = it) }
+        CompactAction(if (isFa) "صدا" else "Voice", accent, panel, voice, Modifier.weight(1f)) { com.purrsi.ui.DexIconMic(size = 20.dp, tint = it) }
+    }
+}
+
+@Composable
+private fun CompactAction(label: String, accent: Color, panel: Color, action: () -> Unit,
+                          modifier: Modifier, icon: @Composable (Color) -> Unit) {
+    Column(modifier.heightIn(min = 55.dp).clip(RoundedCornerShape(16.dp)).background(panel)
+        .border(1.dp, accent.copy(alpha = .7f), RoundedCornerShape(16.dp)).clickable(onClick = action)
+        .padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center) {
+        icon(accent)
+        Text(label, color = Color.White, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

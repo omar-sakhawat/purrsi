@@ -38,7 +38,7 @@ fun OceanConceptHome(s: DexHomeState, a: DexHomeActions, sprite: @Composable (Dp
             }
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                InfoCard(if (s.isFa) "انرژی" else "Energy", "${s.energy.coerceIn(0, 100)}%", Modifier.weight(1f), onPetCard)
+                InfoCard(if (s.isFa) "انرژی" else "Energy", "${s.energy.coerceIn(0, 100)}%", Modifier.weight(1f), onPetCard, s.energy)
                 InfoCard(if (s.isFa) "حال پرسی" else "Mood", s.mood, Modifier.weight(1f), onPetCard)
             }
             Spacer(Modifier.height(8.dp))
@@ -51,13 +51,18 @@ fun OceanConceptHome(s: DexHomeState, a: DexHomeActions, sprite: @Composable (Dp
 }
 
 @Composable
-private fun InfoCard(title: String, value: String, modifier: Modifier, action: () -> Unit) {
+private fun InfoCard(title: String, value: String, modifier: Modifier, action: () -> Unit, progress: Int? = null) {
     Column(modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xCF06243B))
         .border(1.dp, Color(0x886FB7DC), RoundedCornerShape(16.dp)).clickable(onClick = action)
         .padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(title, color = Color(0xFFBDE9F7), fontSize = 12.sp, maxLines = 1)
         Text(value, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold,
             maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (progress != null) {
+            Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = .15f))) {
+                Box(Modifier.fillMaxWidth(progress.coerceIn(0, 100) / 100f).height(5.dp).background(Color(0xFF82EFB2)))
+            }
+        }
     }
 }
 
