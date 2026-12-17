@@ -5,21 +5,21 @@ mkdir -p "$OUT"
 # Keep diagnostics even when a launch, screenshot, or emulator itself fails.
 collect_diagnostics() {
   status=$?
-  adb shell dumpsys window windows > "$OUT/windows.txt" 2>&1 || true
-  adb logcat -d > "$OUT/logcat.txt" 2>&1 || true
+  timeout 20s adb shell dumpsys window windows > "$OUT/windows.txt" 2>&1 || true
+  timeout 20s adb logcat -d > "$OUT/logcat.txt" 2>&1 || true
   echo "capture script exit=$status" > "$OUT/capture-status.txt"
 }
 trap collect_diagnostics EXIT
-adb install -r "${QA_APK:?QA_APK required}"
-adb logcat -c
+timeout 180s adb install -r "${QA_APK:?QA_APK required}"
+timeout 20s adb logcat -c
 for WORLD in ocean sakura synthwave cyber arcade holo ember gold; do
   echo "Capturing $WORLD"
-  adb shell am force-stop app.purrsi
-  adb shell am start -W -n app.purrsi/com.purrsi.diag.scene3d.SceneProbeActivity --es world "$WORLD" > "$OUT/launch-$WORLD.txt"
+  timeout 20s adb shell am force-stop app.purrsi
+  timeout 60s adb shell am start -W -n app.purrsi/com.purrsi.diag.scene3d.SceneProbeActivity --es world "$WORLD" > "$OUT/launch-$WORLD.txt"
   grep -q 'Status: ok' "$OUT/launch-$WORLD.txt"
   sleep 20
-  adb shell screencap -p /sdcard/scene3d.png
-  adb pull /sdcard/scene3d.png "$OUT/$WORLD.png"
+  timeout 30s adb shell screencap -p /sdcard/scene3d.png
+  timeout 30s adb pull /sdcard/scene3d.png "$OUT/$WORLD.png"
 done
 failed=0
 for WORLD in ocean sakura synthwave cyber arcade holo ember gold; do
