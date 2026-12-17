@@ -957,7 +957,11 @@ private fun PurrsiFlagshipApp(
             // Purrsi 1.5: CLASSIC used to be a special case handled here, which is why DexSkinBackdrop
             // returned `Unit` for it and the default theme was the only one whose backdrop lived outside
             // the skin system. It now goes through the same entry point as every other theme.
-            com.purrsi.ui.skin.DexSkinBackdrop(activeSkin, liveState = liveState, focusActive = focusRemainingSecs > 0)
+            if (BuildConfig.DEX_QA_ENABLED && mainTab == 0) {
+                com.purrsi.diag.scene3d.ReferenceBackdrop(activeSkin.id)
+            } else {
+                com.purrsi.ui.skin.DexSkinBackdrop(activeSkin, liveState = liveState, focusActive = focusRemainingSecs > 0)
+            }
 
             Column(
                 modifier = Modifier
@@ -985,6 +989,23 @@ private fun PurrsiFlagshipApp(
                         if (t == 2 && mainTab == 0) GeminiLiveClient.pauseAnyActiveVoiceSession("switched to Hub tab")
                         mainTab = t
                     }
+                    if (BuildConfig.DEX_QA_ENABLED && mainTab == 0) {
+                        com.purrsi.diag.scene3d.ReferenceHeader(
+                            isFa = isFa,
+                            onSettings = { showSettingsSheet = true },
+                            onStudio = { showStudioSheet = true },
+                            onSearch = { showSpotlight = true },
+                            onClipboard = { showClipboardPanel = true },
+                            onIsland = {
+                                if (!isScreenPetActive) onToggleScreenPet()
+                                val nextInside = !catInsideNotch
+                                catInsideNotch = nextInside
+                                PurrsiPreferences.setCatInsideNotch(context, nextInside)
+                                stageSpeech = if (nextInside) DexStrings.dockIntoIsland(isFa) else DexStrings.dropFromIsland(isFa)
+                            }
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                    } else {
                     com.purrsi.ui.skin.DexSkinHeader(
                         skin = activeSkin,
                         isFa = isFa,
@@ -1022,6 +1043,7 @@ private fun PurrsiFlagshipApp(
                         }
                     )
                     Spacer(modifier = Modifier.height(6.dp))
+                    }
                 }
 
                 // Setup notice when no API key is configured.

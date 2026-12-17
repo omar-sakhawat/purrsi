@@ -34,9 +34,6 @@ fun ThemedConceptHome(theme: String, s: DexHomeState, a: DexHomeActions, sprite:
     LaunchedEffect(theme) { android.util.Log.i("Purrsi2D", "ConceptHome rendered theme=$theme") }
     if (theme == "ocean") { OceanConceptHome(s, a, sprite, onPetCard); return }
     val context = LocalContext.current
-    val backdrop = remember(context, theme) {
-        context.assets.open("theme2d/$theme.jpg").use { requireNotNull(BitmapFactory.decodeStream(it)).asImageBitmap() }
-    }
     val bakedScene = theme in setOf("noir", "nothing", "brutal", "holo", "matrix", "ember", "gold")
     val glass = theme == "glass" || theme == "gold"
     val ink = if (glass) Color(0xFF292447) else Color.White
@@ -60,9 +57,8 @@ fun ThemedConceptHome(theme: String, s: DexHomeState, a: DexHomeActions, sprite:
     val livePalette = com.purrsi.ui.skin.DexSkinState.palette
     val selected = com.purrsi.ui.skin.ThemeAccentStore.get(context, themeSkin)
     val accent = if (selected == com.purrsi.ui.skin.ThemeAccentChoice.DEFAULT) defaultAccent else livePalette.accent
-    BoxWithConstraints(Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)).background(panel)) {
-        Image(backdrop, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x99070617)))).padding(10.dp),
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(4.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             // Unlike a single recoloured template, the cards move per reference: glass
             // floats at the top, Sakura uses a single calm banner, cyber uses an ID card,

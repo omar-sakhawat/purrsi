@@ -29,13 +29,8 @@ import com.purrsi.ui.skin.DexHomeState
 /** Reference-inspired, offline 2D prototype; QA build only, not the final 3D scene. */
 @Composable
 fun OceanConceptHome(s: DexHomeState, a: DexHomeActions, sprite: @Composable (Dp) -> Unit, onPetCard: () -> Unit) {
-    val context = LocalContext.current
-    val backdrop = remember(context) {
-        context.assets.open("blink/ocean-backdrop.png").use { requireNotNull(BitmapFactory.decodeStream(it)).asImageBitmap() }
-    }
-    BoxWithConstraints(Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp)).background(Color(0xFF031829))) {
-        Image(backdrop, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x99001425)))).padding(10.dp),
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(4.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
                 val catSize = minOf(maxWidth * 0.96f, maxHeight * 1.23f)
