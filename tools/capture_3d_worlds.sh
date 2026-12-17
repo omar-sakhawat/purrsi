@@ -34,7 +34,7 @@ for WORLD in riggedcat ocean sakura synthwave cyber arcade holo ember gold noir 
   timeout 30s adb shell screencap -p /sdcard/scene3d.png
   timeout 30s adb pull /sdcard/scene3d.png "$OUT/$WORLD.png"
   timeout 20s adb logcat -d > "$OUT/logcat-$WORLD.txt" || true
-  timeout 20s adb shell dumpsys window windows > "$OUT/window-$WORLD.txt"
+  timeout 20s adb shell dumpsys window > "$OUT/window-$WORLD.txt"
   # A launcher, crash or ANR dialog can be nonblank. Require the actual probe
   # window to have focus and reject explicit crashes as well as blank frames.
   if ! grep -E 'mCurrentFocus=.*app[.]purrsi/com[.]purrsi[.]diag[.]scene3d[.]SceneProbeActivity' "$OUT/window-$WORLD.txt"; then

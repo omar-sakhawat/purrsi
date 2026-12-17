@@ -18,6 +18,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.google.android.filament.Engine
 import com.google.android.filament.android.UiHelper
 import com.google.android.filament.utils.ModelViewer
 import com.google.android.filament.utils.Utils
@@ -86,7 +87,11 @@ internal class AnimatedCatView(context: Context, world: String) : SurfaceView(co
         // Compose window, which may otherwise cover the 3D output on some devices.
         // This needs a compositing/touch review before any production rollout.
         setZOrderOnTop(true)
-        viewer = ModelViewer(this, uiHelper = uiHelper)
+        // Isolated backend experiment for the skinned candidate: API 30 CI's
+        // software OpenGL reports only 256 vertex uniform vectors and aborts
+        // compiling Filament's skinned shader. Not a production backend policy.
+        val engine = if (world == "riggedcat") Engine.create(Engine.Backend.VULKAN) else Engine.create()
+        viewer = ModelViewer(this, engine = engine, uiHelper = uiHelper)
         // Limit costly effects in the experimental QA renderer, especially on
         // software-backed emulators; this is not the final quality policy.
         viewer.view.isPostProcessingEnabled = false
