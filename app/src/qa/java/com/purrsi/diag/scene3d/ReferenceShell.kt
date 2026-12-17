@@ -45,10 +45,17 @@ fun ReferenceBackdrop(theme: String) {
 
 /** The original quick actions remain accessible from the menu. */
 @Composable
-fun ReferenceHeader(isFa: Boolean, onSettings: () -> Unit, onStudio: () -> Unit,
+fun ReferenceHeader(theme: String, isFa: Boolean, hasKey: Boolean, onSettings: () -> Unit, onStudio: () -> Unit,
                     onSearch: () -> Unit, onClipboard: () -> Unit, onIsland: () -> Unit, onFloating: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+    val brandColor = when (theme) {
+        "cyber" -> Color(0xFFF2A0FF)
+        "sakura" -> Color(0xFFFFDBEB)
+        "synthwave" -> Color(0xFFFF77C9)
+        "arcade" -> Color(0xFFFFD6F2)
+        else -> Color.White
+    }
+    Row(Modifier.fillMaxWidth().heightIn(min = 68.dp), verticalAlignment = Alignment.CenterVertically) {
         Box {
             Box(Modifier.size(48.dp).clip(CircleShape).background(Color(0x99112236))
                 .border(1.dp, Color(0x88D9F4FF), CircleShape)
@@ -65,14 +72,24 @@ fun ReferenceHeader(isFa: Boolean, onSettings: () -> Unit, onStudio: () -> Unit,
             }
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            Text(if (isFa) "پرسی" else "Purrsi", color = Color.White, fontSize = 28.sp,
-                fontFamily = if (isFa) FontFamily.Default else FontFamily.Cursive, fontWeight = FontWeight.Bold, maxLines = 1)
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("Purrsi", color = brandColor, fontSize = 38.sp,
+                    fontFamily = FontFamily.Cursive, fontWeight = FontWeight.Bold, maxLines = 1,
+                    style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(
+                        color = brandColor.copy(alpha = .75f), blurRadius = if (theme == "cyber" || theme == "synthwave") 16f else 4f)))
+                if (theme == "sakura") Text("✿  SAKURA NIGHT  ✿", color = brandColor, fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold, maxLines = 1)
+                if (theme == "synthwave") Text(if (isFa) "همراه مجازی تو" else "your virtual companion",
+                    color = Color.White, fontSize = 9.sp, maxLines = 1)
+            }
         }
         Box(Modifier.size(48.dp).clip(CircleShape).background(Color(0x99112236))
             .border(1.dp, Color(0x88D9F4FF), CircleShape)
             .semantics { contentDescription = if (isFa) "تنظیمات" else "Settings" }
             .clickable(role = Role.Button, onClick = onSettings), contentAlignment = Alignment.Center) {
             DexIconSettings(size = 20.dp, tint = Color.White)
+            if (!hasKey) Box(Modifier.align(Alignment.TopEnd).size(9.dp).clip(CircleShape).background(Color(0xFFFF698C))
+                .semantics { contentDescription = if (isFa) "کلید گفتگو تنظیم نشده؛ تنظیمات را باز کنید" else "Chat key not configured; open settings" })
         }
     }
 }

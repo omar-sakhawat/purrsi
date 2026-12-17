@@ -991,7 +991,7 @@ private fun PurrsiFlagshipApp(
                     }
                     if (BuildConfig.DEX_QA_ENABLED && mainTab == 0) {
                         com.purrsi.diag.scene3d.ReferenceHeader(
-                            isFa = isFa,
+                            theme = activeSkin.id, isFa = isFa, hasKey = hasAnyKey,
                             onSettings = { showSettingsSheet = true },
                             onStudio = { showStudioSheet = true },
                             onSearch = { showSpotlight = true },
@@ -1053,7 +1053,7 @@ private fun PurrsiFlagshipApp(
                 // sentence three times, a third of the top of every screen). Now: the full card only on Home —
                 // where a new user actually lands — and a single dismissible line everywhere else. Dismissing the
                 // line never hides the card, so the instruction is always one tap from the home screen.
-                if (!hasAnyKey) {
+                if (!hasAnyKey && !(BuildConfig.DEX_QA_ENABLED && mainTab == 0)) {
                     // The QA Ocean study needs room for its hero even before an API key is set.
                     // Keep the setup notice and its real Settings action, but use the compact form.
                     val expanded = mainTab == 0 && !BuildConfig.DEX_QA_ENABLED
