@@ -77,7 +77,7 @@ fun ReferenceHeader(theme: String, isFa: Boolean, hasKey: Boolean, onSettings: (
                     fontFamily = FontFamily.Cursive, fontWeight = FontWeight.Bold, maxLines = 1,
                     style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(
                         color = brandColor.copy(alpha = .75f), blurRadius = if (theme == "cyber" || theme == "synthwave") 16f else 4f)))
-                if (theme == "sakura") Text("✿  SAKURA NIGHT  ✿", color = brandColor, fontSize = 9.sp,
+                if (theme == "sakura") Text("SAKURA NIGHT", color = brandColor, fontSize = 9.sp,
                     fontWeight = FontWeight.Bold, maxLines = 1)
                 if (theme == "synthwave") Text(if (isFa) "همراه مجازی تو" else "your virtual companion",
                     color = Color.White, fontSize = 9.sp, maxLines = 1)
