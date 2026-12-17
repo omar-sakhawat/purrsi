@@ -24,7 +24,7 @@ for PROBE in static direct; do
   timeout 30s adb pull /sdcard/scene3d-control.png "$OUT/control-$PROBE.png"
   timeout 20s adb logcat -d > "$OUT/logcat-control-$PROBE.txt" || true
 done
-for WORLD in ocean sakura synthwave cyber arcade holo ember gold noir glass nothing brutal matrix; do
+for WORLD in ocean sakura synthwave cyber arcade holo ember gold noir glass nothing brutal matrix riggedcat; do
   echo "Capturing $WORLD"
   timeout 20s adb shell am force-stop app.purrsi
   timeout 60s adb shell am start -W -n app.purrsi/com.purrsi.diag.scene3d.SceneProbeActivity --es world "$WORLD" > "$OUT/launch-$WORLD.txt"
@@ -36,7 +36,7 @@ for WORLD in ocean sakura synthwave cyber arcade holo ember gold noir glass noth
   python3 tools/check_scene3d_capture.py "$OUT/$WORLD.png" || true
 done
 failed=0
-for WORLD in ocean sakura synthwave cyber arcade holo ember gold noir glass nothing brutal matrix; do
+for WORLD in ocean sakura synthwave cyber arcade holo ember gold noir glass nothing brutal matrix riggedcat; do
   python3 tools/check_scene3d_capture.py "$OUT/$WORLD.png" || failed=1
 done
 exit "$failed"
