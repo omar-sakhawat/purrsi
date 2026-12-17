@@ -79,6 +79,10 @@ private class AnimatedCatView(context: Context, world: String) : SurfaceView(con
     init {
         Log.i("Purrsi3D", "Initializing animated cat viewer")
         Utils.init()
+        // Experimental QA rendering: put the separate SurfaceView above the opaque
+        // Compose window, which may otherwise cover the 3D output on some devices.
+        // This needs a compositing/touch review before any production rollout.
+        setZOrderOnTop(true)
         viewer = ModelViewer(this)
         // Ensure the viewer actually clears its output surface; without a clear color an
         // opaque TextureView can expose the window background instead of the 3D frame.
@@ -88,6 +92,7 @@ private class AnimatedCatView(context: Context, world: String) : SurfaceView(con
         }
         val bytes = context.assets.open("scene3d/${world}_world.glb").use { it.readBytes() }
         viewer.loadModelGlb(ByteBuffer.wrap(bytes))
+        checkNotNull(viewer.asset) { "Cannot parse scene3d/${world}_world.glb" }
         viewer.transformToUnitCube()
         Log.i("Purrsi3D", "Cat model loaded: asset=${viewer.asset != null}, clips=${viewer.animator?.animationCount ?: 0}")
     }

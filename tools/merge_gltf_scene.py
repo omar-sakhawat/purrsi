@@ -77,8 +77,22 @@ def add_static_prop(dest, binary, path, name, translation, scale):
             if 'material' in prim:
                 prim['material'] += offsets['materials']
         dest['meshes'].append(x)
-    for node in src.get('nodes', []):
+    roots = src['scenes'][src.get('scene', 0)]['nodes']
+    # Some source GLBs contain an unused parent that also points at a scene root.
+    # Preserve only child edges reachable from that scene; otherwise wrapping the
+    # declared root would give it two parents and Filament rejects the entire GLB.
+    reachable = set()
+    pending = list(roots)
+    while pending:
+        idx = pending.pop()
+        if idx in reachable:
+            continue
+        reachable.add(idx)
+        pending.extend(src['nodes'][idx].get('children', []))
+    for node_index, node in enumerate(src.get('nodes', [])):
         x=copy.deepcopy(node)
+        if node_index not in reachable:
+            x.pop('children', None)
         if 'mesh' in x:
             x['mesh'] += offsets['meshes']
         if 'children' in x:
