@@ -204,7 +204,7 @@ jobs:
         run: python3 -m pip install Pillow
       - name: Capture 3D QA prototype on emulator
         if: matrix.suite == 'scene3d'
-        timeout-minutes: 12
+        timeout-minutes: 20
         uses: reactivecircus/android-emulator-runner@v2
         env:
           QA_OUT: qa_out_api${{ matrix.api }}_scene3d

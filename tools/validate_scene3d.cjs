@@ -43,15 +43,17 @@ const animations = ['idle', 'walk', 'sit', 'sleep', 'wave', 'meow', 'dance'];
     failed = true;
     console.error(`rigged cat: ${error.message}`);
   }
-  try {
-    const file = 'app/src/qa/assets/scene3d/sakura_rigged_world.glb';
-    const bytes = fs.readFileSync(file);
-    const result = await validator.validateBytes(new Uint8Array(bytes), { uri: file, maxIssues: 50 });
-    const json = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString('utf8'));
-    const names = new Set((json.animations || []).map(animation => animation.name));
-    const external = (json.buffers || []).some(buffer => buffer.uri) || (json.images || []).some(image => image.uri);
-    console.log(`sakura rigged: errors=${result.issues.numErrors}, warnings=${result.issues.numWarnings}, external=${external}`);
-    if (result.issues.numErrors || external || !json.skins?.length || !names.has('idle')) failed = true;
-  } catch (error) { failed = true; console.error(`sakura rigged: ${error.message}`); }
+  for (const world of worlds) {
+    try {
+      const file = `app/src/qa/assets/scene3d/${world}_rigged_world.glb`;
+      const bytes = fs.readFileSync(file);
+      const result = await validator.validateBytes(new Uint8Array(bytes), { uri: file, maxIssues: 50 });
+      const json = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString('utf8'));
+      const names = new Set((json.animations || []).map(animation => animation.name));
+      const external = (json.buffers || []).some(buffer => buffer.uri) || (json.images || []).some(image => image.uri);
+      console.log(`${world} rigged: errors=${result.issues.numErrors}, warnings=${result.issues.numWarnings}, external=${external}`);
+      if (result.issues.numErrors || external || !json.skins?.length || !names.has('idle')) failed = true;
+    } catch (error) { failed = true; console.error(`${world} rigged: ${error.message}`); }
+  }
   if (failed) process.exitCode = 1;
 })();

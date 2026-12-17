@@ -7,16 +7,28 @@ Purrsi. The cat and its animations retain the provenance in scene3d/README.md.
 import json
 import math
 import struct
+import sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-source = root / 'app/src/qa/assets/scene3d/cat_animated.glb'
-target = root / 'app/src/qa/assets/scene3d/ocean_world.glb'
+rigged = '--rigged' in sys.argv[1:]
+source = root / ('app/src/qa/assets/scene3d/riggedcat_world.glb' if rigged else 'app/src/qa/assets/scene3d/cat_animated.glb')
+target = root / ('app/src/qa/assets/scene3d/ocean' + ('_rigged' if rigged else '') + '_world.glb')
 b = source.read_bytes()
 assert b[:4] == b'glTF' and struct.unpack_from('<I', b, 4)[0] == 2
 json_size, json_kind = struct.unpack_from('<II', b, 12)
 assert json_kind == 0x4e4f534a
 model = json.loads(b[20:20 + json_size])
+if rigged:
+    scene = model['scenes'][model.get('scene', 0)]
+    mesh_roots = [n for n in scene['nodes'] if 'skin' in model['nodes'][n]]
+    skeleton_roots = [n for n in scene['nodes'] if n not in mesh_roots]
+    if not mesh_roots or not skeleton_roots:
+        raise ValueError('Expected separate skinned mesh and skeleton roots')
+    model['nodes'].append({'name': 'QA rigged cat skeleton placement', 'scale': [2.5, 2.5, 2.5], 'children': skeleton_roots})
+    scene['nodes'] = mesh_roots + [len(model['nodes']) - 1]
+    if 'KHR_materials_unlit' not in model.setdefault('extensionsUsed', []):
+        model['extensionsUsed'].append('KHR_materials_unlit')
 offset = 20 + json_size
 bin_size, bin_kind = struct.unpack_from('<II', b, offset)
 assert bin_kind == 0x004e4942

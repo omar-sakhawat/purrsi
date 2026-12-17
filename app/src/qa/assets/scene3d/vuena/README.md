@@ -10,3 +10,5 @@
 Run 50014930249: removing textures avoided the previous blit error but skinned rendering still crashed on the emulator because the OpenGL driver exposes 256 vertex uniform vectors. The QA-only candidate now experiments with Vulkan instead; this is not a device capability or fallback strategy.
 
 Run 50018357073 captured a vertex-colored version via Vulkan without a Purrsi crash; that image was excessively dark and lost texture detail. The current probe restores the source textures and changes the key-light direction; these changes need fresh visual verification.
+
+Run 50026495071 captured the textured rigged cat inside Sakura's simple QA environment on the emulator. The generators now create rigged variants for all 13 themes, but those additions require individual visual and runtime verification. They are not wired into the production UI and are not final designs. The standalone `walk` capture check in run 50023382528 detected frame changes; this does not assess naturalness or real-device performance.

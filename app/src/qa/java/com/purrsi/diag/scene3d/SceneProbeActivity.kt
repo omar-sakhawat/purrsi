@@ -19,7 +19,7 @@ class SceneProbeActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val world = intent.getStringExtra("world")?.takeIf { it in setOf("ocean", "sakura", "synthwave", "cyber", "arcade", "holo", "ember", "gold", "noir", "glass", "nothing", "brutal", "matrix", "riggedcat", "sakura_rigged") } ?: "ocean"
+        val world = intent.getStringExtra("world")?.takeIf { it in setOf("ocean", "sakura", "synthwave", "cyber", "arcade", "holo", "ember", "gold", "noir", "glass", "nothing", "brutal", "matrix", "riggedcat", "sakura_rigged", "ocean_rigged", "synthwave_rigged", "cyber_rigged", "arcade_rigged", "holo_rigged", "ember_rigged", "gold_rigged", "noir_rigged", "glass_rigged", "nothing_rigged", "brutal_rigged", "matrix_rigged") } ?: "ocean"
         when (intent.getStringExtra("probe")) {
             // Controls isolate graphics/emulator issues from Compose interop.
             "static" -> {
