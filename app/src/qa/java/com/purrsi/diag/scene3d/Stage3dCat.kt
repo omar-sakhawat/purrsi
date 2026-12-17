@@ -68,7 +68,7 @@ fun Stage3dCat(animate: Boolean, sleeping: Boolean, touchTicket: Int, world: Str
 }
 
 /** The viewer destroys its native resources when this SurfaceView detaches. */
-private class AnimatedCatView(context: Context, world: String) : SurfaceView(context), Choreographer.FrameCallback {
+internal class AnimatedCatView(context: Context, world: String) : SurfaceView(context), Choreographer.FrameCallback {
     private val viewer: ModelViewer
     private val uiHelper = UiHelper(UiHelper.ContextErrorPolicy.DONT_CHECK)
     private val clock = Choreographer.getInstance()

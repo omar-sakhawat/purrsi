@@ -13,6 +13,17 @@ trap collect_diagnostics EXIT
 timeout 180s adb install -r "${QA_APK:?QA_APK required}"
 timeout 20s adb shell wm size 540x1200
 timeout 20s adb logcat -c
+# Isolated renderer controls: the static OpenGL reference and direct Filament view
+# distinguish an emulator graphics problem from the Compose embedding path.
+for PROBE in static direct; do
+  echo "Capturing control: $PROBE"
+  timeout 20s adb shell am force-stop app.purrsi
+  timeout 60s adb shell am start -W -n app.purrsi/com.purrsi.diag.scene3d.SceneProbeActivity --es world ocean --es probe "$PROBE" > "$OUT/launch-control-$PROBE.txt"
+  sleep 10
+  timeout 30s adb shell screencap -p /sdcard/scene3d-control.png
+  timeout 30s adb pull /sdcard/scene3d-control.png "$OUT/control-$PROBE.png"
+  timeout 20s adb logcat -d > "$OUT/logcat-control-$PROBE.txt" || true
+done
 for WORLD in ocean sakura synthwave cyber arcade holo ember gold; do
   echo "Capturing $WORLD"
   timeout 20s adb shell am force-stop app.purrsi

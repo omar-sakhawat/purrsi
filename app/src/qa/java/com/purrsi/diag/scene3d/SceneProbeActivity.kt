@@ -14,10 +14,40 @@ import javax.microedition.khronos.opengles.GL10
 
 /** QA-only preview of the same animated cat component used by the Ocean home stage. */
 class SceneProbeActivity : ComponentActivity() {
+    private var directView: AnimatedCatView? = null
+    private var staticView: GLSurfaceView? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val world = intent.getStringExtra("world")?.takeIf { it in setOf("ocean", "sakura", "synthwave", "cyber", "arcade", "holo", "ember", "gold") } ?: "ocean"
-        setContent { Stage3dCat(animate = true, sleeping = false, touchTicket = 0, world = world) }
+        when (intent.getStringExtra("probe")) {
+            // Controls isolate graphics/emulator issues from Compose interop.
+            "static" -> {
+                val mesh = assets.open("scene3d/cat_mesh.bin").use { it.readBytes() }
+                staticView = GLSurfaceView(this).apply {
+                    setEGLContextClientVersion(2)
+                    setRenderer(ProbeRenderer(mesh))
+                }
+                setContentView(staticView)
+            }
+            "direct" -> {
+                directView = AnimatedCatView(this, world)
+                setContentView(directView)
+            }
+            else -> setContent { Stage3dCat(animate = true, sleeping = false, touchTicket = 0, world = world) }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        staticView?.onResume()
+        directView?.resumeRendering()
+    }
+
+    override fun onPause() {
+        directView?.pauseRendering()
+        staticView?.onPause()
+        super.onPause()
     }
 }
 
