@@ -518,7 +518,13 @@ object DexSkinState {
 
     fun shouldCalm(idleMs: Long, busy: Boolean): Boolean = !busy && idleMs >= CALM_AFTER_MS
 
-    val palette: DexPalette get() = skin.palette
+    private var activeAccent: ThemeAccentChoice by mutableStateOf(ThemeAccentChoice.DEFAULT)
+    val palette: DexPalette get() = paletteWithAccent(skin.palette, activeAccent)
+
+    fun setAccent(context: Context, choice: ThemeAccentChoice) {
+        ThemeAccentStore.set(context, skin, choice)
+        activeAccent = choice
+    }
     val island: IslandSkinSpec get() = IslandSkin.resolve(islandSkin, skin)
 
     private var loaded = false
@@ -543,6 +549,7 @@ object DexSkinState {
                 (all[com.purrsi.data.PurrsiPreferences.KEY_ISLAND_SKIN] as? String) ?: "match"
             )
             userEffects = (all[com.purrsi.data.PurrsiPreferences.KEY_SKIN_EFFECTS] as? Boolean) ?: true
+            activeAccent = ThemeAccentStore.get(context, skin)
             loaded = true
         }
     }
@@ -553,6 +560,7 @@ object DexSkinState {
 
     fun apply(context: Context, next: DexSkin) {
         skin = next
+        activeAccent = ThemeAccentStore.get(context, next)
         PurrsiPreferences.setAppSkinId(context, next.id)
     }
 

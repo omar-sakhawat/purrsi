@@ -80,6 +80,12 @@ private class AnimatedCatView(context: Context) : TextureView(context), Choreogr
         Log.i("Purrsi3D", "Initializing animated cat viewer")
         Utils.init()
         viewer = ModelViewer(this)
+        // Ensure the viewer actually clears its output surface; without a clear color an
+        // opaque TextureView can expose the window background instead of the 3D frame.
+        viewer.renderer.clearOptions = viewer.renderer.clearOptions.apply {
+            clear = true
+            clearColor = floatArrayOf(0.015f, 0.08f, 0.12f, 1f)
+        }
         val bytes = context.assets.open("scene3d/cat_animated.glb").use { it.readBytes() }
         viewer.loadModelGlb(ByteBuffer.wrap(bytes))
         viewer.transformToUnitCube()

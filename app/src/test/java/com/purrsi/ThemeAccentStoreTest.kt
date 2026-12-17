@@ -5,6 +5,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.purrsi.ui.skin.DexSkin
 import com.purrsi.ui.skin.ThemeAccentChoice
 import com.purrsi.ui.skin.ThemeAccentStore
+import com.purrsi.ui.skin.paletteWithAccent
+import com.purrsi.ui.skin.DexContrast
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,6 +29,20 @@ class ThemeAccentStoreTest {
         } finally {
             ThemeAccentStore.set(c, DexSkin.OCEAN, ThemeAccentChoice.DEFAULT)
             ThemeAccentStore.set(c, DexSkin.SAKURA, ThemeAccentChoice.DEFAULT)
+        }
+    }
+
+    @Test fun selectedHighlightNeverChangesTextOrPrimaryFill() {
+        for (skin in DexSkin.entries) for (choice in ThemeAccentChoice.entries) {
+            val base = skin.palette
+            val result = paletteWithAccent(base, choice)
+            assertEquals(base.text, result.text)
+            assertEquals(base.primary, result.primary)
+            if (choice != ThemeAccentChoice.DEFAULT) {
+                for (bg in listOf(base.bg, base.surface, base.card)) {
+                    org.junit.Assert.assertTrue("${skin.id}/${choice.id}", DexContrast.ratio(result.accent, bg) >= 4.5)
+                }
+            }
         }
     }
 

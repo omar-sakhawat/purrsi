@@ -205,7 +205,7 @@ fun DexSkinPickerSheet(isFa: Boolean, scrollState: androidx.compose.foundation.S
     )
 }
 
-/** First step: per-theme colors persist independently; full theme and 3D tint wiring is still pending. */
+/** Independent color selection; shared highlight tokens change, 3D materials remain separate work. */
 @Composable
 private fun ThemeAccentSection(skin: DexSkin, isFa: Boolean) {
     val context = LocalContext.current
@@ -214,8 +214,8 @@ private fun ThemeAccentSection(skin: DexSkin, isFa: Boolean) {
     SectionTitle(if (isFa) "رنگ اختصاصی تم" else "THEME COLOR", p)
     Spacer(Modifier.height(4.dp))
     Text(
-        if (isFa) "رنگ هر تم جدا ذخیره می‌شود؛ فعلاً فقط در همین بخش پیش‌نمایش دارد."
-        else "Saved separately per theme; currently previewed in this section only.",
+        if (isFa) "رنگ هر تم جدا ذخیره می‌شود و بخش‌هایی از رابط را تغییر می‌دهد."
+        else "Saved per theme and applied to shared interface highlights.",
         color = p.muted, fontSize = 11.sp
     )
     Spacer(Modifier.height(10.dp))
@@ -230,7 +230,7 @@ private fun ThemeAccentSection(skin: DexSkin, isFa: Boolean) {
                         .background(p.surface)
                         .border(if (active) 2.dp else 1.dp, if (active) p.text else p.border, RoundedCornerShape(12.dp))
                         .selectable(selected = active, role = Role.RadioButton) {
-                            ThemeAccentStore.set(context, skin, choice)
+                            DexSkinState.setAccent(context, choice)
                             selected = choice
                         }.padding(horizontal = 8.dp, vertical = 10.dp)
                 ) {

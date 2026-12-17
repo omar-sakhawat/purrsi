@@ -33,3 +33,12 @@ object ThemeAccentStore {
         editor.apply()
     }
 }
+
+/** Only change shared highlight tokens, never button fill or body text. */
+fun paletteWithAccent(base: DexPalette, choice: ThemeAccentChoice): DexPalette {
+    val candidate = choice.color ?: return base
+    // Shared bright accents are also used by text in parts of the app. Fall back to the
+    // theme's text when the selected colour would be unreadable on a common surface.
+    val safe = if (listOf(base.bg, base.surface, base.card).all { DexContrast.ratio(candidate, it) >= 4.5 }) candidate else base.text
+    return base.copy(primaryBright = safe, accent = safe)
+}
