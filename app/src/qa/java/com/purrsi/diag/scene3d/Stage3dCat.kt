@@ -77,6 +77,7 @@ internal class AnimatedCatView(context: Context, world: String) : SurfaceView(co
     private var clipName = "idle"
     private var startedAt = System.nanoTime()
     private var firstFrameLogged = false
+    private var readyFrames = 0
 
     init {
         Log.i("Purrsi3D", "Initializing animated cat viewer")
@@ -86,6 +87,10 @@ internal class AnimatedCatView(context: Context, world: String) : SurfaceView(co
         // This needs a compositing/touch review before any production rollout.
         setZOrderOnTop(true)
         viewer = ModelViewer(this, uiHelper = uiHelper)
+        // Limit costly effects in the experimental QA renderer, especially on
+        // software-backed emulators; this is not the final quality policy.
+        viewer.view.isPostProcessingEnabled = false
+        viewer.view.setShadowingEnabled(false)
         // Ensure the viewer actually clears its output surface; without a clear color an
         // opaque TextureView can expose the window background instead of the 3D frame.
         viewer.renderer.clearOptions = viewer.renderer.clearOptions.apply {
@@ -128,12 +133,17 @@ internal class AnimatedCatView(context: Context, world: String) : SurfaceView(co
                 updateBoneMatrices()
             }
         }
-        viewer.render(frameTimeNanos)
+        if (uiHelper.isReadyToRender) {
+            if (readyFrames == 0) Log.i("Purrsi3D", "First ready frame starting")
+            viewer.render(frameTimeNanos)
+            readyFrames++
+            if (readyFrames == 1 || readyFrames == 20) Log.i("Purrsi3D", "Ready frame completed: $readyFrames")
+        }
         if (!firstFrameLogged) {
             firstFrameLogged = true
             Log.i("Purrsi3D", "First render invoked: width=$width height=$height, attached=$isAttachedToWindow, progress=${viewer.progress}, surfaceReady=${uiHelper.isReadyToRender}")
         }
         // Loading is asynchronous: render until assets are populated even if motion is disabled.
-        if (moving || viewer.progress < 1f) clock.postFrameCallback(this)
+        if (moving || viewer.progress < 1f || !uiHelper.isReadyToRender) clock.postFrameCallbackDelayed(this, 50)
     }
 }
