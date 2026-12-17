@@ -89,6 +89,9 @@ done
 if [[ " ${WORLDS[*]} " == *" blinkcat "* ]]; then
   # Also capture the actual app home, not just the isolated animation probe.
   # An untouched fresh install maps the legacy classic default to Ocean.
+  # 540x1200 at the Pixel 6 default density is only ~206dp wide, which is not a
+  # representative phone layout. 240dpi makes the screenshot 360x800dp.
+  timeout 20s adb shell wm density 240
   timeout 20s adb shell am force-stop app.purrsi
   timeout 60s adb shell am start -W -n app.purrsi/com.purrsi.MainActivity > "$OUT/launch-home.txt"
   sleep 20

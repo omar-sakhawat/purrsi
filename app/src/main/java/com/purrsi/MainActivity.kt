@@ -1031,7 +1031,9 @@ private fun PurrsiFlagshipApp(
                 // where a new user actually lands — and a single dismissible line everywhere else. Dismissing the
                 // line never hides the card, so the instruction is always one tap from the home screen.
                 if (!hasAnyKey) {
-                    val expanded = mainTab == 0
+                    // The QA Ocean study needs room for its hero even before an API key is set.
+                    // Keep the setup notice and its real Settings action, but use the compact form.
+                    val expanded = mainTab == 0 && !(BuildConfig.DEX_QA_ENABLED && activeSkin == com.purrsi.ui.skin.DexSkin.OCEAN)
                     Spacer(modifier = Modifier.height(if (expanded) 10.dp else 6.dp))
                     if (expanded) {
                         Row(
