@@ -31,10 +31,22 @@ for WORLD in riggedcat ocean sakura synthwave cyber arcade holo ember gold noir 
   timeout 60s adb shell am start -W -n app.purrsi/com.purrsi.diag.scene3d.SceneProbeActivity --es world "$WORLD" > "$OUT/launch-$WORLD.txt"
   grep -q 'Status: ok' "$OUT/launch-$WORLD.txt"
   sleep 20
+  timeout 20s adb shell dumpsys window > "$OUT/window-$WORLD.txt"
+  # On overloaded Google API emulators, the unrelated Pixel Launcher can ANR
+  # behind the app, then pop a system dialog over the probe. Dismiss ONLY that
+  # specific launcher dialog, never an app.purrsi crash/ANR.
+  if grep -E 'mCurrentFocus=.*Application Not Responding: com[.]google[.]android[.]apps[.]nexuslauncher' "$OUT/window-$WORLD.txt"; then
+    timeout 30s adb shell uiautomator dump /sdcard/purrsi-window.xml >/dev/null
+    timeout 20s adb pull /sdcard/purrsi-window.xml "$OUT/launcher-anr-$WORLD.xml" >/dev/null
+    coords=$(python3 tools/find_launcher_anr_close.py "$OUT/launcher-anr-$WORLD.xml")
+    echo "Dismissing verified Pixel Launcher ANR at $coords"
+    timeout 20s adb shell input tap $coords
+    sleep 3
+    timeout 20s adb shell dumpsys window > "$OUT/window-$WORLD.txt"
+  fi
   timeout 30s adb shell screencap -p /sdcard/scene3d.png
   timeout 30s adb pull /sdcard/scene3d.png "$OUT/$WORLD.png"
   timeout 20s adb logcat -d > "$OUT/logcat-$WORLD.txt" || true
-  timeout 20s adb shell dumpsys window > "$OUT/window-$WORLD.txt"
   # A launcher, crash or ANR dialog can be nonblank. Require the actual probe
   # window to have focus and reject explicit crashes as well as blank frames.
   if ! grep -E 'mCurrentFocus=.*app[.]purrsi/com[.]purrsi[.]diag[.]scene3d[.]SceneProbeActivity' "$OUT/window-$WORLD.txt"; then
