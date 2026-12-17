@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Generate simplified Sakura and Synthwave QA worlds around the animated cat."""
+import json
+import math
+import struct
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+source = root / 'app/src/qa/assets/scene3d/cat_animated.glb'
+import sys
+world = sys.argv[1]
+assert world in ('sakura', 'synthwave')
+target = root / ('app/src/qa/assets/scene3d/' + world + '_world.glb')
+b = source.read_bytes()
+assert b[:4] == b'glTF' and struct.unpack_from('<I', b, 4)[0] == 2
+json_size, json_kind = struct.unpack_from('<II', b, 12)
+assert json_kind == 0x4e4f534a
+model = json.loads(b[20:20 + json_size])
+offset = 20 + json_size
+bin_size, bin_kind = struct.unpack_from('<II', b, offset)
+assert bin_kind == 0x004e4942
+binary = bytearray(b[offset + 8:offset + 8 + bin_size])
+
+
+def material(name, rgba):
+    mats = model.setdefault('materials', [])
+    mats.append({'name': name, 'doubleSided': True, 'pbrMetallicRoughness': {'baseColorFactor': rgba,
+        'metallicFactor': 0, 'roughnessFactor': 1}, 'extensions': {'KHR_materials_unlit': {}}})
+    return len(mats) - 1
+
+
+def add_mesh(name, triangles, mat):
+    while len(binary) % 4:
+        binary.append(0)
+    start = len(binary)
+    flat = [coord for vertex in triangles for coord in vertex]
+    binary.extend(struct.pack('<%sf' % len(flat), *flat))
+    view = len(model['bufferViews'])
+    model['bufferViews'].append({'buffer': 0, 'byteOffset': start, 'byteLength': len(flat) * 4, 'target': 34962})
+    accessor = len(model['accessors'])
+    model['accessors'].append({'bufferView': view, 'componentType': 5126, 'count': len(triangles), 'type': 'VEC3',
+        'min': [min(v[i] for v in triangles) for i in range(3)],
+        'max': [max(v[i] for v in triangles) for i in range(3)]})
+    mesh = len(model['meshes'])
+    model['meshes'].append({'name': name, 'primitives': [{'attributes': {'POSITION': accessor}, 'material': mat}]})
+    node = len(model['nodes'])
+    model['nodes'].append({'name': name, 'mesh': mesh})
+    model['scenes'][model.get('scene', 0)]['nodes'].append(node)
+
+
+def cone(cx, cy, cz, radius, height, sides=9, top_radius=0):
+    triangles = []
+    for i in range(sides):
+        a, b = 2 * math.pi * i / sides, 2 * math.pi * (i + 1) / sides
+        p = (cx + radius * math.cos(a), cy, cz + radius * math.sin(a))
+        q = (cx + radius * math.cos(b), cy, cz + radius * math.sin(b))
+        r = (cx + top_radius * math.cos(a), cy + height, cz + top_radius * math.sin(a))
+        s = (cx + top_radius * math.cos(b), cy + height, cz + top_radius * math.sin(b))
+        triangles += [p, q, s, p, s, r, (cx, cy, cz), q, p]
+    return triangles
+
+
+def octa(cx, cy, cz, x, y, z):
+    t, b = (cx, cy+y, cz), (cx, cy-y, cz)
+    ring = [(cx+x, cy, cz), (cx, cy, cz+z), (cx-x, cy, cz), (cx, cy, cz-z)]
+    out = []
+    for i in range(4):
+        p, q = ring[i], ring[(i+1) % 4]
+        out += [t, p, q, b, q, p]
+    return out
+
+
+from merge_gltf_scene import add_static_prop
+props = root / 'app/src/qa/assets/scene3d/kenney-nature'
+if world == 'sakura':
+    ground = material('Sakura / garden stone', [0.22, 0.13, 0.27, 1])
+    bark = material('Sakura / bark', [0.25, 0.12, 0.16, 1])
+    bloom = material('Sakura / blossom', [0.95, 0.43, 0.63, 1])
+    lantern = material('Sakura / lantern glow', [1.0, 0.72, 0.32, 1])
+    add_mesh('Sakura garden floor', cone(0, -0.22, 0, 2.05, .16, 24, 1.95), ground)
+    trunks=[]; flowers=[]; lamps=[]
+    for x,z in [(-1.36,-.70),(1.38,-.77)]:
+        trunks += cone(x,-.06,z,.15,1.45,8,.10)
+        flowers += octa(x,1.45,z,.63,.42,.5)
+        flowers += octa(x-.32,1.35,z-.03,.31,.23,.28)
+        flowers += octa(x+.29,1.35,z+.05,.34,.24,.27)
+    for x in [-1.12,1.12]:
+        lamps += cone(x,-.04,.22,.055,.38,6,.055)
+        lamps += octa(x,.48,.22,.12,.16,.12)
+    add_mesh('Sakura trees', trunks, bark)
+    add_mesh('Sakura blossoms', flowers, bloom)
+    add_mesh('Sakura lanterns', lamps, lantern)
+    add_static_prop(model, binary, props/'flower_purpleA.glb', 'Kenney garden flower', (-.95,0,.45), .38)
+    add_static_prop(model, binary, props/'rock_smallFlatA.glb', 'Kenney garden rock', (.95,0,.25), .36)
+else:
+    floor = material('Synthwave / midnight ground', [.10,.035,.20,1])
+    neon = material('Synthwave / neon magenta', [1,.08,.56,1])
+    sun = material('Synthwave / sunset orange', [1,.43,.18,1])
+    aqua = material('Synthwave / cyan grid', [.06,.8,.94,1])
+    add_mesh('Synthwave platform', cone(0,-.22,0,2.05,.16,24,1.95), floor)
+    add_mesh('Synthwave sun', octa(0,1.25,-1.3,.68,.68,.045), sun)
+    towers=[]
+    for x,z,h in [(-1.7,-.8,1.1),(-1.4,-1.0,1.55),(1.45,-.9,1.28),(1.75,-.7,.9)]:
+        towers += cone(x,-.06,z,.18,h,4,.18)
+    add_mesh('Synthwave skyline',towers,neon)
+    grid=[]
+    for x in [-1.5,-1,-.5,0,.5,1,1.5]:
+        grid += cone(x,-.04,.3,.02,.015,4,.02)
+    for x,z in [(-1.45,-.45),(1.45,-.45)]:
+        grid += cone(x,-.04,z,.035,.8,6,.02)
+    add_mesh('Synthwave neon markers',grid,aqua)
+    add_static_prop(model, binary, props/'tree_palm.glb', 'Kenney synthwave palm left', (-1.7,0,-.8), .6)
+    add_static_prop(model, binary, props/'tree_palm.glb', 'Kenney synthwave palm right', (1.7,0,-.8), .6)
+while len(binary)%4: binary.append(0)
+model['buffers'][0]['byteLength'] = len(binary)
+j = json.dumps(model, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)
+result = struct.pack('<4sII', b'glTF', 2, 12 + 8 + len(j) + 8 + len(binary))
+result += struct.pack('<II', len(j), 0x4e4f534a) + j + struct.pack('<II', len(binary), 0x004e4942) + binary
+target.write_bytes(result)
+print('Generated',target.relative_to(root),'bytes',len(result))

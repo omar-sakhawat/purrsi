@@ -28,3 +28,7 @@ Modified GLB SHA-256: 255328fa16c7d87193625be535a653a65a871bf5ec3f88d5441a74f647
 ## External environment assets
 
 Two CC0 rocks from Kenney Nature Kit 2.1 are merged into the Ocean QA scene, with placement and scale adjusted; original GLBs, license and hashes are in `kenney-nature/`. Palm, tree and flower are available for later environments but are not yet placed. The merging tool handles a restricted subset of static glTF and rejects unsupported features. Scene rendering and artistic quality remain unverified.
+
+## Additional theme-world prototypes
+
+`tools/make_theme_world.py` builds Sakura and Synthwave scene prototypes around the same animated cat, using original simple geometry plus CC0 Kenney props. Sakura includes blossoms and lanterns; Synthwave includes a sunset, skyline and palms. These QA scenes are unfinished, have not been visually verified, and do not represent final approved fidelity.

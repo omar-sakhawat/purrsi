@@ -539,12 +539,17 @@ internal fun SkinnedVoiceStage(
                     }
                 }
             ) {
-                if (com.purrsi.BuildConfig.DEX_QA_ENABLED && skin == com.purrsi.ui.skin.DexSkin.OCEAN) {
+                if (com.purrsi.BuildConfig.DEX_QA_ENABLED && skin in setOf(
+                    com.purrsi.ui.skin.DexSkin.OCEAN,
+                    com.purrsi.ui.skin.DexSkin.SAKURA,
+                    com.purrsi.ui.skin.DexSkin.SYNTHWAVE
+                )) {
                     // Real 3D work-in-progress, restricted to QA builds until lifecycle, performance,
                     // pet behaviour and visual quality are verified. Public builds keep the existing pet.
                     com.purrsi.diag.scene3d.Stage3dCat(
                         animate = com.purrsi.ui.skin.DexSkinState.animatedEffects &&
                             !com.purrsi.data.PurrsiPreferences.isReducedMotion(ctxForDay),
+                        world = skin.id,
                         sleeping = petPose == PurrsiPose.SLEEP,
                         touchTicket = petTicket
                     )

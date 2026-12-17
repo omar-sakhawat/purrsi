@@ -25,7 +25,7 @@ import kotlinx.coroutines.delay
 
 /** A real glTF animation on the experimental Ocean home stage, in QA builds only. */
 @Composable
-fun Stage3dCat(animate: Boolean, sleeping: Boolean, touchTicket: Int) {
+fun Stage3dCat(animate: Boolean, sleeping: Boolean, touchTicket: Int, world: String = "ocean") {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     var waving by remember { mutableStateOf(false) }
@@ -36,7 +36,7 @@ fun Stage3dCat(animate: Boolean, sleeping: Boolean, touchTicket: Int) {
             waving = false
         }
     }
-    val view = remember(context) { AnimatedCatView(context) }
+    val view = remember(context, world) { AnimatedCatView(context, world) }
     DisposableEffect(owner, view) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
@@ -67,7 +67,7 @@ fun Stage3dCat(animate: Boolean, sleeping: Boolean, touchTicket: Int) {
 }
 
 /** The viewer destroys its native resources when this TextureView detaches. */
-private class AnimatedCatView(context: Context) : TextureView(context), Choreographer.FrameCallback {
+private class AnimatedCatView(context: Context, world: String) : TextureView(context), Choreographer.FrameCallback {
     private val viewer: ModelViewer
     private val clock = Choreographer.getInstance()
     private var running = false
@@ -86,7 +86,7 @@ private class AnimatedCatView(context: Context) : TextureView(context), Choreogr
             clear = true
             clearColor = floatArrayOf(0.015f, 0.08f, 0.12f, 1f)
         }
-        val bytes = context.assets.open("scene3d/ocean_world.glb").use { it.readBytes() }
+        val bytes = context.assets.open("scene3d/${world}_world.glb").use { it.readBytes() }
         viewer.loadModelGlb(ByteBuffer.wrap(bytes))
         viewer.transformToUnitCube()
         Log.i("Purrsi3D", "Cat model loaded: asset=${viewer.asset != null}, clips=${viewer.animator?.animationCount ?: 0}")
