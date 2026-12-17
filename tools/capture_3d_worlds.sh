@@ -110,7 +110,7 @@ if [[ " ${WORLDS[*]} " == *" blinkcat "* ]]; then
   timeout 60s adb wait-for-device
   PREF=/data/data/app.purrsi/shared_prefs/purrsi_companion_prefs.xml
   OWNER=$(timeout 20s adb shell stat -c '%u:%g' /data/data/app.purrsi | tr -d '\r')
-  for THEME in cyber sakura arcade glass synthwave; do
+  for THEME in cyber sakura arcade glass synthwave noir nothing brutal holo matrix ember gold; do
     timeout 20s adb shell am force-stop app.purrsi
     timeout 20s adb pull "$PREF" "$OUT/qa-prefs.xml" >/dev/null
     python3 tools/set_qa_theme.py "$OUT/qa-prefs.xml" "$THEME"

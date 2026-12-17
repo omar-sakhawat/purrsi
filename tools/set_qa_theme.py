@@ -4,7 +4,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 path, theme = sys.argv[1:]
-if theme not in {'ocean', 'cyber', 'sakura', 'arcade', 'glass', 'synthwave'}:
+if theme not in {'ocean', 'cyber', 'sakura', 'arcade', 'glass', 'synthwave', 'noir', 'nothing', 'brutal', 'holo', 'matrix', 'ember', 'gold'}:
     raise SystemExit('unsupported reference-backed theme')
 tree = ET.parse(path)
 root = tree.getroot()

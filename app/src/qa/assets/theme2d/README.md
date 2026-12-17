@@ -8,3 +8,10 @@ cats are stills: blink animations have NOT been produced or tested for them.
 These are work in progress, not final visual matches or public release assets.
 Seven other app themes have no corresponding approved sample image; they still
 need separate art direction and implementation, not a recolour of these five.
+
+The remaining seven themes are experimental scene images containing the cat
+and background in one bitmap. They do not yet support a separate cat or blink.
+Sakura, Arcade and Glass now have experimental locally composited eye-closed
+frames. Cyber and Synthwave do not yet have blink frames. Motion quality and
+all thirteen real-device screens and controls require testing. These assets
+are not a claim of matching unprovided reference images for those seven themes.

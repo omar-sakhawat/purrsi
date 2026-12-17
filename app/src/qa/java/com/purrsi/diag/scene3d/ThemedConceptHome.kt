@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -34,7 +35,8 @@ fun ThemedConceptHome(theme: String, s: DexHomeState, a: DexHomeActions, sprite:
     val backdrop = remember(context, theme) {
         context.assets.open("theme2d/$theme.jpg").use { requireNotNull(BitmapFactory.decodeStream(it)).asImageBitmap() }
     }
-    val glass = theme == "glass"
+    val bakedScene = theme in setOf("noir", "nothing", "brutal", "holo", "matrix", "ember", "gold")
+    val glass = theme == "glass" || theme == "gold"
     val ink = if (glass) Color(0xFF292447) else Color.White
     val panel = if (glass) Color(0xDDE4E2FC) else Color(0xD40B1026)
     val accent = when (theme) {
@@ -42,6 +44,12 @@ fun ThemedConceptHome(theme: String, s: DexHomeState, a: DexHomeActions, sprite:
         "sakura" -> Color(0xFFFF98C2)
         "arcade" -> Color(0xFFFF8BC9)
         "glass" -> Color(0xFF8A79E6)
+        "noir", "gold" -> Color(0xFFCFAB57)
+        "nothing" -> Color(0xFFFF656D)
+        "brutal" -> Color(0xFFFFCA38)
+        "holo" -> Color(0xFF58DFFF)
+        "matrix" -> Color(0xFF38E88C)
+        "ember" -> Color(0xFFFF9A56)
         else -> Color(0xFFFF68BA)
     }
     BoxWithConstraints(Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)).background(panel)) {
@@ -62,9 +70,15 @@ fun ThemedConceptHome(theme: String, s: DexHomeState, a: DexHomeActions, sprite:
                     ink, panel, accent, Modifier.fillMaxWidth(0.6f).align(Alignment.Start), onPetCard)
             }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
-                sprite(minOf(maxWidth * 0.98f, maxHeight * 1.23f))
+                if (bakedScene) {
+                    Box(Modifier.graphicsLayer { alpha = 0f }) {
+                        sprite(minOf(maxWidth * 0.98f, maxHeight * 1.23f))
+                    }
+                } else {
+                    sprite(minOf(maxWidth * 0.98f, maxHeight * 1.23f))
+                }
             }
-            if (theme == "cyber" || theme == "synthwave") {
+            if (theme == "cyber" || theme == "synthwave" || bakedScene) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StudyCard(if (s.isFa) "حال پرسی" else "Mood", s.mood, ink, panel, accent, Modifier.weight(1f), onPetCard)
                     StudyCard(if (s.isFa) "انرژی" else "Energy", "${s.energy.coerceIn(0,100)}%", ink, panel, accent, Modifier.weight(1f), onPetCard)

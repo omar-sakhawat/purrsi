@@ -888,8 +888,7 @@ fun DexSkinHome(
     /** v1.8.0: tapping the day card opens the pet sheet (identity, shop, week, trips). */
     onOpenPetCard: () -> Unit = {}
 ) {
-    if (com.purrsi.BuildConfig.DEX_QA_ENABLED && skin in setOf(DexSkin.OCEAN, DexSkin.CYBER,
-            DexSkin.SAKURA, DexSkin.ARCADE, DexSkin.GLASS, DexSkin.SYNTHWAVE)) {
+    if (com.purrsi.BuildConfig.DEX_QA_ENABLED) {
         com.purrsi.diag.scene3d.ThemedConceptHome(skin.id, s, a, sprite, onOpenPetCard)
         return
     }

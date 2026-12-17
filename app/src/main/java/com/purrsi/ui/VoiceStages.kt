@@ -565,7 +565,7 @@ internal fun SkinnedVoiceStage(
                             com.purrsi.ui.skin.DexSkin.CYBER, com.purrsi.ui.skin.DexSkin.SAKURA,
                             com.purrsi.ui.skin.DexSkin.ARCADE, com.purrsi.ui.skin.DexSkin.GLASS,
                             com.purrsi.ui.skin.DexSkin.SYNTHWAVE -> "illustrated-${skin.id}"
-                            else -> skin.id
+                            else -> "scene-${skin.id}"
                         },
                         sleeping = petPose == PurrsiPose.SLEEP,
                         touchTicket = petTicket

@@ -1033,10 +1033,7 @@ private fun PurrsiFlagshipApp(
                 if (!hasAnyKey) {
                     // The QA Ocean study needs room for its hero even before an API key is set.
                     // Keep the setup notice and its real Settings action, but use the compact form.
-                    val expanded = mainTab == 0 && !(BuildConfig.DEX_QA_ENABLED && activeSkin in setOf(
-                        com.purrsi.ui.skin.DexSkin.OCEAN, com.purrsi.ui.skin.DexSkin.CYBER,
-                        com.purrsi.ui.skin.DexSkin.SAKURA, com.purrsi.ui.skin.DexSkin.ARCADE,
-                        com.purrsi.ui.skin.DexSkin.GLASS, com.purrsi.ui.skin.DexSkin.SYNTHWAVE))
+                    val expanded = mainTab == 0 && !BuildConfig.DEX_QA_ENABLED
                     Spacer(modifier = Modifier.height(if (expanded) 10.dp else 6.dp))
                     if (expanded) {
                         Row(

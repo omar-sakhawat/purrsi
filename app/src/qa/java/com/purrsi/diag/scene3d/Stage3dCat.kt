@@ -35,7 +35,13 @@ fun Stage3dCat(animate: Boolean, sleeping: Boolean, touchTicket: Int, world: Str
     if (world.startsWith("illustrated-")) {
         val theme = world.removePrefix("illustrated-")
         require(theme in setOf("cyber", "sakura", "arcade", "glass", "synthwave"))
-        ThemedCat(theme)
+        ThemedCat(theme, animate, sleeping, previewClip)
+        return
+    }
+    if (world.startsWith("scene-")) {
+        // The character is baked into the backdrop for these early still studies.
+        // The parent touch target remains active; this is not a separately rigged pet.
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize())
         return
     }
     val context = LocalContext.current
