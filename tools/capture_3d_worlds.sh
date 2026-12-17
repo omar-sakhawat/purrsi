@@ -11,6 +11,7 @@ collect_diagnostics() {
 }
 trap collect_diagnostics EXIT
 timeout 180s adb install -r "${QA_APK:?QA_APK required}"
+timeout 20s adb shell wm size 540x1200
 timeout 20s adb logcat -c
 for WORLD in ocean sakura synthwave cyber arcade holo ember gold; do
   echo "Capturing $WORLD"
@@ -20,6 +21,8 @@ for WORLD in ocean sakura synthwave cyber arcade holo ember gold; do
   sleep 20
   timeout 30s adb shell screencap -p /sdcard/scene3d.png
   timeout 30s adb pull /sdcard/scene3d.png "$OUT/$WORLD.png"
+  timeout 20s adb logcat -d > "$OUT/logcat-$WORLD.txt" || true
+  python3 tools/check_scene3d_capture.py "$OUT/$WORLD.png" || true
 done
 failed=0
 for WORLD in ocean sakura synthwave cyber arcade holo ember gold; do

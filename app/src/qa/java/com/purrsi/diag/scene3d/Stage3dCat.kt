@@ -18,6 +18,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.google.android.filament.android.UiHelper
 import com.google.android.filament.utils.ModelViewer
 import com.google.android.filament.utils.Utils
 import java.nio.ByteBuffer
@@ -69,6 +70,7 @@ fun Stage3dCat(animate: Boolean, sleeping: Boolean, touchTicket: Int, world: Str
 /** The viewer destroys its native resources when this SurfaceView detaches. */
 private class AnimatedCatView(context: Context, world: String) : SurfaceView(context), Choreographer.FrameCallback {
     private val viewer: ModelViewer
+    private val uiHelper = UiHelper(UiHelper.ContextErrorPolicy.DONT_CHECK)
     private val clock = Choreographer.getInstance()
     private var running = false
     private var moving = true
@@ -83,7 +85,7 @@ private class AnimatedCatView(context: Context, world: String) : SurfaceView(con
         // Compose window, which may otherwise cover the 3D output on some devices.
         // This needs a compositing/touch review before any production rollout.
         setZOrderOnTop(true)
-        viewer = ModelViewer(this)
+        viewer = ModelViewer(this, uiHelper = uiHelper)
         // Ensure the viewer actually clears its output surface; without a clear color an
         // opaque TextureView can expose the window background instead of the 3D frame.
         viewer.renderer.clearOptions = viewer.renderer.clearOptions.apply {
@@ -129,7 +131,7 @@ private class AnimatedCatView(context: Context, world: String) : SurfaceView(con
         viewer.render(frameTimeNanos)
         if (!firstFrameLogged) {
             firstFrameLogged = true
-            Log.i("Purrsi3D", "First render invoked: width=$width height=$height, attached=$isAttachedToWindow, progress=${viewer.progress}")
+            Log.i("Purrsi3D", "First render invoked: width=$width height=$height, attached=$isAttachedToWindow, progress=${viewer.progress}, surfaceReady=${uiHelper.isReadyToRender}")
         }
         // Loading is asynchronous: render until assets are populated even if motion is disabled.
         if (moving || viewer.progress < 1f) clock.postFrameCallback(this)
