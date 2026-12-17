@@ -24,3 +24,7 @@ Modified GLB SHA-256: 255328fa16c7d87193625be535a653a65a871bf5ec3f88d5441a74f647
 ## Experimental Ocean world
 
 `ocean_world.glb` is produced by `tools/make_ocean_scene.py` from the animated cat above. The script creates original simplified geometry for seabed, rocks, coral, plants and bubbles, then packages it with the cat and its existing animations. This is an unfinished QA prototype, not the approved final visual design.
+
+## External environment assets
+
+Two CC0 rocks from Kenney Nature Kit 2.1 are merged into the Ocean QA scene, with placement and scale adjusted; original GLBs, license and hashes are in `kenney-nature/`. Palm, tree and flower are available for later environments but are not yet placed. The merging tool handles a restricted subset of static glTF and rejects unsupported features. Scene rendering and artistic quality remain unverified.

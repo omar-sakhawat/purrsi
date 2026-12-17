@@ -89,6 +89,11 @@ bubbles=[]
 for x,y,z,r in [(-1.3,1.2,-.9,.08),(-1.1,1.45,-.9,.05),(1.18,1.3,-.9,.09),(1.4,1.65,-.9,.06)]:
     bubbles += octa(x,y,z,r,r,r)
 add_mesh('Ocean bubbles', bubbles, bubble)
+# CC0 Kenney Nature Kit rocks: source and license are kept with these QA assets.
+from merge_gltf_scene import add_static_prop
+props = root / 'app/src/qa/assets/scene3d/kenney-nature'
+add_static_prop(model, binary, props/'rock_largeA.glb', 'Kenney ocean rock left', (-1.5, -0.08, -0.8), 0.45)
+add_static_prop(model, binary, props/'rock_smallFlatA.glb', 'Kenney ocean rock right', (1.4, -0.08, -0.85), 0.55)
 while len(binary)%4: binary.append(0)
 model['buffers'][0]['byteLength'] = len(binary)
 j = json.dumps(model, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)
