@@ -32,6 +32,12 @@ fun Stage3dCat(animate: Boolean, sleeping: Boolean, touchTicket: Int, world: Str
         BlinkCat(animate = animate, sleeping = sleeping, previewClip = previewClip)
         return
     }
+    if (world.startsWith("illustrated-")) {
+        val theme = world.removePrefix("illustrated-")
+        require(theme in setOf("cyber", "sakura", "arcade", "glass", "synthwave"))
+        ThemedCat(theme)
+        return
+    }
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     var waving by remember { mutableStateOf(false) }

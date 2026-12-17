@@ -104,6 +104,29 @@ if [[ " ${WORLDS[*]} " == *" blinkcat "* ]]; then
   timeout 30s adb shell screencap -p /sdcard/purrsi-home.png
   timeout 30s adb pull /sdcard/purrsi-home.png "$OUT/ocean-home.png"
   timeout 20s adb logcat -d > "$OUT/logcat-home.txt" || true
+  # This is a fresh CI emulator only. Root access lets us switch real app
+  # preferences without embedding fake navigation or hard-coded sample stats.
+  timeout 30s adb root
+  timeout 60s adb wait-for-device
+  PREF=/data/data/app.purrsi/shared_prefs/purrsi_companion_prefs.xml
+  OWNER=$(timeout 20s adb shell stat -c '%u:%g' /data/data/app.purrsi | tr -d '\r')
+  for THEME in cyber sakura arcade glass synthwave; do
+    timeout 20s adb shell am force-stop app.purrsi
+    timeout 20s adb pull "$PREF" "$OUT/qa-prefs.xml" >/dev/null
+    python3 tools/set_qa_theme.py "$OUT/qa-prefs.xml" "$THEME"
+    timeout 20s adb push "$OUT/qa-prefs.xml" /data/local/tmp/purrsi-prefs.xml >/dev/null
+    timeout 20s adb shell cp /data/local/tmp/purrsi-prefs.xml "$PREF"
+    timeout 20s adb shell chown "$OWNER" "$PREF"
+    timeout 20s adb shell chmod 660 "$PREF"
+    timeout 60s adb shell am start -W -n app.purrsi/com.purrsi.MainActivity > "$OUT/launch-home-$THEME.txt"
+    sleep 12
+    timeout 20s adb shell dumpsys window > "$OUT/window-home-$THEME.txt"
+    grep -E 'mCurrentFocus=.*app[.]purrsi/com[.]purrsi[.]MainActivity' "$OUT/window-home-$THEME.txt"
+    timeout 30s adb shell screencap -p /sdcard/purrsi-home.png
+    timeout 30s adb pull /sdcard/purrsi-home.png "$OUT/$THEME-home.png" >/dev/null
+    python3 tools/check_scene3d_capture.py "$OUT/$THEME-home.png"
+  done
+  rm -f "$OUT/qa-prefs.xml"
 fi
 if [[ " ${WORLDS[*]} " == *" riggedcat "* ]]; then
   python3 tools/check_scene3d_motion.py "$OUT/riggedcat.png" "$OUT/riggedcat-second.png"
