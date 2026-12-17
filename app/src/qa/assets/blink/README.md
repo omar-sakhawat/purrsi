@@ -7,3 +7,9 @@ images, not a 3D model, and this is not a final replacement for the approved 3D
 direction. The Ocean home in QA builds shows this prototype; public builds retain
 the existing pet. It works offline and respects the passed animation setting.
 Blink frames and device compatibility still need review before any release.
+
+`ocean-backdrop.png` is a newly generated 2D background based on the approved
+Ocean concept. The QA-only Ocean home uses it behind the separately blinking
+cat and connects the chat and care controls to existing app actions. This is
+not a 3D scene; real-device fit and the appearance of other themes remain to be
+verified before release.

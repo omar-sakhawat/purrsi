@@ -86,6 +86,22 @@ for WORLD in "${WORLDS[@]}"; do
   fi
   python3 tools/check_scene3d_capture.py "$OUT/$WORLD.png" || true
 done
+if [[ " ${WORLDS[*]} " == *" blinkcat "* ]]; then
+  # Also capture the actual app home, not just the isolated animation probe.
+  # An untouched fresh install maps the legacy classic default to Ocean.
+  timeout 20s adb shell am force-stop app.purrsi
+  timeout 60s adb shell am start -W -n app.purrsi/com.purrsi.MainActivity > "$OUT/launch-home.txt"
+  sleep 20
+  timeout 20s adb shell dumpsys window > "$OUT/window-home-before.txt"
+  if grep -q 'mCurrentFocus=.*DexOnboardingActivity' "$OUT/window-home-before.txt"; then
+    timeout 20s adb shell input keyevent KEYCODE_BACK
+    sleep 10
+  fi
+  timeout 20s adb shell dumpsys window > "$OUT/window-home.txt"
+  timeout 30s adb shell screencap -p /sdcard/purrsi-home.png
+  timeout 30s adb pull /sdcard/purrsi-home.png "$OUT/ocean-home.png"
+  timeout 20s adb logcat -d > "$OUT/logcat-home.txt" || true
+fi
 if [[ " ${WORLDS[*]} " == *" riggedcat "* ]]; then
   python3 tools/check_scene3d_motion.py "$OUT/riggedcat.png" "$OUT/riggedcat-second.png"
 fi

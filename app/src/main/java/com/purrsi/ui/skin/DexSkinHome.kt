@@ -888,6 +888,10 @@ fun DexSkinHome(
     /** v1.8.0: tapping the day card opens the pet sheet (identity, shop, week, trips). */
     onOpenPetCard: () -> Unit = {}
 ) {
+    if (com.purrsi.BuildConfig.DEX_QA_ENABLED && skin == DexSkin.OCEAN) {
+        com.purrsi.diag.scene3d.OceanConceptHome(s, a, sprite, onOpenPetCard)
+        return
+    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // 1.5.0 "motion": the home spine settles in on switch instead of snapping. Springy but short
         // (damping 0.75 / stiffness 380 lands around 240–300 ms), and it holds still entirely when
