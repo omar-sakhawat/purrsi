@@ -52,6 +52,10 @@ jobs:
             printf "storeFile=signing/purrsi-permanent-key.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n" \
               "$SIGNING_STORE_PASSWORD" "$SIGNING_KEY_ALIAS" "$SIGNING_KEY_PASSWORD" > keystore.properties
           fi
+      - name: Validate all experimental glTF scenes and animation names
+        run: |
+          npm install --prefix "$RUNNER_TEMP/gltf-validator" gltf-validator@2.0.0-dev.3.10 --no-audit --no-fund
+          NODE_PATH="$RUNNER_TEMP/gltf-validator/node_modules" node tools/validate_scene3d.cjs
       - name: Enforce emoji-free production UI policy
         run: python3 tools/check_no_emoji.py
       - name: Build QA Purrsi and Tester APKs (unit tests run in parallel)

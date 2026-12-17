@@ -40,3 +40,7 @@ The same generator also creates simple placeholder geometry for Cyber (street, t
 ## Holo, Ember and Gold QA worlds
 
 The generator also creates initial geometric QA scenes: a holo deck with beacons, an ember stone shelter, and a gold gallery. They remain placeholders, are not final art, and have not been visually verified.
+
+## Remaining five theme-world prototypes
+
+`tools/make_theme_world.py` now also generates early QA-only Noir, Glass, Nothing, Brutal and Matrix scenes using original simple geometry. The complete set covers the 13 current skin IDs in QA; the placeholder cat and geometric environments are not the approved final designs. The earlier eight were captured on an API 30 emulator in GitHub run 50001554966 after disabling expensive QA-only effects; a nonblank image is not evidence of animation quality, phone compatibility or production readiness. The five additions, per-world clear colors, controls and full 13-world integration require their own capture and review. Public builds still use the existing fallback.

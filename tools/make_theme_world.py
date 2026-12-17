@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate simplified Sakura and Synthwave QA worlds around the animated cat."""
+"""Generate distinct simplified QA worlds around the animated placeholder cat."""
 import json
 import math
 import struct
@@ -9,7 +9,7 @@ root = Path(__file__).resolve().parents[1]
 source = root / 'app/src/qa/assets/scene3d/cat_animated.glb'
 import sys
 world = sys.argv[1]
-assert world in ('sakura', 'synthwave', 'cyber', 'arcade', 'holo', 'ember', 'gold')
+assert world in ('sakura', 'synthwave', 'cyber', 'arcade', 'holo', 'ember', 'gold', 'noir', 'glass', 'nothing', 'brutal', 'matrix')
 target = root / ('app/src/qa/assets/scene3d/' + world + '_world.glb')
 b = source.read_bytes()
 assert b[:4] == b'glTF' and struct.unpack_from('<I', b, 4)[0] == 2
@@ -174,6 +174,65 @@ elif world == 'gold':
         ornaments += octa(x,1.7,z,.25,.12,.25)
     add_mesh('Gold gallery columns',columns,gold)
     add_mesh('Gold ornaments',ornaments,accent)
+elif world == 'noir':
+    floor = material('Noir / dark atelier', [.035,.032,.032,1])
+    brass = material('Noir / brass', [.72,.52,.23,1])
+    cloth = material('Noir / curtain', [.18,.08,.085,1])
+    add_mesh('Noir atelier floor', cone(0,-.22,0,2.05,.16,24,1.95), floor)
+    arches=[]; drapes=[]
+    for x in (-1.48,1.48):
+        arches += cone(x,-.06,-.8,.075,1.9,8,.075)
+        arches += octa(x,1.82,-.8,.18,.12,.1)
+        drapes += cone(x*1.14,-.06,-1.06,.28,1.75,4,.18)
+    add_mesh('Noir brass lamp stands',arches,brass)
+    add_mesh('Noir velvet curtains',drapes,cloth)
+elif world == 'glass':
+    floor = material('Glass / iris floor', [.16,.14,.34,1])
+    crystal = material('Glass / crystal blue', [.36,.78,.95,1])
+    rose = material('Glass / crystal rose', [.91,.54,.88,1])
+    add_mesh('Glass floating plinth',cone(0,-.22,0,2.05,.16,16,1.95),floor)
+    prisms=[]; glints=[]
+    for x,z,h in [(-1.5,-.75,1.25),(-1.05,-1.05,.75),(1.1,-1,.9),(1.5,-.75,1.35)]:
+        prisms += octa(x,h*.5,z,.24,h*.5,.22)
+    for x,y in [(-1.55,1.55),(-.95,1.8),(.95,1.75),(1.5,1.62)]:
+        glints += octa(x,y,-1,.1,.14,.06)
+    add_mesh('Glass crystal forms',prisms,crystal)
+    add_mesh('Glass pink glints',glints,rose)
+elif world == 'nothing':
+    floor = material('Dot matrix / charcoal', [.07,.07,.07,1])
+    dots = material('Dot matrix / white', [.92,.92,.92,1])
+    red = material('Dot matrix / red', [.9,.08,.1,1])
+    add_mesh('Dot matrix stage',cone(0,-.22,0,2.05,.16,16,1.95),floor)
+    pattern=[]
+    for x in [-1.7,-1.4,-1.1,1.1,1.4,1.7]:
+        for y in [.25,.55,.85,1.15,1.45,1.75]:
+            pattern += octa(x,y,-.9,.045,.045,.045)
+    add_mesh('Dot matrix light array',pattern,dots)
+    add_mesh('Dot matrix red marker',octa(0,1.9,-1,.12,.12,.05),red)
+elif world == 'brutal':
+    floor = material('Brutal / cream', [.93,.79,.57,1])
+    blue = material('Brutal / cobalt', [.12,.28,.84,1])
+    yellow = material('Brutal / yellow', [1,.75,.08,1])
+    pink = material('Brutal / pink', [.98,.22,.5,1])
+    add_mesh('Brutal pop platform',cone(0,-.22,0,2.05,.16,8,1.95),floor)
+    blocks=[]; accents=[]
+    for x,z,h in [(-1.45,-.9,1.25),(1.45,-.9,.9)]:
+        blocks += cone(x,-.06,z,.32,h,4,.32)
+        accents += octa(x,h+.25,z,.29,.29,.12)
+    add_mesh('Brutal blue sculptures',blocks,blue)
+    add_mesh('Brutal yellow gems',accents,yellow)
+    add_mesh('Brutal pink centerpiece',octa(0,1.9,-1.1,.24,.24,.12),pink)
+elif world == 'matrix':
+    floor = material('Matrix / deep green', [.015,.065,.035,1])
+    dark = material('Matrix / dark pillars', [.03,.16,.075,1])
+    code = material('Matrix / code', [.18,.95,.35,1])
+    add_mesh('Matrix terminal floor',cone(0,-.22,0,2.05,.16,20,1.95),floor)
+    pillars=[]; glyphs=[]
+    for x,z,h in [(-1.6,-.95,1.75),(-1.1,-1.2,1.35),(1.1,-1.2,1.5),(1.6,-.95,1.9)]:
+        pillars += cone(x,-.06,z,.2,h,4,.2)
+        for y in [.3,.58,.86,1.14]: glyphs += octa(x,y,z+.19,.045,.075,.025)
+    add_mesh('Matrix pillars',pillars,dark)
+    add_mesh('Matrix falling code',glyphs,code)
 while len(binary)%4: binary.append(0)
 model['buffers'][0]['byteLength'] = len(binary)
 j = json.dumps(model, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)

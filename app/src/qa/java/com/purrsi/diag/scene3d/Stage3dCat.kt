@@ -95,7 +95,21 @@ internal class AnimatedCatView(context: Context, world: String) : SurfaceView(co
         // opaque TextureView can expose the window background instead of the 3D frame.
         viewer.renderer.clearOptions = viewer.renderer.clearOptions.apply {
             clear = true
-            clearColor = floatArrayOf(0.015f, 0.08f, 0.12f, 1f)
+            clearColor = when (world) {
+                "ocean" -> floatArrayOf(0.015f, 0.08f, 0.12f, 1f)
+                "sakura" -> floatArrayOf(0.08f, 0.025f, 0.09f, 1f)
+                "synthwave" -> floatArrayOf(0.09f, 0.015f, 0.14f, 1f)
+                "cyber" -> floatArrayOf(0.018f, 0.025f, 0.08f, 1f)
+                "arcade" -> floatArrayOf(0.10f, 0.07f, 0.22f, 1f)
+                "holo" -> floatArrayOf(0.01f, 0.06f, 0.11f, 1f)
+                "ember" -> floatArrayOf(0.09f, 0.025f, 0.012f, 1f)
+                "gold", "noir" -> floatArrayOf(0.04f, 0.03f, 0.02f, 1f)
+                "glass" -> floatArrayOf(0.11f, 0.10f, 0.25f, 1f)
+                "nothing" -> floatArrayOf(0.015f, 0.015f, 0.015f, 1f)
+                "brutal" -> floatArrayOf(0.77f, 0.68f, 0.51f, 1f)
+                "matrix" -> floatArrayOf(0.008f, 0.04f, 0.015f, 1f)
+                else -> floatArrayOf(0.015f, 0.08f, 0.12f, 1f)
+            }
         }
         val bytes = context.assets.open("scene3d/${world}_world.glb").use { it.readBytes() }
         viewer.loadModelGlb(ByteBuffer.wrap(bytes))
