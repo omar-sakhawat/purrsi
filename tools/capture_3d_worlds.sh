@@ -63,6 +63,8 @@ for WORLD in "${WORLDS[@]}"; do
     timeout 30s adb pull /sdcard/scene3d-second.png "$OUT/riggedcat-second.png"
   fi
   if [ "$WORLD" = blinkcat ]; then
+    # The activity does not handle onNewIntent, so launch a fresh instance.
+    timeout 20s adb shell am force-stop app.purrsi
     timeout 60s adb shell am start -W -n app.purrsi/com.purrsi.diag.scene3d.SceneProbeActivity --es world blinkcat --es clip closed > "$OUT/launch-blinkcat-closed.txt"
     sleep 3
     timeout 30s adb shell screencap -p /sdcard/scene3d-closed.png
