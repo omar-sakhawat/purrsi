@@ -26,7 +26,15 @@ head=arm.edit_bones.new('Head');head.head=(xmid,ymid,zmin+height*.62);head.tail=
 bpy.ops.object.mode_set(mode='OBJECT')
 rootgroup=obj.vertex_groups.new(name='Root');headgroup=obj.vertex_groups.new(name='Head')
 for v in obj.data.vertices:
-    t=max(0.0,min(1.0,((v.co.z-zmin)/height-.61)/.12))
+    zn=(v.co.z-zmin)/height
+    t=max(0.0,min(1.0,(zn-.64)/.10))
+    # The raised paw reaches head height. At the lower head boundary, avoid
+    # giving distant lateral vertices full head weight; fade out smoothly.
+    lateral=abs(v.co.x-xmid)/height
+    if zn < .76:
+        paw_guard=max(0.0,min(1.0,(.38-lateral)/.10))
+        height_fade=max(0.0,min(1.0,(zn-.70)/.06))
+        t*=paw_guard+(1.0-paw_guard)*height_fade
     if t<1:rootgroup.add([v.index],1.0-t,'REPLACE')
     if t>0:headgroup.add([v.index],t,'REPLACE')
 modifier=obj.modifiers.new('Experimental skin','ARMATURE');modifier.object=rig
