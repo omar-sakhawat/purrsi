@@ -1,0 +1,34 @@
+name: Build experimental TRELLIS rig
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/integrated-themes-audio]
+    paths:
+      - 'tools/cat3d/rig_trellis_candidate.py'
+      - 'app/src/debug/assets/models/cat_character.glb'
+      - '.github/workflows/cat-trellis-rig.yml'
+permissions:
+  contents: read
+jobs:
+  rig:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          curl --fail --location --retry 4 --retry-all-errors -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz
+          mkdir -p /tmp/blender
+          tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Generate experimental rig
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/trellis-rig
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/rig_trellis_candidate.py -- app/src/debug/assets/models/cat_character.glb /tmp/trellis-rig/trellis-rig.glb | tee /tmp/trellis-rig/rig-log.txt
+          test -s /tmp/trellis-rig/trellis-rig.glb
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trellis-experimental-rig
+          path: /tmp/trellis-rig/
+          retention-days: 7
