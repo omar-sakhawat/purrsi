@@ -21,9 +21,11 @@ extent = max(maximum - minimum)
 print('BOUNDS', tuple(minimum), tuple(maximum), 'MESHES', len(meshes))
 print('TRIANGLES', sum(len(o.data.polygons) for o in meshes))
 scene = bpy.context.scene
-scene.render.engine = 'BLENDER_EEVEE_NEXT'
-scene.render.resolution_x = 640
-scene.render.resolution_y = 800
+scene.render.engine = 'CYCLES'
+scene.cycles.device = 'CPU'
+scene.cycles.samples = 8
+scene.render.resolution_x = 480
+scene.render.resolution_y = 600
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = 'PNG'
 scene.world.color = (.08, .08, .08)

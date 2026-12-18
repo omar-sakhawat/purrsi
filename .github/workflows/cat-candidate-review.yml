@@ -19,8 +19,11 @@ jobs:
           tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
       - name: Render unrigged candidate
         run: |
+          set -euo pipefail
           mkdir -p /tmp/cat-review
-          /tmp/blender/blender -b --python-exit-code 1 --python tools/cat3d/render_candidate.py -- tools/cat3d/candidate/hunyuan-shape.glb /tmp/cat-review | tee /tmp/cat-review/render-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- tools/cat3d/candidate/hunyuan-shape.glb /tmp/cat-review | tee /tmp/cat-review/render-log.txt
+          test -s /tmp/cat-review/front.png
+          test -s /tmp/cat-review/back.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:
