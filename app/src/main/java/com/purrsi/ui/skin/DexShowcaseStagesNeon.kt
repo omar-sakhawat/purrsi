@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -585,7 +586,9 @@ internal fun ColumnScope.ArcadeShowcaseHome(
             .then(if (scrollableMode) Modifier.height(240.dp) else Modifier.weight(1f))
             .padding(bottom = 6.dp)
     ) {
-        sprite(if (DexSkinState.referenceCatArt) (if (scrollableMode) 210.dp else 240.dp) else if (scrollableMode) 176.dp else 202.dp)
+        Box(Modifier.offset(y = if (DexSkinState.referenceCatArt && !scrollableMode) (-24).dp else 0.dp)) {
+            sprite(if (DexSkinState.referenceCatArt) (if (scrollableMode) 210.dp else 240.dp) else if (scrollableMode) 176.dp else 202.dp)
+        }
     }
 
     Row(
