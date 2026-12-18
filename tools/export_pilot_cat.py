@@ -33,12 +33,28 @@ for obj in meshes:
             tex.image = image
             material.node_tree.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
             material.node_tree.links.new(tex.outputs['Alpha'], bsdf.inputs['Alpha'])
-# Version-compatible export: Blender 3.x uses NLA tracks for separately named clips.
+# Make named NLA tracks from the imported FBX actions; the exporter otherwise
+# includes only whichever action happens to be active at import time.
+for obj in armatures + [obj.data.shape_keys for obj in meshes if obj.data.shape_keys]:
+    is_rig = obj in armatures
+    prefix = 'Armature|' if is_rig else 'Key|'
+    animation_data = obj.animation_data_create()
+    animation_data.action = None
+    for track in list(animation_data.nla_tracks):
+        animation_data.nla_tracks.remove(track)
+    for action in bpy.data.actions:
+        if not action.name.startswith(prefix) or '|Armature|' not in action.name:
+            continue
+        name = action.name.rsplit('|', 1)[-1]
+        track = animation_data.nla_tracks.new()
+        track.name = name
+        track.strips.new(name, int(action.frame_range[0]), action)
+# Blender merges NLA tracks of the same name across rig and shape-key objects.
 properties = bpy.ops.export_scene.gltf.get_rna_type().properties
 options = {'filepath': output, 'export_format': 'GLB', 'export_animations': True, 'export_morph': True}
 if 'export_nla_strips' in properties:
     options['export_nla_strips'] = True
 if 'export_animation_mode' in properties:
-    options['export_animation_mode'] = 'ACTIONS'
+    options['export_animation_mode'] = 'NLA_TRACKS'
 bpy.ops.export_scene.gltf(**options)
 print('GLB_BYTES:', os.path.getsize(output))
