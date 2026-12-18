@@ -126,7 +126,7 @@ fun DexSkinPickerSheet(isFa: Boolean, scrollState: androidx.compose.foundation.S
             }
             Spacer(Modifier.height(8.dp))
             ThemeAccentSection(current, isFa)
-            if (current in setOf(DexSkin.OCEAN, DexSkin.CYBER, DexSkin.SAKURA, DexSkin.ARCADE, DexSkin.GLASS, DexSkin.SYNTHWAVE)) {
+            if (current in setOf(DexSkin.OCEAN, DexSkin.CYBER, DexSkin.SAKURA, DexSkin.ARCADE, DexSkin.GLASS, DexSkin.SYNTHWAVE, DexSkin.NOIR, DexSkin.NOTHING, DexSkin.BRUTAL)) {
                 Spacer(Modifier.height(8.dp))
                 val referenceCat = DexSkinState.referenceCatArt
                 Row(verticalAlignment = Alignment.CenterVertically,
@@ -135,9 +135,11 @@ fun DexSkinPickerSheet(isFa: Boolean, scrollState: androidx.compose.foundation.S
                         .toggleable(value = referenceCat, role = Role.Switch) { DexSkinState.setReferenceCatArt(context, it) }
                         .padding(14.dp)) {
                     Column(Modifier.weight(1f)) {
-                        Text(if (isFa) "صحنه و گربه شبیه تصویر نمونه" else "Reference-art scene and cat", color = p.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        Text(if (isFa) "تصویر ثابت؛ برای صحنه و گربهٔ تعاملی قبلی، خاموش کن."
-                            else "Still artwork; turn off for the previous scene and interactive cat.",
+                        val sceneOnly = current in setOf(DexSkin.NOIR, DexSkin.NOTHING, DexSkin.BRUTAL)
+                        Text(if (sceneOnly) { if (isFa) "صحنه شبیه طرح جدید" else "Reference-art scene" }
+                            else { if (isFa) "صحنه و گربه شبیه تصویر نمونه" else "Reference-art scene and cat" }, color = p.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text(if (sceneOnly) { if (isFa) "پس‌زمینه جدید؛ گربه تعاملی حفظ می‌شود." else "New background; the interactive cat is retained." }
+                            else { if (isFa) "تصویر ثابت؛ برای صحنه و گربهٔ تعاملی قبلی، خاموش کن." else "Still artwork; turn off for the previous scene and interactive cat." },
                             color = p.muted, fontSize = 11.sp)
                     }
                     Spacer(Modifier.width(10.dp))

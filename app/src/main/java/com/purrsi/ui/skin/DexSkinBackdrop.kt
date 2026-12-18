@@ -71,6 +71,9 @@ fun DexSkinBackdrop(
             DexSkin.ARCADE -> R.drawable.reference_bg_arcade
             DexSkin.GLASS -> R.drawable.reference_bg_glass
             DexSkin.SYNTHWAVE -> R.drawable.reference_bg_synthwave
+            DexSkin.NOIR -> R.drawable.reference_bg_noir
+            DexSkin.NOTHING -> R.drawable.reference_bg_nothing
+            DexSkin.BRUTAL -> R.drawable.reference_bg_brutal
             else -> null
         }
         if (DexSkinState.referenceCatArt && referenceBackground != null) {
