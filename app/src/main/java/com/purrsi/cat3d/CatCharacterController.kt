@@ -19,7 +19,7 @@ class CatCharacterController(surface: SurfaceView, glb: ByteArray) : Choreograph
     private val clock = Choreographer.getInstance()
     private var running = false
     private val handler = Handler(Looper.getMainLooper())
-    private val returnToIdle = Runnable { play("idle"); scheduleMicroBehavior() }
+    private val returnToIdle = Runnable { playIdle(); scheduleMicroBehavior() }
     private val microBehavior = Runnable {
         if (running) {
             val clip = if (Random.nextBoolean()) "blink" else "purr"
@@ -54,7 +54,11 @@ class CatCharacterController(surface: SurfaceView, glb: ByteArray) : Choreograph
             val i = tm.getInstance(entity)
             if (i != 0) initialTransforms[entity] = tm.getTransform(i, FloatArray(16))
         }
-        play("idle")
+        playIdle()
+    }
+
+    private fun playIdle() {
+        if (!play("idle")) play("DefaultAnim")
     }
 
     /** Missing clip names are ignored instead of switching to an unrelated animation. */
@@ -108,7 +112,7 @@ class CatCharacterController(surface: SurfaceView, glb: ByteArray) : Choreograph
         targetMouth = (sqrt(sum / n).toFloat() * 5f).coerceIn(0f, 1f)
     }
 
-    fun resume() { if (!running) { running = true; lastFrame = 0L; play("idle"); scheduleMicroBehavior(); clock.postFrameCallback(this) } }
+    fun resume() { if (!running) { running = true; lastFrame = 0L; playIdle(); scheduleMicroBehavior(); clock.postFrameCallback(this) } }
     fun pause() { running = false; clock.removeFrameCallback(this); handler.removeCallbacks(returnToIdle); handler.removeCallbacks(microBehavior); targetMouth = 0f; targetYaw = 0f; targetPitch = 0f }
 
     override fun doFrame(frameTimeNanos: Long) {

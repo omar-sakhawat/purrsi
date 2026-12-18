@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+OUT="${QA_OUT:?}"
+mkdir -p "$OUT"
+collect() { adb logcat -d > "$OUT/logcat.txt" 2>&1 || true; adb shell dumpsys window > "$OUT/windows.txt" 2>&1 || true; }
+trap collect EXIT
+adb install -r "${QA_APK:?}"
+adb shell wm size 540x1200
+adb shell wm density 240
+adb logcat -c
+adb shell am force-stop app.purrsi
+adb shell am start -W -n app.purrsi/com.purrsi.cat3d.CatPreviewLauncher --ez purrsi_pilot_preview true --es purrsi_preview_clip Walk | tee "$OUT/launch.txt"
+grep -q 'Status: ok' "$OUT/launch.txt"
+sleep 30
+adb shell dumpsys window > "$OUT/focus.txt"
+grep -E 'mCurrentFocus=.*app[.]purrsi/com[.]purrsi[.]cat3d[.]Cat3dActivity' "$OUT/focus.txt"
+adb shell screencap -p /sdcard/catpilot.png
+adb pull /sdcard/catpilot.png "$OUT/pilot-walk-1.png"
+sleep 1
+adb shell screencap -p /sdcard/catpilot2.png
+adb pull /sdcard/catpilot2.png "$OUT/pilot-walk-2.png"
+adb logcat -d > "$OUT/capture-logcat.txt"
+grep -F 'Experimental CC0 pilot loaded' "$OUT/capture-logcat.txt"
+if grep -E 'Fatal signal.*\(app[.]purrsi\)|ANR in app[.]purrsi|Force finishing activity app[.]purrsi' "$OUT/capture-logcat.txt"; then exit 1; fi
+python3 tools/check_scene3d_capture.py "$OUT/pilot-walk-1.png"
+python3 tools/check_scene3d_motion.py "$OUT/pilot-walk-1.png" "$OUT/pilot-walk-2.png"

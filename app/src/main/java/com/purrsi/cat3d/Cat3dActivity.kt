@@ -1,6 +1,7 @@
 package com.purrsi.cat3d
 
 import android.os.Bundle
+import android.content.pm.ApplicationInfo
 import android.view.MotionEvent
 import android.view.SurfaceView
 import android.view.View
@@ -20,8 +21,15 @@ class Cat3dActivity : ComponentActivity() {
         val surface = findViewById<SurfaceView>(R.id.cat_surface)
         val fallback = findViewById<TextView>(R.id.cat_fallback)
         try {
-            val model = assets.open("cat3d/cat.glb").use { it.readBytes() }
+            val debug = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+            val pilot = debug && intent.getBooleanExtra("purrsi_pilot_preview", false)
+            val model = assets.open(if (pilot) "cat3d/pilot.glb" else "cat3d/cat.glb").use { it.readBytes() }
             controller = CatCharacterController(surface, model)
+            if (pilot) {
+                val clip = intent.getStringExtra("purrsi_preview_clip")
+                if (clip != null) controller?.play(clip)
+                android.util.Log.i("Purrsi3D", "Experimental CC0 pilot loaded; clip=$clip")
+            }
             fallback.visibility = View.GONE
             var downX = 0f
             var downY = 0f
@@ -57,7 +65,14 @@ class Cat3dActivity : ComponentActivity() {
             android.util.Log.w("Purrsi3D", "Model unavailable or invalid", e)
         }
     }
-    override fun onResume() { super.onResume(); controller?.resume() }
+    override fun onResume() {
+        super.onResume()
+        controller?.resume()
+        if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0 &&
+            intent.getBooleanExtra("purrsi_pilot_preview", false)) {
+            intent.getStringExtra("purrsi_preview_clip")?.let { controller?.play(it) }
+        }
+    }
     override fun onPause() { controller?.pause(); super.onPause() }
     override fun onDestroy() { controller?.pause(); controller = null; super.onDestroy() }
 }
