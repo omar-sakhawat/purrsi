@@ -23,12 +23,18 @@ class Cat3dActivity : ComponentActivity() {
         try {
             val debug = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
             val pilot = debug && intent.getBooleanExtra("purrsi_pilot_preview", false)
-            val model = assets.open(if (pilot) "cat3d/pilot.glb" else "cat3d/cat.glb").use { it.readBytes() }
-            controller = CatCharacterController(surface, model, experimentalVulkan = pilot, pilotClipAliases = pilot)
-            if (pilot) {
+            val gray = debug && intent.getBooleanExtra("purrsi_gray_preview", false)
+            val assetPath = when {
+                gray -> "cat3d/gray-blockout.glb"
+                pilot -> "cat3d/pilot.glb"
+                else -> "cat3d/cat.glb"
+            }
+            val model = assets.open(assetPath).use { it.readBytes() }
+            controller = CatCharacterController(surface, model, experimentalVulkan = pilot || gray, pilotClipAliases = pilot, debugInteractions = pilot || gray)
+            if (pilot || gray) {
                 val clip = intent.getStringExtra("purrsi_preview_clip")
                 if (clip != null) controller?.play(clip)
-                android.util.Log.i("Purrsi3D", "Experimental CC0 pilot loaded; clip=$clip")
+                android.util.Log.i("Purrsi3D", "Experimental cat loaded: ${if (gray) "gray blockout" else "CC0 pilot"}; clip=$clip")
             }
             fallback.visibility = View.GONE
             var downX = 0f
@@ -69,7 +75,7 @@ class Cat3dActivity : ComponentActivity() {
         super.onResume()
         controller?.resume()
         if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0 &&
-            intent.getBooleanExtra("purrsi_pilot_preview", false)) {
+            (intent.getBooleanExtra("purrsi_pilot_preview", false) || intent.getBooleanExtra("purrsi_gray_preview", false))) {
             intent.getStringExtra("purrsi_preview_clip")?.let { controller?.play(it) }
         }
     }

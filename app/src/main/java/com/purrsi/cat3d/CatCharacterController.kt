@@ -18,7 +18,8 @@ class CatCharacterController(
     surface: SurfaceView,
     glb: ByteArray,
     experimentalVulkan: Boolean = false,
-    private val pilotClipAliases: Boolean = false
+    private val pilotClipAliases: Boolean = false,
+    private val debugInteractions: Boolean = false
 ) : Choreographer.FrameCallback {
     private val helper = UiHelper(UiHelper.ContextErrorPolicy.DONT_CHECK)
     private val viewer: ModelViewer
@@ -120,7 +121,7 @@ class CatCharacterController(
             else -> return false
         } else zoneClip
         val played = playOnce(name)
-        if (pilotClipAliases) android.util.Log.i("Purrsi3D", "Pilot touch zone=$zoneClip clip=$name played=$played")
+        if (debugInteractions) android.util.Log.i("Purrsi3D", "Debug touch zone=$zoneClip clip=$name played=$played")
         return played
     }
 

@@ -5,6 +5,7 @@ on:
     branches: [agent/integrated-themes-audio]
     paths:
       - 'app/src/debug/assets/cat3d/pilot.glb'
+      - 'app/src/debug/assets/cat3d/gray-blockout.glb'
       - 'app/src/main/java/com/purrsi/cat3d/**'
       - 'tools/capture_pilot_preview.sh'
       - '.github/workflows/cat-pilot-preview.yml'

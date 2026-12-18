@@ -9,7 +9,7 @@ adb shell wm size 540x1200
 adb shell wm density 240
 adb logcat -c
 adb shell am force-stop app.purrsi
-adb shell am start -W -n app.purrsi/com.purrsi.MainActivity --ez purrsi_3d_preview true --ez purrsi_pilot_preview true --es purrsi_preview_clip Walk | tee "$OUT/launch.txt"
+adb shell am start -W -n app.purrsi/com.purrsi.MainActivity --ez purrsi_3d_preview true --ez purrsi_gray_preview true --es purrsi_preview_clip idle | tee "$OUT/launch.txt"
 grep -q 'Status: ok' "$OUT/launch.txt"
 sleep 30
 adb shell dumpsys window > "$OUT/focus.txt"
@@ -26,8 +26,8 @@ sleep 2
 adb shell screencap -p /sdcard/catpilot-touch.png
 adb pull /sdcard/catpilot-touch.png "$OUT/pilot-touch-head.png"
 adb logcat -d > "$OUT/capture-logcat.txt"
-grep -F 'Experimental CC0 pilot loaded' "$OUT/capture-logcat.txt"
-grep -F 'Pilot touch zone=tap_head clip=PutOnGoggles played=true' "$OUT/capture-logcat.txt"
+grep -F 'Experimental cat loaded: gray blockout' "$OUT/capture-logcat.txt"
+grep -F 'Debug touch zone=tap_head clip=tap_head played=true' "$OUT/capture-logcat.txt"
 if grep -E 'Fatal signal.*\(app[.]purrsi\)|ANR in app[.]purrsi|Force finishing activity app[.]purrsi' "$OUT/capture-logcat.txt"; then exit 1; fi
 python3 tools/check_scene3d_capture.py "$OUT/pilot-walk-1.png"
 python3 tools/check_scene3d_motion.py "$OUT/pilot-walk-1.png" "$OUT/pilot-walk-2.png"
