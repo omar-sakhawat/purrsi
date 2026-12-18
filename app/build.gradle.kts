@@ -22,6 +22,7 @@ val qaX86 = (project.findProperty("dexQaX86") as String?) == "true"
 // v14.3.6 security: test builds (-PdexQa=true, and the emulator QA build) carry the Purrsi Tester channel;
 // official builds (no property) have no remote test channel at all
 val dexQa = qaX86 || (project.findProperty("dexQa") as String?) == "true"
+val dexReferenceStudy = dexQa && (project.findProperty("dexReferenceStudy") as String?) == "true"
 
 android {
     namespace = "com.purrsi"
@@ -45,6 +46,7 @@ android {
         // v14.3.6 security: only the emulator QA build (-PdexQaX86=true) lets adb's «prefill_prompt» auto-send
         buildConfigField("boolean", "DEX_QA_TRUST_EXTERNAL", if (qaX86) "true" else "false")
         buildConfigField("boolean", "DEX_QA_ENABLED", if (dexQa) "true" else "false")
+        buildConfigField("boolean", "DEX_REFERENCE_STUDY", if (dexReferenceStudy) "true" else "false")
         // Purrsi 1.1: the update server (tools/update-server). Injected from the PURRSI_UPDATE_URL CI secret;
         // empty -> the in-app updater shows "updates unavailable in this build".
         val updateUrl = (System.getenv("PURRSI_UPDATE_URL") ?: "").trim().trimEnd('/').replace("\"", "")

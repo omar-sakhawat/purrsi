@@ -63,6 +63,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import com.purrsi.ui.skin.isShowcaseSkin
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -963,7 +964,7 @@ private fun PurrsiFlagshipApp(
             // Purrsi 1.5: CLASSIC used to be a special case handled here, which is why DexSkinBackdrop
             // returned `Unit` for it and the default theme was the only one whose backdrop lived outside
             // the skin system. It now goes through the same entry point as every other theme.
-            if (BuildConfig.DEX_QA_ENABLED && mainTab == 0) {
+            if (BuildConfig.DEX_REFERENCE_STUDY && mainTab == 0) {
                 com.purrsi.diag.scene3d.ReferenceBackdrop(activeSkin.id)
             } else {
                 com.purrsi.ui.skin.DexSkinBackdrop(activeSkin, liveState = liveState, focusActive = focusRemainingSecs > 0)
@@ -995,7 +996,7 @@ private fun PurrsiFlagshipApp(
                         if (t == 2 && mainTab == 0) GeminiLiveClient.pauseAnyActiveVoiceSession("switched to Hub tab")
                         mainTab = t
                     }
-                    if (BuildConfig.DEX_QA_ENABLED && mainTab == 0) {
+                    if (BuildConfig.DEX_REFERENCE_STUDY && mainTab == 0) {
                         com.purrsi.diag.scene3d.ReferenceHeader(
                             theme = activeSkin.id, isFa = isFa, hasKey = hasAnyKey,
                             onSettings = { showSettingsSheet = true },
@@ -1019,36 +1020,32 @@ private fun PurrsiFlagshipApp(
                         level = vitality.level,
                         hasKey = hasAnyKey,
                         onSettings = { showSettingsSheet = true },
-                        onStudio = { showStudioSheet = true }
+                        onStudio = { showStudioSheet = true },
+                        onOpenPetCard = { showPetSheet = true }
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    com.purrsi.ui.skin.DexSkinTabs(
-                        skin = activeSkin,
-                        isFa = isFa,
-                        mainTab = mainTab,
-                        hubDot = focusRemainingSecs > 0 || quickNotes.any { !it.done },
-                        // 2.1.3 — the tile set no longer contains ISLAND/VOICE (they were duplicates of the
-                        // dock), so the header keeps its island button: it is now the *only* island entry in
-                        // the header area. The clipboard panel is reachable from the tiles, so the header's
-                        // clipboard shortcut is the one that would be redundant — see DexSkinTabs call below.
-                        showIslandButton = true,
-                        catInsideNotch = catInsideNotch,
-                        // 1.9.2: on the Voice tab the themed home already owns a five-button dock, so the
-                        // three-tab switcher there was a second navigation surface on one screen (and it
-                        // pushed the dock off a short screen). The utility actions stay: search and
-                        // clipboard are not reachable anywhere else on a themed screen.
-                        showSwitcher = mainTab != 0,
-                        onTab = onTabSelect,
-                        onSearch = { showSpotlight = true },
-                        onClipboard = { showClipboardPanel = true },
-                        onIsland = {
-                            if (!isScreenPetActive) onToggleScreenPet()
-                            val nextInside = !catInsideNotch
-                            catInsideNotch = nextInside
-                            PurrsiPreferences.setCatInsideNotch(context, nextInside)
-                            stageSpeech = if (nextInside) DexStrings.dockIntoIsland(isFa) else DexStrings.dropFromIsland(isFa)
-                        }
-                    )
+                    val showcaseHome = activeSkin.isShowcaseSkin()
+                    if (!showcaseHome || mainTab != 0) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        com.purrsi.ui.skin.DexSkinTabs(
+                            skin = activeSkin,
+                            isFa = isFa,
+                            mainTab = mainTab,
+                            hubDot = focusRemainingSecs > 0 || quickNotes.any { !it.done },
+                            showIslandButton = true,
+                            catInsideNotch = catInsideNotch,
+                            showSwitcher = mainTab != 0,
+                            onTab = onTabSelect,
+                            onSearch = { showSpotlight = true },
+                            onClipboard = { showClipboardPanel = true },
+                            onIsland = {
+                                if (!isScreenPetActive) onToggleScreenPet()
+                                val nextInside = !catInsideNotch
+                                catInsideNotch = nextInside
+                                PurrsiPreferences.setCatInsideNotch(context, nextInside)
+                                stageSpeech = if (nextInside) DexStrings.dockIntoIsland(isFa) else DexStrings.dropFromIsland(isFa)
+                            }
+                        )
+                    }
                     Spacer(modifier = Modifier.height(6.dp))
                     }
                 }
@@ -1059,11 +1056,10 @@ private fun PurrsiFlagshipApp(
                 // sentence three times, a third of the top of every screen). Now: the full card only on Home —
                 // where a new user actually lands — and a single dismissible line everywhere else. Dismissing the
                 // line never hides the card, so the instruction is always one tap from the home screen.
-                if (!hasAnyKey && !(BuildConfig.DEX_QA_ENABLED && mainTab == 0)) {
-                    // The QA Ocean study needs room for its hero even before an API key is set.
-                    // Keep the setup notice and its real Settings action, but use the compact form.
-                    val expanded = mainTab == 0 && !BuildConfig.DEX_QA_ENABLED
-                    Spacer(modifier = Modifier.height(if (expanded) 10.dp else 6.dp))
+                if (!hasAnyKey && !(BuildConfig.DEX_REFERENCE_STUDY && mainTab == 0)) {
+                    val isShowcase = activeSkin.isShowcaseSkin()
+                    val expanded = mainTab == 0 && !isShowcase
+                    Spacer(modifier = Modifier.height(if (expanded) 10.dp else 4.dp))
                     if (expanded) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -1207,7 +1203,17 @@ private fun PurrsiFlagshipApp(
                                     PurrsiPreferences.setCatInsideNotch(context, nextInside)
                                 },
                                 onToggleMotion = { showStudioSheet = true },
-                                onToggleDance = { onToggleScreenPet() }
+                                onToggleDance = { onToggleScreenPet() },
+                                onHubTab = { sub ->
+                                    hubSubTab = sub
+                                    GeminiLiveClient.pauseAnyActiveVoiceSession("switched to Hub tab")
+                                    mainTab = 2
+                                },
+                                onTriggerReaction = { pose, msg ->
+                                    activeStagePose = pose
+                                    localPoseNonce++
+                                    stageSpeech = msg
+                                }
                             )
                             1 -> PurrsiChatConsoleStage(
                                 chatClient = chatClient,
@@ -1315,156 +1321,38 @@ private fun PurrsiFlagshipApp(
                     Spacer(modifier = Modifier.height(10.dp))
                     val voiceRunning = liveClient.isConnected() || liveState == LiveState.CONNECTING
 
-                    if (BuildConfig.DEX_QA_ENABLED) {
+                    if (BuildConfig.DEX_REFERENCE_STUDY) {
                         com.purrsi.diag.scene3d.ReferenceDock(
                             theme = activeSkin.id, isFa = isFa, voiceRunning = voiceRunning,
                             onHome = { mainTab = 0 }, onChat = { mainTab = 1 },
                             onMic = { startOrStopInAppVoice() }, onCare = { showPetSheet = true },
                             onStudio = { showStudioSheet = true }
                         )
-                    } else if (activeSkin != com.purrsi.ui.skin.DexSkin.NOIR) {
-                        com.purrsi.ui.skin.DexSkinDock(
-                            skin = activeSkin,
-                            isFa = isFa,
-                            voiceRunning = voiceRunning,
-                            petActive = isScreenPetActive,
-                            studioOpen = showStudioSheet,
-                            onMic = { startOrStopInAppVoice() },
-                            onPet = { onToggleScreenPet() },
-                            onStudio = { showStudioSheet = true },
-                            onChat = { mainTab = 1 },
-                            // 1.9.2: the glass dock's mark button had no action; it selects Voice now.
-                            onVoice = { mainTab = 0 },
-                            micIcon = { tint, running ->
-                                if (running) DexIconStop(size = 18.dp, tint = tint) else DexIconMic(size = 20.dp, tint = tint)
-                            },
-                            pawIcon = { tint -> DexIconPaw(size = 18.dp, tint = tint) },
-                            markIcon = { tint -> PixelPurrsiMark(size = 14.dp, tintWhite = tint, tongueColor = DexTealDot) }
-                        )
-                    } else Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
-                            modifier = Modifier
-                                .clip(dexShape(22.dp))
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(dexSurf(Color(0xFF1C1C27)), dexSurf(Color(0xFF121219)))
-                                    )
-                                )
-                                .border(
-                                    1.dp,
-                                    Brush.horizontalGradient(
-                                        listOf(
-                                            DexTealDot.copy(alpha = 0.35f),
-                                            dexInk().copy(alpha = 0.10f),
-                                            DexPurpleBright.copy(alpha = 0.55f)
-                                        )
-                                    ),
-                                    dexShape(22.dp)
-                                )
-                                .dexGlassSheen()
-                                .padding(horizontal = 16.dp, vertical = 10.dp)
-                        ) {
-                            // 1. Voice Mic / Stop Button
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .size(46.dp)
-                                    .clip(dexShape(13.dp))
-                                    .background(
-                                        Brush.radialGradient(
-                                            if (voiceRunning) listOf(DexTealDot.copy(alpha = 0.35f), DexPurple.copy(alpha = 0.18f))
-                                            else listOf(DexPurpleBright.copy(alpha = 0.22f), DexCard)
-                                        )
-                                    )
-                                    .border(
-                                        width = 1.dp,
-                                        brush = if (voiceRunning) {
-                                            Brush.linearGradient(listOf(DexTealDot, DexPurpleGlow))
-                                        } else {
-                                            Brush.linearGradient(listOf(DexPurpleBright.copy(alpha = 0.55f), DexBorder))
-                                        },
-                                        shape = dexShape(13.dp)
-                                    )
-                                    .clickable { startOrStopInAppVoice() }
-                                    .semantics {
-                                        contentDescription = if (voiceRunning) {
-                                            if (isFa) "توقف صدا" else "Stop voice"
-                                        } else {
-                                            if (isFa) "میکروفون" else "Microphone"
-                                        }
-                                    }
-                            ) {
-                                if (voiceRunning) {
-                                    DexIconStop(size = 18.dp, tint = DexPurpleGlow)
-                                } else {
-                                    DexIconMic(size = 20.dp, tint = DexTextPrimary)
-                                }
-                            }
-
-                            // 2. Primary Floating Companion Button
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .height(46.dp)
-                                    .clip(dexShape(13.dp))
-                                    .background(
-                                        if (isScreenPetActive) {
-                                            Brush.horizontalGradient(listOf(DexPurple, Color(0xFF6D28D9)))
-                                        } else {
-                                            Brush.horizontalGradient(listOf(DexCard, DexCard))
-                                        }
-                                    )
-                                    .border(
-                                        width = 1.dp,
-                                        color = if (isScreenPetActive) DexPurpleGlow else DexBorder,
-                                        shape = dexShape(13.dp)
-                                    )
-                                    .clickable { onToggleScreenPet() }
-                                    .padding(horizontal = 20.dp)
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    PixelPurrsiMark(
-                                        size = 15.dp,
-                                        tongueColor = if (isScreenPetActive) DexTealDot else DexPurpleBright
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = when {
-                                            isScreenPetActive && isFa -> "فعال روی صفحه"
-                                            isScreenPetActive -> "Active on Screen"
-                                            isFa -> "نمایش روی صفحه"
-                                            else -> "Show on Screen"
-                                        },
-                                        color = Color.White,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                }
-                            }
-
-                            // 3. Open Purrsi Studio (Poses, Skins & Care)
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .size(46.dp)
-                                    .clip(dexShape(13.dp))
-                                    .background(if (showStudioSheet) DexPurple.copy(alpha = 0.24f) else DexCard)
-                                    .border(
-                                        1.dp,
-                                        if (showStudioSheet) DexPurpleGlow else DexBorder,
-                                        dexShape(13.dp)
-                                    )
-                                    .semantics { contentDescription = if (isFa) "استودیو" else "Studio"; role = Role.Button }
-                                    .clickable { showStudioSheet = true }
-                            ) {
-                                DexIconPaw(size = 18.dp, tint = DexTextPrimary)
-                            }
-                        }
+                    } else {
+                    com.purrsi.ui.skin.DexSkinDock(
+                        skin = activeSkin,
+                        isFa = isFa,
+                        voiceRunning = voiceRunning,
+                        petActive = isScreenPetActive,
+                        studioOpen = showStudioSheet,
+                        onMic = { startOrStopInAppVoice() },
+                        onPet = { onToggleScreenPet() },
+                        onStudio = { showStudioSheet = true },
+                        onChat = { mainTab = 1 },
+                        // 1.9.2: the glass dock's mark button had no action; it selects Voice now.
+                        onVoice = { mainTab = 0 },
+                        onHubTab = { sub ->
+                            hubSubTab = sub
+                            GeminiLiveClient.pauseAnyActiveVoiceSession("switched to Hub tab")
+                            mainTab = 2
+                        },
+                        onOpenPetCard = { showPetSheet = true },
+                        micIcon = { tint, running ->
+                            if (running) DexIconStop(size = 18.dp, tint = tint) else DexIconMic(size = 20.dp, tint = tint)
+                        },
+                        pawIcon = { tint -> DexIconPaw(size = 18.dp, tint = tint) },
+                        markIcon = { tint -> PixelPurrsiMark(size = 14.dp, tintWhite = tint, tongueColor = DexTealDot) }
+                    )
                     }
                 }
             }

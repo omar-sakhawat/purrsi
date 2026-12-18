@@ -86,6 +86,7 @@ fun DexLivingPet(
 
     // Breathing: a slow sine that never stops, but is skipped entirely when motion is off or asleep.
     val breathe = rememberPulse(enabled && !poseSleeping, 3800, 0f, 1f)
+    val tilt = rememberDeviceTilt(enabled).value
 
     Box(
         modifier = modifier
@@ -96,7 +97,7 @@ fun DexLivingPet(
                 val w = size.width * if (poseSleeping) 0.46f else 0.34f
                 drawOval(
                     color = Color.Black.copy(alpha = if (poseSleeping) 0.22f else 0.30f),
-                    topLeft = androidx.compose.ui.geometry.Offset((size.width - w) / 2f, size.height * 0.93f),
+                    topLeft = androidx.compose.ui.geometry.Offset((size.width - w) / 2f + tilt.first * 10f, size.height * 0.93f),
                     size = androidx.compose.ui.geometry.Size(w, size.height * 0.05f)
                 )
             },
@@ -107,10 +108,10 @@ fun DexLivingPet(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    // weight: lean toward the touch, plus the breathing lift
-                    rotationZ = leanX.value * 3.2f
-                    translationX = leanX.value * (boxW * 0.012f)
-                    translationY = leanY.value * -6f - b * 1.5f
+                    // weight: lean toward the touch + tilt sensor, plus the breathing lift
+                    rotationZ = leanX.value * 3.2f + tilt.first * 4.5f
+                    translationX = leanX.value * (boxW * 0.012f) + tilt.first * 12f
+                    translationY = leanY.value * -6f - b * 1.5f + tilt.second * 8f
                     val lift = 1f + b * 0.012f
                     scaleX = lift * squash.value * if (facingLeft) -1f else 1f
                     scaleY = (2f - lift) * squash.value

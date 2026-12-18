@@ -543,7 +543,7 @@ object DexSkinState {
             // Keep the same defaults the three getters used: absent key → "classic" (which `fromId` maps to OCEAN
             // through RETIRED) and "match". Defaulting to null here would silently hand a first run a different theme.
             skin = DexSkin.fromId(
-                (all[com.purrsi.data.PurrsiPreferences.KEY_APP_SKIN] as? String) ?: "classic"
+                (all[com.purrsi.data.PurrsiPreferences.KEY_APP_SKIN] as? String) ?: "cyber"
             )
             islandSkin = IslandSkin.fromId(
                 (all[com.purrsi.data.PurrsiPreferences.KEY_ISLAND_SKIN] as? String) ?: "match"

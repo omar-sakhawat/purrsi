@@ -54,6 +54,8 @@ import androidx.compose.ui.unit.sp
 import com.purrsi.data.CompanionVitality
 import com.purrsi.data.PurrsiAccessory
 import com.purrsi.data.PurrsiPose
+import com.purrsi.data.PurrsiPreferences
+import com.purrsi.data.AmbientSoundscape
 import com.purrsi.live.LiveState
 
 private enum class StudioCategory(val labelFa: String, val labelEn: String) {
@@ -537,6 +539,112 @@ fun PurrsiStudioSheet(
                                     if (isFa) "غیرفعال" else "OFF"
                                 },
                                 color = if (beatSync) DexTealDot else DexTextMuted,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    // Theme Ambience Soundscape Card
+                    val context = androidx.compose.ui.platform.LocalContext.current
+                    var currentSoundscape by remember { com.purrsi.audio.FocusSoundscapeEngine.activeSoundscape }
+                    var gyroEnabled by remember {
+                        mutableStateOf(PurrsiPreferences.isGyroPhysicsEnabled(context))
+                    }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(dexShape(14.dp))
+                            .background(DexSurface)
+                            .border(
+                                1.dp,
+                                if (currentSoundscape != com.purrsi.data.AmbientSoundscape.OFF) DexPurpleGlow.copy(alpha = 0.7f) else DexBorder,
+                                dexShape(14.dp)
+                            )
+                            .clickable {
+                                val next = if (currentSoundscape == com.purrsi.data.AmbientSoundscape.OFF) {
+                                    com.purrsi.audio.FocusSoundscapeEngine.recommendedForSkin(com.purrsi.ui.skin.DexSkinState.skin)
+                                } else {
+                                    com.purrsi.data.AmbientSoundscape.OFF
+                                }
+                                currentSoundscape = next
+                                com.purrsi.audio.FocusSoundscapeEngine.setSoundscape(next)
+                                PurrsiPreferences.setPreferredSoundscape(context, next)
+                            }
+                            .padding(horizontal = 14.dp, vertical = 12.dp)
+                    ) {
+                        DexIconSparkle(size = 16.dp, tint = if (currentSoundscape != com.purrsi.data.AmbientSoundscape.OFF) DexPurpleGlow else DexTextMuted)
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = if (isFa) "محیط صوتی هوشمند تم" else "Theme Ambience DSP",
+                                color = DexTextPrimary,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = currentSoundscape.localized(isFa),
+                                color = if (currentSoundscape != com.purrsi.data.AmbientSoundscape.OFF) DexPurpleBright else DexTextMuted,
+                                fontSize = 11.sp
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    // Gyroscope 3D Parallax Depth Card
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(dexShape(14.dp))
+                            .background(DexSurface)
+                            .border(
+                                1.dp,
+                                if (gyroEnabled) DexTealDot.copy(alpha = 0.65f) else DexBorder,
+                                dexShape(14.dp)
+                            )
+                            .clickable {
+                                val next = !gyroEnabled
+                                gyroEnabled = next
+                                PurrsiPreferences.setGyroPhysicsEnabled(context, next)
+                            }
+                            .padding(horizontal = 14.dp, vertical = 12.dp)
+                    ) {
+                        DexIconSparkle(size = 16.dp, tint = if (gyroEnabled) DexTealDot else DexTextMuted)
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = if (isFa) "عمق سه‌بعدی ژیروسکوپ" else "Gyro 3D Depth Parallax",
+                                color = DexTextPrimary,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = if (isFa) "واکنش پس‌زمینه و پرسی به چرخش گوشی" else "Backdrop depth tilting with phone motion",
+                                color = DexTextMuted,
+                                fontSize = 11.sp
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .clip(dexShape(8.dp))
+                                .background(if (gyroEnabled) DexTealDot.copy(alpha = 0.20f) else DexCard)
+                                .border(
+                                    1.dp,
+                                    if (gyroEnabled) DexTealDot else DexBorder,
+                                    dexShape(8.dp)
+                                )
+                                .padding(horizontal = 10.dp, vertical = 5.dp)
+                        ) {
+                            Text(
+                                text = if (gyroEnabled) (if (isFa) "فعال" else "ON") else (if (isFa) "غیرفعال" else "OFF"),
+                                color = if (gyroEnabled) DexTealDot else DexTextMuted,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold
                             )

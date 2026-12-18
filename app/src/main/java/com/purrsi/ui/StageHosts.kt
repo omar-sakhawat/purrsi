@@ -19,7 +19,12 @@ internal fun StageSpriteHost(
     amplitudeState: androidx.compose.runtime.FloatState,
     softBodyState: androidx.compose.runtime.State<SoftBodySnapshot>,
     accessory: PurrsiAccessory,
-    beatSyncActive: Boolean
+    beatSyncActive: Boolean,
+    sizeDp: androidx.compose.ui.unit.Dp = 142.dp,
+    lookAt: Pair<Float, Float>? = null,
+    reaction: com.purrsi.feature.pet.PetReaction = com.purrsi.feature.pet.PetReaction.NONE,
+    reactionAtMs: Long = 0L,
+    petAct: com.purrsi.feature.pet.PetAct? = null
 ) {
     RealPurrsiSprite(
         freezeWhenCalm = true,
@@ -27,11 +32,15 @@ internal fun StageSpriteHost(
         liveState = liveState,
         amplitude = if (liveState == LiveState.SPEAKING || liveState == LiveState.LISTENING) amplitudeState.floatValue else 0f,
         isLoadingChat = false,
-        sizeDp = 142.dp,
+        sizeDp = sizeDp,
         softBody = softBodyState.value,
         showPointerStick = pose == PurrsiPose.POINTER,
         accessory = accessory,
-        beatSyncActive = beatSyncActive
+        beatSyncActive = beatSyncActive,
+        lookAt = lookAt,
+        reaction = reaction,
+        reactionAtMs = reactionAtMs,
+        petAct = petAct
     )
 }
 

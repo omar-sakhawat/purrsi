@@ -139,7 +139,12 @@ if [[ " ${WORLDS[*]} " == *" blinkcat "* ]]; then
     timeout 30s adb shell screencap -p /sdcard/purrsi-home.png
     timeout 30s adb pull /sdcard/purrsi-home.png "$OUT/$THEME-home.png" >/dev/null
     timeout 20s adb logcat -d > "$OUT/logcat-home-$THEME.txt"
-    if ! grep -F "ConceptHome rendered theme=$THEME" "$OUT/logcat-home-$THEME.txt"; then
+    if [ "${QA_REFERENCE_STUDY:-false}" = "true" ]; then
+      EXPECTED="ConceptHome rendered theme=$THEME"
+    else
+      EXPECTED="ShowcaseHome rendered theme=$THEME"
+    fi
+    if ! grep -F "$EXPECTED" "$OUT/logcat-home-$THEME.txt"; then
       echo "The expected QA home did not render for $THEME" >&2; exit 1
     fi
     python3 tools/check_scene3d_capture.py "$OUT/$THEME-home.png"

@@ -33,7 +33,13 @@ enum class HapticKind {
     /** Error / rejected action: single short buzz with a harsher shape. */
     REJECT,
     /** Celebration: completed focus session, new stage. */
-    CELEBRATE
+    CELEBRATE,
+    /** Gentle rhythmic feline purr vibration during stroking/petting. */
+    PURR,
+    /** Soft double nibble feedback on feeding. */
+    FEED,
+    /** Slow calming sigh pulse on catnap. */
+    NAP
 }
 
 /**
@@ -48,8 +54,7 @@ class DexHaptics(
     fun play(kind: HapticKind) {
         if (!enabled || kind == HapticKind.NONE) return
         // Prefer the view's HapticFeedbackConstants: it respects the user's system setting and lets
-        // the OEM map the effect to its own actuator. Fall back to a timed waveform only for the
-        // two multi-tick effects, which have no constant.
+        // the OEM map the effect to its own actuator. Fall back to a timed waveform only for multi-tick effects.
         val constant = when (kind) {
             HapticKind.TICK -> HapticFeedbackConstants.KEYBOARD_TAP
             HapticKind.CLICK -> HapticFeedbackConstants.CLOCK_TICK
@@ -57,11 +62,15 @@ class DexHaptics(
             HapticKind.PET -> HapticFeedbackConstants.CONTEXT_CLICK
             HapticKind.REJECT -> HapticFeedbackConstants.REJECT
             HapticKind.CELEBRATE -> HapticFeedbackConstants.LONG_PRESS
+            HapticKind.PURR, HapticKind.FEED, HapticKind.NAP -> HapticFeedbackConstants.CLOCK_TICK
             HapticKind.NONE -> return
         }
-        val handled = runCatching { view?.performHapticFeedback(constant) == true }.getOrDefault(false)
-        if (kind == HapticKind.CELEBRATE || kind == HapticKind.PET) waveform(kind)
-        if (!handled && kind != HapticKind.CELEBRATE && kind != HapticKind.PET) waveform(kind)
+        val multiPulse = kind == HapticKind.CELEBRATE || kind == HapticKind.PET ||
+            kind == HapticKind.PURR || kind == HapticKind.FEED || kind == HapticKind.NAP
+        val handled = if (!multiPulse) {
+            runCatching { view?.performHapticFeedback(constant) == true }.getOrDefault(false)
+        } else false
+        if (multiPulse || !handled) waveform(kind)
     }
 
     private fun waveform(kind: HapticKind) {
@@ -70,6 +79,9 @@ class DexHaptics(
         runCatching {
             val (timings, amps) = when (kind) {
                 HapticKind.PET -> longArrayOf(0, 12, 40, 12) to intArrayOf(0, 90, 0, 60)
+                HapticKind.PURR -> longArrayOf(0, 14, 24, 18, 22, 16, 26, 12) to intArrayOf(0, 40, 0, 56, 0, 46, 0, 30)
+                HapticKind.FEED -> longArrayOf(0, 10, 55, 10) to intArrayOf(0, 65, 0, 75)
+                HapticKind.NAP -> longArrayOf(0, 26) to intArrayOf(0, 38)
                 HapticKind.CELEBRATE -> longArrayOf(0, 18, 60, 18, 60, 26) to intArrayOf(0, 120, 0, 90, 0, 160)
                 HapticKind.REJECT -> longArrayOf(0, 24) to intArrayOf(0, 200)
                 HapticKind.CLICK -> longArrayOf(0, 10) to intArrayOf(0, 70)

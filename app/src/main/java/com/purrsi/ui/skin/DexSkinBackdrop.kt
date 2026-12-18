@@ -7,111 +7,106 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import kotlin.random.Random
+import com.purrsi.R
 import com.purrsi.live.LiveState
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.runtime.getValue
+import kotlin.random.Random
 
 /**
- * v13.7 full-screen backdrops, one per skin. Static art is recorded once with drawWithCache; the few moving
- * parts (scan bar, aurora blobs, code rain, petals) are separate layers moved with graphicsLayer only.
+ * Full-screen backdrops for all 13 Purrsi themes.
+ * Static art is cached with drawWithCache; dynamic ambient motion uses graphicsLayer.
  */
 @Composable
 fun DexSkinBackdrop(
     skin: DexSkin,
     modifier: Modifier = Modifier,
     animate: Boolean = DexSkinState.animatedEffects,
-    /** Purrsi 1.5: the backdrop reacts to the assistant state for every theme, not only CLASSIC. */
     liveState: LiveState = LiveState.IDLE,
     focusActive: Boolean = false
 ) {
     val fx = animate
-    Box(modifier.fillMaxSize()) {
+    val tilt = rememberDeviceTilt(animate).value
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .graphicsLayer {
+                scaleX = 1.04f
+                scaleY = 1.04f
+                translationX = -tilt.first * 16.dp.toPx()
+                translationY = -tilt.second * 12.dp.toPx()
+            }
+    ) {
         when (skin) {
             DexSkin.CYBER -> CyberBackdrop(fx)
             DexSkin.GLASS -> GlassBackdrop(fx)
-            DexSkin.NOTHING -> DotGridBackdrop(Color.Black, Color(0xFF1A1A1A), 18f, 1.1f)
             DexSkin.ARCADE -> ArcadeBackdrop(fx)
-            DexSkin.BRUTAL -> DotGridBackdrop(Color(0xFFFFF4E0), Color(0x22111111), 16f, 1.2f)
-            DexSkin.HOLO -> HoloBackdrop()
             DexSkin.SYNTHWAVE -> SynthBackdrop(fx)
-            DexSkin.MATRIX -> MatrixBackdrop(fx)
             DexSkin.SAKURA -> SakuraBackdrop(fx)
-            DexSkin.EMBER -> EmberBackdrop(fx)
             DexSkin.OCEAN -> OceanBackdrop(fx)
+            DexSkin.HOLO -> HoloBackdrop(fx)
+            DexSkin.EMBER -> EmberBackdrop(fx)
+            DexSkin.NOTHING -> NothingBackdrop(fx)
+            DexSkin.BRUTAL -> BrutalBackdrop()
             DexSkin.GOLD -> GoldBackdrop(fx)
-            // Purrsi 1.5: CLASSIC is no longer handled by a special case in MainActivity; it draws the
-            // obsidian/aurora canvas here with the rest of the themes.
-            DexSkin.NOIR -> NoirBackdrop(animate, liveState, focusActive)
+            DexSkin.MATRIX -> MatrixBackdrop(fx)
+            DexSkin.NOIR -> NoirBackdrop(fx, liveState, focusActive)
         }
     }
 }
 
 @Composable
-private fun DotGridBackdrop(bg: Color, dot: Color, stepDp: Float, rDp: Float) {
-    Spacer(
-        Modifier.fillMaxSize().drawWithCache {
-            val step = stepDp.dp.toPx()
-            val r = rDp.dp.toPx()
-            onDrawBehind {
-                drawRect(bg)
-                var y = step / 2
-                while (y < size.height) {
-                    var x = step / 2
-                    while (x < size.width) {
-                        drawCircle(dot, r, Offset(x, y))
-                        x += step
-                    }
-                    y += step
-                }
-            }
-        }
-    )
-}
-
-@Composable
 private fun CyberBackdrop(fx: Boolean) {
+    Image(
+        painter = painterResource(id = R.drawable.img_bg_cyber),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxSize()
+    )
     Spacer(
         Modifier.fillMaxSize().drawWithCache {
-            val step = 26.dp.toPx()
-            val grid = Color(0xFF00F0FF).copy(alpha = 0.07f)
-            val lines = 2.dp.toPx()
+            val topScrim = Brush.verticalGradient(
+                0.0f to Color(0xFF070512).copy(alpha = 0.72f),
+                0.28f to Color(0xFF09061A).copy(alpha = 0.16f),
+                0.70f to Color(0xFF09061A).copy(alpha = 0.25f),
+                1.0f to Color(0xFF060410).copy(alpha = 0.84f)
+            )
             onDrawBehind {
-                drawRect(Color(0xFF0A0A12))
-                drawRect(Brush.radialGradient(listOf(Color(0xFFFF2A6D).copy(alpha = 0.22f), Color.Transparent), center = Offset(size.width, 0f), radius = size.width * 1.1f))
-                drawRect(Brush.radialGradient(listOf(Color(0xFF00F0FF).copy(alpha = 0.16f), Color.Transparent), center = Offset(0f, size.height), radius = size.width * 1.0f))
-                var x = 0f
-                while (x < size.width) { drawLine(grid, Offset(x, 0f), Offset(x, size.height), 1f); x += step }
-                var y = 0f
-                while (y < size.height) { drawLine(grid, Offset(0f, y), Offset(size.width, y), 1f); y += step }
-                var s = 0f
-                while (s < size.height) { drawRect(Color.Black.copy(alpha = 0.18f), Offset(0f, s), Size(size.width, lines / 2)); s += lines * 2 }
+                drawRect(topScrim)
+                drawRect(
+                    Brush.radialGradient(
+                        listOf(Color(0xFFA855F7).copy(alpha = 0.22f), Color(0xFF00F0FF).copy(alpha = 0.08f), Color.Transparent),
+                        center = Offset(size.width * 0.5f, size.height * 0.44f),
+                        radius = size.width * 0.75f
+                    )
+                )
             }
         }
     )
@@ -124,7 +119,7 @@ private fun CyberBackdrop(fx: Boolean) {
                 Modifier.fillMaxWidth().height(90.dp)
                     .graphicsLayer { translationY = y.value * hPx }
                     .drawWithCache {
-                        val b = Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF00F0FF).copy(alpha = 0.07f), Color.Transparent))
+                        val b = Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF00F0FF).copy(alpha = 0.09f), Color.Transparent))
                         onDrawBehind { drawRect(b) }
                     }
             )
@@ -134,20 +129,97 @@ private fun CyberBackdrop(fx: Boolean) {
 
 @Composable
 private fun GlassBackdrop(fx: Boolean) {
-    Spacer(Modifier.fillMaxSize().drawWithCache {
-        val base = Brush.verticalGradient(listOf(Color(0xFF2A1065), Color(0xFF1A1B4B), Color(0xFF3A0B3F)))
-        onDrawBehind { drawRect(base) }
-    })
-    val t = if (fx) rememberInfiniteTransition(label = "aurora") else null
-    val a = t?.animateFloat(0f, 1f, infiniteRepeatable(tween(9000), RepeatMode.Reverse), label = "a1")
-    val b = t?.animateFloat(0f, 1f, infiniteRepeatable(tween(11000), RepeatMode.Reverse, StartOffset(2000)), label = "a2")
-    val c = t?.animateFloat(0f, 1f, infiniteRepeatable(tween(8000), RepeatMode.Reverse, StartOffset(4000)), label = "a3")
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val w = maxWidth
-        val h = maxHeight
-        AuroraBlob(Color(0xFF7C3AED), w * 0.95f, Modifier.offset(x = w * 0.30f, y = -h * 0.06f)) { a?.value ?: 0.5f }
-        AuroraBlob(Color(0xFF2563EB), w * 0.90f, Modifier.offset(x = -w * 0.30f, y = h * 0.34f)) { b?.value ?: 0.5f }
-        AuroraBlob(Color(0xFFDB2777), w * 0.85f, Modifier.offset(x = w * 0.35f, y = h * 0.66f)) { c?.value ?: 0.5f }
+    val t = if (fx) rememberInfiniteTransition(label = "glassDrift") else null
+    val p1 = t?.animateFloat(0f, 1f, infiniteRepeatable(tween(9000), RepeatMode.Reverse), label = "gd1")
+    val p2 = t?.animateFloat(0f, 1f, infiniteRepeatable(tween(11500), RepeatMode.Reverse, StartOffset(1500)), label = "gd2")
+    Spacer(
+        Modifier.fillMaxSize().drawWithCache {
+            val bgGrad = Brush.linearGradient(
+                colors = listOf(Color(0xFFD9D5F7), Color(0xFFEBD9F8), Color(0xFFC5CEF6), Color(0xFFAEBCEB)),
+                start = Offset(0f, 0f),
+                end = Offset(size.width, size.height)
+            )
+            onDrawBehind {
+                drawRect(bgGrad)
+                drawCircle(
+                    Brush.radialGradient(listOf(Color(0xFFFFFFFF).copy(alpha = 0.72f), Color(0xFFE0D4FC).copy(alpha = 0.25f), Color.Transparent)),
+                    radius = size.width * 0.65f,
+                    center = Offset(size.width * 0.14f, size.height * 0.14f)
+                )
+                drawCircle(
+                    Brush.radialGradient(listOf(Color(0xFFF5D0FE).copy(alpha = 0.55f), Color.Transparent)),
+                    radius = size.width * 0.62f,
+                    center = Offset(size.width * 0.90f, size.height * 0.24f)
+                )
+                val archW = size.width * 0.68f
+                val archH = size.height * 0.52f
+                val archLeft = (size.width - archW) / 2f
+                val archTop = size.height * 0.17f
+                val archPath = Path().apply {
+                    addRoundRect(
+                        RoundRect(
+                            left = archLeft,
+                            top = archTop,
+                            right = archLeft + archW,
+                            bottom = archTop + archH,
+                            topLeftCornerRadius = CornerRadius(archW / 2f, archW / 2f),
+                            topRightCornerRadius = CornerRadius(archW / 2f, archW / 2f),
+                            bottomLeftCornerRadius = CornerRadius(24.dp.toPx()),
+                            bottomRightCornerRadius = CornerRadius(24.dp.toPx())
+                        )
+                    )
+                }
+                clipPath(archPath) {
+                    drawRect(
+                        Brush.verticalGradient(listOf(Color(0xFF5FA5F9), Color(0xFF8CC5FF), Color(0xFFDCEBFF))),
+                        topLeft = Offset(archLeft, archTop),
+                        size = Size(archW, archH)
+                    )
+                    val clouds = listOf(
+                        Triple(archLeft + archW * 0.22f, archTop + archH * 0.34f, archW * 0.22f),
+                        Triple(archLeft + archW * 0.42f, archTop + archH * 0.31f, archW * 0.26f),
+                        Triple(archLeft + archW * 0.72f, archTop + archH * 0.44f, archW * 0.28f),
+                        Triple(archLeft + archW * 0.55f, archTop + archH * 0.48f, archW * 0.22f),
+                        Triple(archLeft + archW * 0.18f, archTop + archH * 0.55f, archW * 0.24f)
+                    )
+                    clouds.forEach { (cx, cy, cr) ->
+                        drawCircle(
+                            Brush.radialGradient(listOf(Color.White.copy(alpha = 0.88f), Color.White.copy(alpha = 0.32f), Color.Transparent), center = Offset(cx, cy), radius = cr),
+                            radius = cr,
+                            center = Offset(cx, cy)
+                        )
+                    }
+                }
+                drawPath(
+                    archPath,
+                    Brush.linearGradient(listOf(Color.White.copy(alpha = 0.85f), Color(0xFFC4B5FD).copy(alpha = 0.45f), Color.White.copy(alpha = 0.65f))),
+                    style = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round)
+                )
+                val pedTop = size.height * 0.675f
+                val pedW = size.width * 0.72f
+                val pedH = 54.dp.toPx()
+                val pedLeft = (size.width - pedW) / 2f
+                drawOval(
+                    Brush.radialGradient(listOf(Color.White.copy(alpha = 0.85f), Color(0xFFDCE4FF).copy(alpha = 0.55f), Color(0xFFA5B4FC).copy(alpha = 0.25f))),
+                    topLeft = Offset(pedLeft, pedTop),
+                    size = Size(pedW, pedH)
+                )
+                drawOval(
+                    Brush.linearGradient(listOf(Color.White.copy(alpha = 0.96f), Color(0xFF93C5FD).copy(alpha = 0.55f))),
+                    topLeft = Offset(pedLeft, pedTop),
+                    size = Size(pedW, pedH),
+                    style = Stroke(width = 2.5.dp.toPx())
+                )
+            }
+        }
+    )
+    if (fx) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val w = maxWidth
+            val h = maxHeight
+            AuroraBlob(Color(0xFFFFFFFF).copy(alpha = 0.45f), w * 0.55f, Modifier.offset(x = -w * 0.1f, y = h * 0.04f)) { p1?.value ?: 0.5f }
+            AuroraBlob(Color(0xFFC4B5FD).copy(alpha = 0.40f), w * 0.60f, Modifier.offset(x = w * 0.55f, y = h * 0.58f)) { p2?.value ?: 0.5f }
+        }
     }
 }
 
@@ -157,13 +229,13 @@ private fun AuroraBlob(color: Color, size: androidx.compose.ui.unit.Dp, modifier
         modifier.size(size)
             .graphicsLayer {
                 val p = phase()
-                translationX = (p - 0.5f) * 90f * density
-                translationY = (p - 0.5f) * 70f * density
-                scaleX = 0.92f + p * 0.18f
-                scaleY = 0.92f + p * 0.18f
+                translationX = (p - 0.5f) * 65f * density
+                translationY = (p - 0.5f) * 50f * density
+                scaleX = 0.94f + p * 0.14f
+                scaleY = 0.94f + p * 0.14f
             }
             .drawWithCache {
-                val br = Brush.radialGradient(listOf(color.copy(alpha = 0.78f), color.copy(alpha = 0.28f), Color.Transparent))
+                val br = Brush.radialGradient(listOf(color.copy(alpha = 0.55f), color.copy(alpha = 0.16f), Color.Transparent))
                 onDrawBehind { drawCircle(br) }
             }
     )
@@ -171,248 +243,139 @@ private fun AuroraBlob(color: Color, size: androidx.compose.ui.unit.Dp, modifier
 
 @Composable
 private fun ArcadeBackdrop(fx: Boolean) {
-    val stars = remember { val r = Random(7); List(40) { Triple(r.nextFloat(), r.nextFloat(), r.nextInt(2)) } }
+    val stars = remember { val r = Random(7); List(22) { Triple(r.nextFloat(), r.nextFloat() * 0.72f, r.nextInt(2)) } }
+    Image(
+        painter = painterResource(id = R.drawable.img_bg_arcade),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxSize()
+    )
     Spacer(
         Modifier.fillMaxSize().drawWithCache {
-            val px = 3.dp.toPx()
-            onDrawBehind {
-                drawRect(Color(0xFF1B1A3A))
-                stars.filter { it.third == 0 }.forEach { drawRect(Color.White.copy(alpha = 0.5f), Offset(it.first * size.width, it.second * size.height), Size(px, px)) }
-                var s = 0f
-                while (s < size.height) { drawRect(Color.Black.copy(alpha = 0.22f), Offset(0f, s), Size(size.width, px / 2)); s += px * 2 }
-                drawRect(Brush.radialGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.45f)), radius = size.maxDimension * 0.75f))
-            }
+            val scrim = Brush.verticalGradient(
+                0.0f to Color(0xFF10072B).copy(alpha = 0.76f),
+                0.28f to Color(0xFF190C3D).copy(alpha = 0.18f),
+                0.72f to Color(0xFF160B35).copy(alpha = 0.28f),
+                1.0f to Color(0xFF0E0624).copy(alpha = 0.85f)
+            )
+            onDrawBehind { drawRect(scrim) }
         }
     )
-    val t = if (fx) rememberInfiniteTransition(label = "twinkle") else null
-    val tw = t?.animateFloat(0.15f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "tw")
-    Spacer(
-        Modifier.fillMaxSize().graphicsLayer { alpha = tw?.value ?: 0.7f }.drawWithCache {
-            val px = 3.dp.toPx()
-            onDrawBehind {
-                stars.filter { it.third == 1 }.forEach { drawRect(Color(0xFFFFD23F), Offset(it.first * size.width, it.second * size.height), Size(px, px)) }
-            }
-        }
-    )
-}
-
-@Composable
-private fun HoloBackdrop() {
-    Spacer(
-        Modifier.fillMaxSize().drawWithCache {
-            val step = 20.dp.toPx()
-            val center = Offset(size.width / 2, size.height * 0.38f)
-            val maxD = size.maxDimension * 0.65f
-            onDrawBehind {
-                drawRect(Color(0xFF020617))
-                drawRect(Brush.radialGradient(listOf(Color(0xFF0E7490).copy(alpha = 0.85f), Color(0xFF020617)), center = center, radius = size.width * 0.95f))
-                var x = 0f
-                while (x < size.width) {
-                    val a = (1f - kotlin.math.abs(x - center.x) / maxD).coerceIn(0f, 1f) * 0.08f
-                    drawLine(Color(0xFF5EEAD4).copy(alpha = a), Offset(x, 0f), Offset(x, size.height), 1f); x += step
-                }
-                var y = 0f
-                while (y < size.height) {
-                    val a = (1f - kotlin.math.abs(y - center.y) / maxD).coerceIn(0f, 1f) * 0.08f
-                    drawLine(Color(0xFF5EEAD4).copy(alpha = a), Offset(0f, y), Offset(size.width, y), 1f); y += step
+    if (fx) {
+        val t = rememberInfiniteTransition(label = "twinkle")
+        val tw = t.animateFloat(0.25f, 1f, infiniteRepeatable(tween(950), RepeatMode.Reverse), label = "tw")
+        Spacer(
+            Modifier.fillMaxSize().graphicsLayer { alpha = tw.value }.drawWithCache {
+                val r = 2.6.dp.toPx()
+                onDrawBehind {
+                    stars.filter { it.third == 1 }.forEach {
+                        drawCircle(Color(0xFFFFD23F).copy(alpha = 0.82f), r, Offset(it.first * size.width, it.second * size.height))
+                    }
                 }
             }
-        }
-    )
+        )
+    }
 }
 
 @Composable
 private fun SynthBackdrop(fx: Boolean) {
-    val stars = remember { val r = Random(11); List(60) { Offset(r.nextFloat(), r.nextFloat() * 0.55f) } }
+    Image(
+        painter = painterResource(id = R.drawable.img_bg_synthwave),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxSize()
+    )
     Spacer(
         Modifier.fillMaxSize().drawWithCache {
-            val horizon = size.height * 0.80f
-            val sky = Brush.verticalGradient(listOf(Color(0xFF0B0314), Color(0xFF2A0B3D), Color(0xFF5B1550)), endY = horizon)
-            val floorBrush = Brush.verticalGradient(listOf(Color(0xFFF472B6).copy(alpha = 0.75f), Color(0xFFC026D3).copy(alpha = 0.25f)), startY = horizon, endY = size.height)
-            onDrawBehind {
-                drawRect(sky, size = Size(size.width, horizon))
-                drawRect(Color(0xFF14061F), Offset(0f, horizon), Size(size.width, size.height - horizon))
-                stars.forEach { drawCircle(Color.White.copy(alpha = 0.55f), 1.1f * density, Offset(it.x * size.width, it.y * size.height)) }
-                drawLine(Color(0xFFF472B6), Offset(0f, horizon), Offset(size.width, horizon), 2f * density)
-                val vx = size.width / 2
-                for (i in -10..10) drawLine(floorBrush, Offset(vx + i * size.width * 0.03f, horizon), Offset(vx + i * size.width * 0.22f, size.height), 1.2f * density)
-                for (k in 1..6) {
-                    val tt = k / 6f
-                    val y = horizon + (size.height - horizon) * tt * tt
-                    drawLine(floorBrush, Offset(0f, y), Offset(size.width, y), 1.2f * density)
+            val scrim = Brush.verticalGradient(
+                0.0f to Color(0xFF140424).copy(alpha = 0.72f),
+                0.28f to Color(0xFF1E0836).copy(alpha = 0.14f),
+                0.70f to Color(0xFF18052E).copy(alpha = 0.25f),
+                1.0f to Color(0xFF10031F).copy(alpha = 0.84f)
+            )
+            onDrawBehind { drawRect(scrim) }
+        }
+    )
+    if (fx) {
+        val t = rememberInfiniteTransition(label = "synthPulse")
+        val a = t.animateFloat(0.05f, 0.16f, infiniteRepeatable(tween(2400), RepeatMode.Reverse), label = "sp")
+        Spacer(
+            Modifier.fillMaxSize().drawWithCache {
+                onDrawBehind {
+                    drawRect(
+                        Brush.radialGradient(
+                            listOf(Color(0xFFF472B6).copy(alpha = a.value), Color.Transparent),
+                            center = Offset(size.width * 0.5f, size.height * 0.36f),
+                            radius = size.width * 0.75f
+                        )
+                    )
                 }
             }
-        }
-    )
-}
-
-private const val RainGlyphs = "01アイウエオカキクケコサシスセソ<>/=+*پرسی"
-
-@Composable
-private fun EmberBackdrop(fx: Boolean) {
-    Spacer(
-        Modifier.fillMaxSize().drawWithCache {
-            onDrawBehind {
-                drawRect(Brush.verticalGradient(listOf(Color(0xFF120A07), Color(0xFF1B0D08), Color(0xFF090504))))
-                drawRect(
-                    Brush.radialGradient(
-                        listOf(Color(0xFFF97316).copy(alpha = 0.24f), Color.Transparent),
-                        center = Offset(size.width * 0.5f, size.height * 1.05f), radius = size.width * 0.95f
-                    )
-                )
-            }
-        }
-    )
-    val sparks = remember { val r = Random(23); List(16) { Triple(r.nextFloat(), 5200 + r.nextInt(4200), r.nextInt(5000)) } }
-    val t = if (fx) rememberInfiniteTransition(label = "embers") else null
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val wPx = with(LocalDensity.current) { maxWidth.toPx() }
-        val hPx = with(LocalDensity.current) { maxHeight.toPx() }
-        sparks.forEachIndexed { i, (x0, dur, delayMs) ->
-            val a = t?.animateFloat(0f, 1f, infiniteRepeatable(tween(dur, easing = LinearEasing), initialStartOffset = StartOffset(delayMs)), label = "e$i")
-            Spacer(
-                Modifier.align(Alignment.TopStart).size(4.dp)
-                    .graphicsLayer {
-                        val p = a?.value ?: ((i * 0.13f) % 1f)
-                        translationX = x0 * wPx + kotlin.math.sin(p * 6.28f * 1.5f) * 18f * density
-                        translationY = hPx * 0.95f - p * (hPx * 0.95f)
-                        alpha = (1f - p) * 0.9f
-                    }
-                    .drawWithCache { onDrawBehind { drawCircle(Color(0xFFFDBA74), radius = size.minDimension / 2) } }
-            )
-        }
+        )
     }
 }
 
 @Composable
 private fun OceanBackdrop(fx: Boolean) {
+    Image(
+        painter = painterResource(id = R.drawable.img_bg_ocean),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxSize()
+    )
     Spacer(
         Modifier.fillMaxSize().drawWithCache {
-            val glow = Offset(size.width * 0.30f, size.height * 0.18f)
-            onDrawBehind {
-                drawRect(Brush.verticalGradient(listOf(Color(0xFF04141F), Color(0xFF03101A), Color(0xFF020A12))))
-                drawRect(Brush.radialGradient(listOf(Color(0xFF22D3EE).copy(alpha = 0.16f), Color.Transparent), center = glow, radius = size.width * 0.85f))
-                // slow caustic bands, static so the screen stays cheap
-                var y = 0f
-                var k = 0
-                val step = 34.dp.toPx()
-                while (y < size.height) {
-                    val wave = Path().apply {
-                        moveTo(0f, y)
-                        var x = 0f
-                        val amp = 8.dp.toPx() * (1f + (k % 3) * 0.35f)
-                        while (x <= size.width) {
-                            lineTo(x, y + kotlin.math.sin((x / size.width) * 6.28f + k) * amp)
-                            x += 18.dp.toPx()
-                        }
-                    }
-                    drawPath(wave, Color(0xFF38BDF8).copy(alpha = 0.07f), style = androidx.compose.ui.graphics.drawscope.Stroke(1f * density))
-                    y += step; k++
-                }
-            }
-        }
-    )
-    if (fx) {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val hPx = with(LocalDensity.current) { maxHeight.toPx() }
-            val t = rememberInfiniteTransition(label = "seaShine")
-            val y = t.animateFloat(-0.3f, 1.1f, infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "shineY")
-            Spacer(
-                Modifier.fillMaxWidth().height(160.dp)
-                    .graphicsLayer { translationY = y.value * hPx }
-                    .drawWithCache {
-                        val b = Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF22D3EE).copy(alpha = 0.06f), Color.Transparent))
-                        onDrawBehind { drawRect(b) }
-                    }
+            val scrim = Brush.verticalGradient(
+                0.0f to Color(0xFF021627).copy(alpha = 0.62f),
+                0.28f to Color(0xFF042238).copy(alpha = 0.12f),
+                0.68f to Color(0xFF03192B).copy(alpha = 0.30f),
+                1.0f to Color(0xFF020D18).copy(alpha = 0.85f)
             )
-        }
-    }
-}
-
-@Composable
-private fun GoldBackdrop(fx: Boolean) {
-    Spacer(
-        Modifier.fillMaxSize().drawWithCache {
-            val step = 22.dp.toPx()
-            onDrawBehind {
-                drawRect(Color(0xFF0A0803))
-                drawRect(Brush.radialGradient(listOf(Color(0xFFE9C46A).copy(alpha = 0.14f), Color.Transparent), center = Offset(size.width * 0.5f, size.height * 0.22f), radius = size.width * 0.9f))
-                var x = -size.height
-                while (x < size.width) {
-                    drawLine(Color(0xFFE9C46A).copy(alpha = 0.05f), Offset(x, 0f), Offset(x + size.height, size.height), 1f)
-                    x += step
-                }
-            }
+            onDrawBehind { drawRect(scrim) }
         }
     )
     if (fx) {
+        val bubbles = remember { val r = Random(19); List(10) { Triple(r.nextFloat(), 5500 + r.nextInt(4500), r.nextInt(4000)) } }
+        val t = rememberInfiniteTransition(label = "bubbles")
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val wPx = with(LocalDensity.current) { maxWidth.toPx() }
-            val t = rememberInfiniteTransition(label = "goldSheen")
-            val x = t.animateFloat(-0.4f, 1.2f, infiniteRepeatable(tween(11000, easing = LinearEasing)), label = "sheenX")
-            Spacer(
-                Modifier.fillMaxHeight().width(140.dp)
-                    .graphicsLayer { translationX = x.value * wPx; rotationZ = 18f }
-                    .drawWithCache {
-                        val b = Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFFF4D58D).copy(alpha = 0.07f), Color.Transparent))
-                        onDrawBehind { drawRect(b) }
-                    }
-            )
-        }
-    }
-}
-
-@Composable
-private fun MatrixBackdrop(fx: Boolean) {
-    Spacer(Modifier.fillMaxSize().drawWithCache { onDrawBehind { drawRect(Color(0xFF010A04)) } })
-    val cols = 12
-    val seeds = remember { val r = Random(42); List(cols) { Triple(r.nextFloat(), 4200 + r.nextInt(5200), r.nextInt(3000)) } }
-    val t = if (fx) rememberInfiniteTransition(label = "rain") else null
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val hPx = with(LocalDensity.current) { maxHeight.toPx() }
-        val colW = maxWidth / cols
-        seeds.forEachIndexed { i, (seed, dur, delayMs) ->
-            val anim = t?.animateFloat(-0.6f, 1.05f, infiniteRepeatable(tween(dur, easing = LinearEasing), initialStartOffset = StartOffset(delayMs)), label = "col$i")
-            Spacer(
-                Modifier.offset(x = colW * i).width(colW).height(maxHeight * 0.55f)
-                    .graphicsLayer { translationY = (anim?.value ?: seed) * hPx; alpha = 0.55f + seed * 0.4f }
-                    .drawWithCache {
-                        val r = Random(i * 31 + 7)
-                        val glyphH = 16.dp.toPx()
-                        val n = (size.height / glyphH).toInt().coerceAtLeast(1)
-                        val chars = List(n) { RainGlyphs[r.nextInt(RainGlyphs.length)].toString() }
-                        val paint = android.graphics.Paint().apply {
-                            isAntiAlias = true
-                            textSize = 13.dp.toPx()
-                            typeface = android.graphics.Typeface.MONOSPACE
-                            textAlign = android.graphics.Paint.Align.CENTER
+            val hPx = with(LocalDensity.current) { maxHeight.toPx() }
+            bubbles.forEachIndexed { i, (x0, dur, delayMs) ->
+                val a = t.animateFloat(0f, 1f, infiniteRepeatable(tween(dur, easing = LinearEasing), initialStartOffset = StartOffset(delayMs)), label = "b$i")
+                Spacer(
+                    Modifier.align(Alignment.TopStart).size((5 + (i % 4) * 2).dp)
+                        .graphicsLayer {
+                            val p = a.value
+                            translationX = x0 * wPx + kotlin.math.sin(p * 6.28f) * 12f * density
+                            translationY = hPx * 0.92f - p * (hPx * 0.92f)
+                            alpha = (1f - p) * 0.65f
                         }
-                        onDrawBehind {
-                            drawIntoCanvas { c ->
-                                chars.forEachIndexed { k, ch ->
-                                    val head = k == n - 1
-                                    val alpha = ((k + 1f) / n)
-                                    paint.color = (if (head) Color(0xFFD1FAE5) else Color(0xFF22C55E)).copy(alpha = alpha).toArgb()
-                                    c.nativeCanvas.drawText(ch, size.width / 2, (k + 1) * glyphH, paint)
-                                }
-                            }
+                        .drawWithCache {
+                            onDrawBehind { drawCircle(Color(0xFF7DD3FC).copy(alpha = 0.35f), style = Stroke(1.2f * density)) }
                         }
-                    }
-            )
+                )
+            }
         }
     }
 }
 
 @Composable
 private fun SakuraBackdrop(fx: Boolean) {
+    Image(
+        painter = painterResource(id = R.drawable.img_bg_sakura),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxSize()
+    )
     Spacer(
         Modifier.fillMaxSize().drawWithCache {
-            val sky = Brush.verticalGradient(listOf(Color(0xFF12081A), Color(0xFF2A1030), Color(0xFF1A0E1C)))
-            onDrawBehind {
-                drawRect(sky)
-                drawCircle(Brush.radialGradient(listOf(Color(0xFFFBCFE8).copy(alpha = 0.18f), Color.Transparent), center = Offset(size.width * 0.82f, size.height * 0.10f), radius = size.width * 0.6f),
-                    radius = size.width * 0.6f, center = Offset(size.width * 0.82f, size.height * 0.10f))
-            }
+            val scrim = Brush.verticalGradient(
+                0.0f to Color(0xFF140820).copy(alpha = 0.65f),
+                0.28f to Color(0xFF1A0B24).copy(alpha = 0.14f),
+                0.70f to Color(0xFF1A0B24).copy(alpha = 0.28f),
+                1.0f to Color(0xFF100718).copy(alpha = 0.85f)
+            )
+            onDrawBehind { drawRect(scrim) }
         }
     )
     val petals = remember { val r = Random(3); List(9) { Triple(r.nextFloat(), 7000 + r.nextInt(6000), r.nextInt(6000)) } }
@@ -443,45 +406,4 @@ private fun SakuraBackdrop(fx: Boolean) {
             )
         }
     }
-}
-
-
-/**
- * NOIR — 2.1.3. Black paper with a warm hairline grid and one slow gold halo; the only motion is the halo
- * breathing with the assistant state. Deliberately the quietest backdrop of the thirteen: no stars, no
- * scanlines, no neon. (It grew out of the old CLASSIC obsidian+aurora canvas, which is why the state-driven
- * glow is still here — that part was the best of the old theme.)
- */
-@Composable
-private fun NoirBackdrop(fx: Boolean, liveState: LiveState, focusActive: Boolean) {
-    val p = DexSkin.NOIR.palette
-    val glowTarget = when {
-        liveState == LiveState.ERROR -> Color(0xFF8E2F2F).copy(alpha = 0.18f)
-        liveState == LiveState.LISTENING -> Color(0xFF2F6E52).copy(alpha = 0.16f)
-        liveState == LiveState.SPEAKING -> p.primaryBright.copy(alpha = 0.17f)
-        focusActive -> p.primaryGlow.copy(alpha = 0.14f)
-        else -> p.primary.copy(alpha = 0.10f)
-    }
-    val glow by androidx.compose.animation.animateColorAsState(glowTarget, tween(900), label = "noirGlow")
-    Spacer(
-        Modifier.fillMaxSize().drawWithCache {
-            val step = 32.dp.toPx()
-            val halo = Offset(size.width * 0.5f, size.height * 0.32f)
-            val hr = size.width * 0.95f
-            onDrawBehind {
-                drawRect(p.bg)
-                // one vertical gold seam down the middle, a hair lighter than the paper
-                drawRect(p.primary.copy(alpha = 0.05f), topLeft = Offset(size.width / 2 - 1f, 0f), size = androidx.compose.ui.geometry.Size(2f, size.height))
-                // hairline grid — 1px, very low contrast, the "engraving" feel
-                var x = step * 0.5f
-                while (x < size.width) { drawLine(p.grid, Offset(x, 0f), Offset(x, size.height), 1f); x += step }
-                var y = step * 0.5f
-                while (y < size.height) { drawLine(p.grid, Offset(0f, y), Offset(size.width, y), 1f); y += step }
-                drawCircle(Brush.radialGradient(listOf(glow, Color.Transparent), center = halo, radius = hr), radius = hr, center = halo)
-                // a single gold rule behind the header, the theme's signature
-                drawLine(p.primary.copy(alpha = 0.35f), Offset(size.width * 0.18f, size.height * 0.055f), Offset(size.width * 0.82f, size.height * 0.055f), 1.5.dp.toPx())
-            }
-        }
-    )
-    if (fx) com.purrsi.ui.DexStarfieldLayer(accent = DexSkin.NOIR.palette.primaryGlow.copy(alpha = 0.35f))
 }

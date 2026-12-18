@@ -677,6 +677,10 @@ object Purrsi3DAtlasEngine {
         height: Float
     ) {
         if (width <= 1f || height <= 1f) return
+        if (PurrsiRealisticRenderer.getBitmap(context) != null) {
+            PurrsiRealisticRenderer.drawRealisticPortrait(context, canvas, width, height)
+            return
+        }
         val resId = if (isListening) R.drawable.atlas_listen else R.drawable.atlas_waiting
         val atlas = getAtlasBitmap(context, resId) ?: return
         val frame = if (isListening) listenStep.coerceIn(0, 5) else 0

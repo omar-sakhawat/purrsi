@@ -21,6 +21,9 @@ on:
       scene_worlds:
         description: "Optional space-separated subset of scene probe IDs (default: full QA set)"
         default: ""
+      reference_study:
+        description: "Capture the older reference-art study instead of the integrated showcase (true/false)"
+        default: "false"
   push:
     branches: [ 'qa/**' ]
 
@@ -62,9 +65,11 @@ jobs:
       - name: Enforce emoji-free production UI policy
         run: python3 tools/check_no_emoji.py
       - name: Build QA Purrsi and Tester APKs (unit tests run in parallel)
+        env:
+          REFERENCE_STUDY: ${{ github.event.inputs.reference_study || 'false' }}
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleRelease :tester:assembleRelease -PdexQaX86=true --refresh-dependencies -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseG1GC -Dfile.encoding=UTF-8" -Dorg.gradle.workers.max=4 --stacktrace
+          ./gradlew :app:assembleRelease :tester:assembleRelease -PdexQaX86=true "-PdexReferenceStudy=$REFERENCE_STUDY" --refresh-dependencies -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseG1GC -Dfile.encoding=UTF-8" -Dorg.gradle.workers.max=4 --stacktrace
       - uses: actions/upload-artifact@v7
         with:
           name: qa-apk
@@ -212,6 +217,7 @@ jobs:
         env:
           QA_OUT: qa_out_api${{ matrix.api }}_scene3d
           QA_WORLDS: ${{ github.event.inputs.scene_worlds || '' }}
+          QA_REFERENCE_STUDY: ${{ github.event.inputs.reference_study || 'false' }}
         with:
           api-level: ${{ matrix.api }}
           target: ${{ env.EMU_TARGET }}

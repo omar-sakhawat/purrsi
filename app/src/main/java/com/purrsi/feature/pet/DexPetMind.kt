@@ -122,6 +122,16 @@ object PetMindRules {
     }
 }
 
+enum class PetReaction {
+    NONE,
+    PET,
+    FEED,
+    PLAY,
+    GROOM,
+    NAP,
+    SURPRISE
+}
+
 /**
  * The running mind. One instance for the whole process (home screen, floating pet and chat stage all
  * read the same [state]), so Purrsi is *one* animal and not three copies.
@@ -132,10 +142,12 @@ object DexPetMind {
         val startedAtMs: Long = 0L,
         val facingLeft: Boolean = false,
         /** The act was started because the user touched Purrsi (gets a bubble, not just an animation). */
-        val fromTouch: Boolean = false
+        val fromTouch: Boolean = false,
+        val reaction: PetReaction = PetReaction.NONE,
+        val reactionAtMs: Long = 0L
     ) {
-        val isNapping: Boolean get() = act == PetAct.NAP
-        val isPlaying: Boolean get() = act == PetAct.PLAY || act == PetAct.HOP
+        val isNapping: Boolean get() = act == PetAct.NAP || reaction == PetReaction.NAP
+        val isPlaying: Boolean get() = act == PetAct.PLAY || act == PetAct.HOP || reaction == PetReaction.PLAY
     }
 
     private val _state = MutableStateFlow(Snapshot())
@@ -154,7 +166,22 @@ object DexPetMind {
     /** The user did something (tap, pet, voice turn). Resets the quiet clock; the pet answers. */
     fun onUserTouch(nowMs: Long = now()): Snapshot {
         lastUserAtMs = nowMs
-        return start(PetMindRules.onPetted(rnd), nowMs, fromTouch = true)
+        return start(PetMindRules.onPetted(rnd), nowMs, fromTouch = true, reaction = PetReaction.PET)
+    }
+
+    /** Triggers a synchronized care/play reaction on the cat sprite across the active screen. */
+    fun triggerReaction(reaction: PetReaction, nowMs: Long = now()): Snapshot {
+        lastUserAtMs = nowMs
+        val targetAct = when (reaction) {
+            PetReaction.PET -> PetAct.HOP
+            PetReaction.FEED -> PetAct.WATCH
+            PetReaction.PLAY -> PetAct.PLAY
+            PetReaction.GROOM -> PetAct.GROOM
+            PetReaction.NAP -> PetAct.NAP
+            PetReaction.SURPRISE -> PetAct.ALERT
+            PetReaction.NONE -> PetAct.WATCH
+        }
+        return start(targetAct, nowMs, fromTouch = true, reaction = reaction)
     }
 
     /** A notification or a loud sound reached the phone. */
@@ -162,7 +189,7 @@ object DexPetMind {
         val act = PetMindRules.onSound(_state.value.act, rnd) ?: return
         // A sound never overrides the user's own interaction for the first few seconds.
         if (nowMs - lastUserAtMs < 4_000L) return
-        start(act, nowMs, fromTouch = false)
+        start(act, nowMs, fromTouch = false, reaction = PetReaction.SURPRISE)
     }
 
     /**
@@ -185,15 +212,27 @@ object DexPetMind {
         val act = PetMindRules.pick(
             PetMindRules.weights(hour, quiet, energy, charged, batteryPct, previous), rnd
         )
-        start(act, nowMs, fromTouch = false)
+        start(act, nowMs, fromTouch = false, reaction = PetReaction.NONE)
         return true
     }
 
-    private fun start(act: PetAct, nowMs: Long, fromTouch: Boolean): Snapshot {
+    private fun start(
+        act: PetAct,
+        nowMs: Long,
+        fromTouch: Boolean,
+        reaction: PetReaction = PetReaction.NONE
+    ): Snapshot {
         // Nap -> wake is a real transition: the cat must not teleport from sleeping to hopping.
         val resolved = if (previous == PetAct.NAP && act != PetAct.NAP && !fromTouch) PetAct.WAKE else act
         val facing = if (resolved == PetAct.LOOK_AROUND || resolved == PetAct.WANDER) rnd.nextBoolean() else _state.value.facingLeft
-        val snap = Snapshot(act = resolved, startedAtMs = nowMs, facingLeft = facing, fromTouch = fromTouch)
+        val snap = Snapshot(
+            act = resolved,
+            startedAtMs = nowMs,
+            facingLeft = facing,
+            fromTouch = fromTouch,
+            reaction = reaction,
+            reactionAtMs = if (reaction != PetReaction.NONE) nowMs else 0L
+        )
         previous = resolved
         nextAtMs = nowMs + PetMindRules.nextGapMs(resolved, rnd)
         _state.value = snap
