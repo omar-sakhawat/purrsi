@@ -16,6 +16,10 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        // Robolectric's large runtime JAR can hit Maven Central rate limits on shared CI runners.
+        maven("https://maven-central.storage-download.googleapis.com/maven2") {
+            content { includeGroup("org.robolectric") }
+        }
         mavenCentral()
     }
 }

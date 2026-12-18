@@ -101,7 +101,7 @@ if [[ " ${WORLDS[*]} " == *" blinkcat "* ]]; then
     python3 tools/check_scene3d_motion.py "$OUT/$THEME-open.png" "$OUT/$THEME-closed.png"
   done
   # Also capture the actual app home, not just the isolated animation probe.
-  # An untouched fresh install maps the legacy classic default to Ocean.
+  # Initial launch creates preferences; every captured theme is selected explicitly below.
   # 540x1200 at the Pixel 6 default density is only ~206dp wide, which is not a
   # representative phone layout. 240dpi makes the screenshot 360x800dp.
   timeout 20s adb shell wm density 240
@@ -115,7 +115,7 @@ if [[ " ${WORLDS[*]} " == *" blinkcat "* ]]; then
   fi
   timeout 20s adb shell dumpsys window > "$OUT/window-home.txt"
   timeout 30s adb shell screencap -p /sdcard/purrsi-home.png
-  timeout 30s adb pull /sdcard/purrsi-home.png "$OUT/ocean-home.png"
+  timeout 30s adb pull /sdcard/purrsi-home.png "$OUT/initial-home.png"
   timeout 20s adb logcat -d > "$OUT/logcat-home.txt" || true
   # This is a fresh CI emulator only. Root access lets us switch real app
   # preferences without embedding fake navigation or hard-coded sample stats.
@@ -123,7 +123,7 @@ if [[ " ${WORLDS[*]} " == *" blinkcat "* ]]; then
   timeout 60s adb wait-for-device
   PREF=/data/data/app.purrsi/shared_prefs/purrsi_companion_prefs.xml
   OWNER=$(timeout 20s adb shell stat -c '%u:%g' /data/data/app.purrsi | tr -d '\r')
-  for THEME in cyber sakura arcade glass synthwave noir nothing brutal holo matrix ember gold; do
+  for THEME in ocean cyber sakura arcade glass synthwave noir nothing brutal holo matrix ember gold; do
     timeout 20s adb shell am force-stop app.purrsi
     timeout 20s adb pull "$PREF" "$OUT/qa-prefs.xml" >/dev/null
     python3 tools/set_qa_theme.py "$OUT/qa-prefs.xml" "$THEME"

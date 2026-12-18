@@ -264,7 +264,7 @@ internal fun HudProgressBar(progress: Float, brush: Brush, track: Color = Color.
     Box(modifier = Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(50)).background(track)) {
         Box(
             modifier = Modifier
-                .fillMaxWidth(progress.coerceIn(0.06f, 1f))
+                .fillMaxWidth(progress.coerceIn(0f, 1f))
                 .height(height)
                 .clip(RoundedCornerShape(50))
                 .background(brush)

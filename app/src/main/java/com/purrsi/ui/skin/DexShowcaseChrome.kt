@@ -383,7 +383,7 @@ internal fun ShowcaseDock(
         DexSkin.MATRIX -> Color(0xFF22C55E).copy(alpha = 0.55f)
         DexSkin.NOIR -> Color(0xFFC9A154).copy(alpha = 0.45f)
     }
-    val activeTint = when (skin) {
+    val defaultActiveTint = when (skin) {
         DexSkin.CYBER -> Color(0xFFF0ABFC)
         DexSkin.SAKURA -> Color(0xFFF472B6)
         DexSkin.OCEAN -> Color(0xFF67E8F9)
@@ -398,6 +398,13 @@ internal fun ShowcaseDock(
         DexSkin.MATRIX -> Color(0xFF4ADE80)
         DexSkin.NOIR -> Color(0xFFE9C46A)
     }
+    // Keep the original artwork direction until the user chooses a per-theme accent.
+    // The state palette read makes a saved change recompose immediately.
+    val chosenAccent = DexSkinState.palette.accent
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val activeTint = if (ThemeAccentStore.get(context, skin) == ThemeAccentChoice.DEFAULT) defaultActiveTint
+        else if (DexContrast.ratio(chosenAccent, dockBg) >= 4.5) chosenAccent
+        else if (skin == DexSkin.GLASS || skin == DexSkin.BRUTAL) Color(0xFF292447) else Color.White
     val idleTint = when (skin) {
         DexSkin.GLASS -> Color(0xFF4B456B)
         DexSkin.BRUTAL -> Ink
