@@ -4,6 +4,7 @@ Weights are height-based and require visual review. No fake blink or lip-sync.
 """
 import math, os, sys
 import bpy
+import bmesh
 from mathutils import Vector
 
 src, out = map(os.path.abspath, sys.argv[sys.argv.index('--')+1:])
@@ -15,6 +16,19 @@ obj = meshes[0]
 bpy.context.view_layer.objects.active=obj; obj.select_set(True)
 bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
 points = [v.co for v in obj.data.vertices]
+zmin=min(v.z for v in points);zmax=max(v.z for v in points);height=zmax-zmin
+# The image-to-3D model hallucinated a thin ground slab connected to the feet.
+# Trim only the very bottom slice; this is experimental because it also opens
+# the foot soles, so preserve the original and review every angle afterwards.
+bm=bmesh.new();bm.from_mesh(obj.data)
+cutoff=zmin+height*.008
+slab=[f for f in bm.faces if max(v.co.z for v in f.verts)<cutoff]
+print('BOTTOM_SLICE_FACES_REMOVED',len(slab))
+bmesh.ops.delete(bm,geom=slab,context='FACES')
+loose=[v for v in bm.verts if not v.link_faces]
+bmesh.ops.delete(bm,geom=loose,context='VERTS')
+bm.to_mesh(obj.data);bm.free();obj.data.update()
+points=[v.co for v in obj.data.vertices]
 zmin=min(v.z for v in points);zmax=max(v.z for v in points);height=zmax-zmin
 xmid=(min(v.x for v in points)+max(v.x for v in points))/2
 ymin=min(v.y for v in points);ymax=max(v.y for v in points);ymid=(ymin+ymax)/2
