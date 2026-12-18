@@ -13,8 +13,11 @@ os.makedirs(out, exist_ok=True)
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
 bpy.ops.import_scene.gltf(filepath=source)
 meshes=[o for o in bpy.context.scene.objects if o.type=='MESH']
-if len(meshes)!=1: raise RuntimeError('Expected exactly one rigged cat mesh')
-obj=meshes[0]; bm=bmesh.new();bm.from_mesh(obj.data)
+if not meshes: raise RuntimeError('No cat mesh imported')
+# glTF import may split one cat into material primitives. Repair the largest
+# primitive only; leave smaller accessories untouched and report the split.
+obj=max(meshes, key=lambda o: len(o.data.polygons)); print('IMPORTED_MESHES', [(o.name,len(o.data.polygons)) for o in meshes])
+bm=bmesh.new();bm.from_mesh(obj.data)
 zmin=min(v.co.z for v in bm.verts); zmax=max(v.co.z for v in bm.verts); height=zmax-zmin
 # Connected components of boundary edges; reject anything reaching above the
 # bottom 3.5% or spanning a suspiciously large part of the character.
