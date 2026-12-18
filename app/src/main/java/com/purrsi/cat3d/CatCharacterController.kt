@@ -18,6 +18,7 @@ class CatCharacterController(
     surface: SurfaceView,
     glb: ByteArray,
     experimentalVulkan: Boolean = false,
+    experimentalBrightLight: Boolean = false,
     private val pilotClipAliases: Boolean = false,
     private val debugInteractions: Boolean = false
 ) : Choreographer.FrameCallback {
@@ -57,6 +58,7 @@ class CatCharacterController(
         if (experimentalVulkan) {
             val light = viewer.engine.lightManager
             light.setDirection(light.getInstance(viewer.light), 0f, -0.45f, -1f)
+            if (experimentalBrightLight) light.setIntensity(light.getInstance(viewer.light), 400_000f)
             viewer.renderer.clearOptions = viewer.renderer.clearOptions.apply {
                 clear = true
                 clearColor = floatArrayOf(0.025f, 0.045f, 0.065f, 1f)
