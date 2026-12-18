@@ -11,7 +11,7 @@ if len(args) != 3:
 fbx, texture, output = map(os.path.abspath, args)
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.object.delete(use_global=False)
-bpy.ops.import_scene.fbx(filepath=fbx, use_anim=True)
+bpy.ops.import_scene.fbx(filepath=fbx)
 meshes = [obj for obj in bpy.context.scene.objects if obj.type == 'MESH']
 armatures = [obj for obj in bpy.context.scene.objects if obj.type == 'ARMATURE']
 if not meshes or not armatures:
@@ -34,6 +34,11 @@ for obj in meshes:
             material.node_tree.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
             material.node_tree.links.new(tex.outputs['Alpha'], bsdf.inputs['Alpha'])
 # Version-compatible export: Blender 3.x uses NLA tracks for separately named clips.
-bpy.ops.export_scene.gltf(filepath=output, export_format='GLB', export_animations=True,
-                          export_nla_strips=True, export_morph=True)
+properties = bpy.ops.export_scene.gltf.get_rna_type().properties
+options = {'filepath': output, 'export_format': 'GLB', 'export_animations': True, 'export_morph': True}
+if 'export_nla_strips' in properties:
+    options['export_nla_strips'] = True
+if 'export_animation_mode' in properties:
+    options['export_animation_mode'] = 'ACTIONS'
+bpy.ops.export_scene.gltf(**options)
 print('GLB_BYTES:', os.path.getsize(output))
