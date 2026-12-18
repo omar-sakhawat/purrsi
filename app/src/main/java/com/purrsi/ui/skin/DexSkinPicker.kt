@@ -135,9 +135,9 @@ fun DexSkinPickerSheet(isFa: Boolean, scrollState: androidx.compose.foundation.S
                         .toggleable(value = referenceCat, role = Role.Switch) { DexSkinState.setReferenceCatArt(context, it) }
                         .padding(14.dp)) {
                     Column(Modifier.weight(1f)) {
-                        Text(if (isFa) "گربه شبیه تصویر نمونه" else "Reference-art cat", color = p.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        Text(if (isFa) "تصویر ثابت با حرکت صحنه؛ برای گربهٔ تعاملی و لوازم، خاموش کن."
-                            else "Still artwork with stage motion; turn off for the interactive cat and accessories.",
+                        Text(if (isFa) "صحنه و گربه شبیه تصویر نمونه" else "Reference-art scene and cat", color = p.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text(if (isFa) "تصویر ثابت؛ برای صحنه و گربهٔ تعاملی قبلی، خاموش کن."
+                            else "Still artwork; turn off for the previous scene and interactive cat.",
                             color = p.muted, fontSize = 11.sp)
                     }
                     Spacer(Modifier.width(10.dp))

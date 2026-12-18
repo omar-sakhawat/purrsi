@@ -64,7 +64,19 @@ fun DexSkinBackdrop(
                 translationY = -tilt.second * 12.dp.toPx()
             }
     ) {
-        when (skin) {
+        val referenceBackground = when (skin) {
+            DexSkin.OCEAN -> R.drawable.reference_bg_ocean
+            DexSkin.CYBER -> R.drawable.reference_bg_cyber
+            DexSkin.SAKURA -> R.drawable.reference_bg_sakura
+            DexSkin.ARCADE -> R.drawable.reference_bg_arcade
+            DexSkin.GLASS -> R.drawable.reference_bg_glass
+            DexSkin.SYNTHWAVE -> R.drawable.reference_bg_synthwave
+            else -> null
+        }
+        if (DexSkinState.referenceCatArt && referenceBackground != null) {
+            Image(painter = painterResource(referenceBackground), contentDescription = null,
+                contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        } else when (skin) {
             DexSkin.CYBER -> CyberBackdrop(fx)
             DexSkin.GLASS -> GlassBackdrop(fx)
             DexSkin.ARCADE -> ArcadeBackdrop(fx)

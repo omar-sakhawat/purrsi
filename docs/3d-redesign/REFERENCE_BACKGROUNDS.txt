@@ -1,0 +1,4 @@
+Reference background images are AI-generated environmental art based on the
+six user-approved Purrsi concept images. They contain no functional UI and are
+rendered behind the real app controls. The previous scenes remain available
+when the reference-art scene and cat setting is disabled.
