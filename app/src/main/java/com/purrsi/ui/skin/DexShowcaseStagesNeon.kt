@@ -214,7 +214,7 @@ internal fun ColumnScope.CyberShowcaseHome(
         }
 
         Box(modifier = Modifier.align(Alignment.BottomCenter).padding(top = 18.dp)) {
-            sprite(if (scrollableMode) 168.dp else 190.dp)
+            sprite(if (DexSkinState.referenceCatArt) (if (scrollableMode) 205.dp else 236.dp) else if (scrollableMode) 168.dp else 190.dp)
         }
 
         Column(
@@ -401,7 +401,7 @@ internal fun ColumnScope.SynthwaveShowcaseHome(
             .then(if (scrollableMode) Modifier.height(235.dp) else Modifier.weight(1f))
             .padding(bottom = 4.dp)
     ) {
-        sprite(if (scrollableMode) 174.dp else 196.dp)
+        sprite(if (DexSkinState.referenceCatArt) (if (scrollableMode) 210.dp else 240.dp) else if (scrollableMode) 174.dp else 196.dp)
     }
 
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -585,7 +585,7 @@ internal fun ColumnScope.ArcadeShowcaseHome(
             .then(if (scrollableMode) Modifier.height(240.dp) else Modifier.weight(1f))
             .padding(bottom = 6.dp)
     ) {
-        sprite(if (scrollableMode) 176.dp else 202.dp)
+        sprite(if (DexSkinState.referenceCatArt) (if (scrollableMode) 210.dp else 240.dp) else if (scrollableMode) 176.dp else 202.dp)
     }
 
     Row(

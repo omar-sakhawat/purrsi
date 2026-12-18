@@ -12,11 +12,11 @@ import androidx.compose.ui.platform.LocalContext
 
 /** Still reference artwork. Motion and touch are provided by the surrounding DexLivingPet. */
 @Composable
-internal fun OceanReferenceCat(fallback: @Composable () -> Unit) {
+internal fun ReferenceCat(theme: String, fallback: @Composable () -> Unit) {
     val context = LocalContext.current
-    val image = remember(context) {
+    val image = remember(context, theme) {
         runCatching {
-            context.assets.open("referencecats/ocean.webp").use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+            context.assets.open("referencecats/$theme.webp").use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
         }.getOrNull()
     }
     if (image == null) fallback()

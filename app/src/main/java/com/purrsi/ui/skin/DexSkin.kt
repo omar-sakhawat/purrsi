@@ -518,13 +518,13 @@ object DexSkinState {
 
     fun shouldCalm(idleMs: Long, busy: Boolean): Boolean = !busy && idleMs >= CALM_AFTER_MS
 
-    // Ocean has a reference-art option; the interactive character remains available.
-    var oceanReferenceCat: Boolean by mutableStateOf(true)
+    // Reference-art option for the six themes with approved samples; the interactive character remains available.
+    var referenceCatArt: Boolean by mutableStateOf(true)
         private set
 
-    fun setOceanReferenceCat(context: Context, enabled: Boolean) {
-        oceanReferenceCat = enabled
-        PurrsiPreferences.getPrefs(context).edit().putBoolean("purr_ocean_reference_cat_v1", enabled).apply()
+    fun setReferenceCatArt(context: Context, enabled: Boolean) {
+        referenceCatArt = enabled
+        PurrsiPreferences.getPrefs(context).edit().putBoolean("purr_reference_cat_art_v1", enabled).apply()
     }
 
     private var activeAccent: ThemeAccentChoice by mutableStateOf(ThemeAccentChoice.DEFAULT)
@@ -559,7 +559,8 @@ object DexSkinState {
             )
             userEffects = (all[com.purrsi.data.PurrsiPreferences.KEY_SKIN_EFFECTS] as? Boolean) ?: true
             activeAccent = ThemeAccentStore.get(context, skin)
-            oceanReferenceCat = (all["purr_ocean_reference_cat_v1"] as? Boolean) ?: true
+            referenceCatArt = (all["purr_reference_cat_art_v1"] as? Boolean)
+                ?: (all["purr_ocean_reference_cat_v1"] as? Boolean) ?: true
             loaded = true
         }
     }

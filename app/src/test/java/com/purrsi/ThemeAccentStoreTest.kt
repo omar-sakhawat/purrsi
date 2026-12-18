@@ -46,17 +46,17 @@ class ThemeAccentStoreTest {
         }
     }
 
-    @Test fun oceanCharacterChoicePersistsAcrossReload() {
+    @Test fun referenceCharacterChoicePersistsAcrossReload() {
         val c: Context = ApplicationProvider.getApplicationContext()
         try {
-            com.purrsi.ui.skin.DexSkinState.setOceanReferenceCat(c, false)
+            com.purrsi.ui.skin.DexSkinState.setReferenceCatArt(c, false)
             com.purrsi.ui.skin.DexSkinState.load(c)
-            assertEquals(false, com.purrsi.ui.skin.DexSkinState.oceanReferenceCat)
-            com.purrsi.ui.skin.DexSkinState.setOceanReferenceCat(c, true)
+            assertEquals(false, com.purrsi.ui.skin.DexSkinState.referenceCatArt)
+            com.purrsi.ui.skin.DexSkinState.setReferenceCatArt(c, true)
             com.purrsi.ui.skin.DexSkinState.load(c)
-            assertEquals(true, com.purrsi.ui.skin.DexSkinState.oceanReferenceCat)
+            assertEquals(true, com.purrsi.ui.skin.DexSkinState.referenceCatArt)
         } finally {
-            com.purrsi.data.PurrsiPreferences.getPrefs(c).edit().remove("purr_ocean_reference_cat_v1").apply()
+            com.purrsi.data.PurrsiPreferences.getPrefs(c).edit().remove("purr_reference_cat_art_v1").apply()
             com.purrsi.ui.skin.DexSkinState.load(c)
         }
     }

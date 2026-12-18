@@ -334,8 +334,12 @@ internal fun SkinnedVoiceStage(
                         sleeping = petPose == PurrsiPose.SLEEP,
                         touchTicket = petTicket
                     )
-                } else if (skin == com.purrsi.ui.skin.DexSkin.OCEAN && com.purrsi.ui.skin.DexSkinState.oceanReferenceCat) {
-                    OceanReferenceCat {
+                } else if (com.purrsi.ui.skin.DexSkinState.referenceCatArt && skin in setOf(
+                    com.purrsi.ui.skin.DexSkin.OCEAN, com.purrsi.ui.skin.DexSkin.CYBER,
+                    com.purrsi.ui.skin.DexSkin.SAKURA, com.purrsi.ui.skin.DexSkin.ARCADE,
+                    com.purrsi.ui.skin.DexSkin.GLASS, com.purrsi.ui.skin.DexSkin.SYNTHWAVE
+                )) {
+                    ReferenceCat(skin.id) {
                         StageSpriteHost(pose = petPose, liveState = liveState, amplitudeState = amplitudeState,
                             softBodyState = stageSoftBodyState, accessory = accessory, beatSyncActive = beatSyncActive,
                             sizeDp = spriteSize, lookAt = lookAt, reaction = pet.reaction,

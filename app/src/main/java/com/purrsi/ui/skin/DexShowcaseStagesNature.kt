@@ -137,7 +137,7 @@ internal fun ColumnScope.SakuraShowcaseHome(
         }
 
         Box(modifier = Modifier.align(Alignment.BottomCenter).padding(top = 16.dp)) {
-            sprite(if (scrollableMode) 172.dp else 196.dp)
+            sprite(if (DexSkinState.referenceCatArt) (if (scrollableMode) 208.dp else 240.dp) else if (scrollableMode) 172.dp else 196.dp)
         }
 
         Column(
@@ -281,7 +281,7 @@ internal fun ColumnScope.OceanShowcaseHome(
             .padding(bottom = 6.dp)
     ) {
         val referenceSize = minOf(maxWidth * .91f, maxHeight * .95f)
-        sprite(if (DexSkinState.oceanReferenceCat) referenceSize else if (scrollableMode) 182.dp else 204.dp)
+        sprite(if (DexSkinState.referenceCatArt) referenceSize else if (scrollableMode) 182.dp else 204.dp)
     }
 
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -531,7 +531,7 @@ internal fun ColumnScope.GlassShowcaseHome(
             contentAlignment = Alignment.BottomCenter,
             modifier = Modifier.align(Alignment.BottomCenter).padding(top = 32.dp)
         ) {
-            sprite(if (scrollableMode) 174.dp else 198.dp)
+            sprite(if (DexSkinState.referenceCatArt) (if (scrollableMode) 210.dp else 240.dp) else if (scrollableMode) 174.dp else 198.dp)
         }
     }
 

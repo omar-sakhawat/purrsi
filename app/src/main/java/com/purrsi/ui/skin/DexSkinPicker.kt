@@ -126,16 +126,16 @@ fun DexSkinPickerSheet(isFa: Boolean, scrollState: androidx.compose.foundation.S
             }
             Spacer(Modifier.height(8.dp))
             ThemeAccentSection(current, isFa)
-            if (current == DexSkin.OCEAN) {
+            if (current in setOf(DexSkin.OCEAN, DexSkin.CYBER, DexSkin.SAKURA, DexSkin.ARCADE, DexSkin.GLASS, DexSkin.SYNTHWAVE)) {
                 Spacer(Modifier.height(8.dp))
-                val referenceCat = DexSkinState.oceanReferenceCat
+                val referenceCat = DexSkinState.referenceCatArt
                 Row(verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(p.surface)
                         .border(1.dp, p.border, RoundedCornerShape(14.dp))
-                        .toggleable(value = referenceCat, role = Role.Switch) { DexSkinState.setOceanReferenceCat(context, it) }
+                        .toggleable(value = referenceCat, role = Role.Switch) { DexSkinState.setReferenceCatArt(context, it) }
                         .padding(14.dp)) {
                     Column(Modifier.weight(1f)) {
-                        Text(if (isFa) "گربه شبیه تصویر اقیانوس" else "Ocean reference cat", color = p.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text(if (isFa) "گربه شبیه تصویر نمونه" else "Reference-art cat", color = p.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         Text(if (isFa) "تصویر ثابت با حرکت صحنه؛ برای گربهٔ تعاملی و لوازم، خاموش کن."
                             else "Still artwork with stage motion; turn off for the interactive cat and accessories.",
                             color = p.muted, fontSize = 11.sp)
