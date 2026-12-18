@@ -25,6 +25,7 @@ class CatCharacterController(
     private val viewer: ModelViewer
     private val clock = Choreographer.getInstance()
     private var running = false
+    private var hideGlassesAfterRender = false
     private val handler = Handler(Looper.getMainLooper())
     private val returnToIdle = Runnable { playIdle(); scheduleMicroBehavior() }
     private val microBehavior = Runnable {
@@ -127,6 +128,11 @@ class CatCharacterController(
 
     /** Debug experiment: switch the existing accessory nodes, without deleting them. */
     fun setGlassesVisible(visible: Boolean): Int {
+        hideGlassesAfterRender = !visible
+        return applyGlassesVisibility(visible)
+    }
+
+    private fun applyGlassesVisibility(visible: Boolean): Int {
         val asset = viewer.asset ?: return 0
         val names = listOf("Glasses bridge") + listOf("L", "R").flatMap { side ->
             listOf("Sunglasses arm.$side", "Sunglasses lens.$side", "Sunglasses rim.$side", "Lens glint.$side")
@@ -198,7 +204,12 @@ class CatCharacterController(
         updateHead(a != null && a.animationCount > 0)
         updateMouth()
         a?.updateBoneMatrices()
-        if (helper.isReadyToRender) viewer.render(frameTimeNanos)
+        if (helper.isReadyToRender) {
+            viewer.render(frameTimeNanos)
+            // ModelViewer can add resources asynchronously on its first render;
+            // enforce the user's hidden choice after it populates the scene.
+            if (hideGlassesAfterRender) applyGlassesVisibility(false)
+        }
         clock.postFrameCallback(this)
     }
 
