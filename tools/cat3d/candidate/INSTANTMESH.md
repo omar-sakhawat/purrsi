@@ -1,0 +1,2 @@
+# InstantMesh experimental candidate
+Generated using TencentARC/InstantMesh Space from the approved reference image. This is evaluation-only, not production: a single 43,352-triangle mesh with vertex colors rather than PBR textures, no rig, separate eyewear, or animation. Check the licenses of InstantMesh and its upstream models and outputs before redistribution. May differ considerably from reference; review all angles. No account credentials are stored here.

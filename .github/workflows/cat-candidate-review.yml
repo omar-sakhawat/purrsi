@@ -28,6 +28,9 @@ jobs:
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/project_candidate.py -- tools/cat3d/candidate/hunyuan-shape.glb docs/3d-redesign/approved/gray-sunglasses-cat.webp /tmp/cat-review/projected/projection-prototype.glb | tee /tmp/cat-review/projected/project-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/cat-review/projected/projection-prototype.glb /tmp/cat-review/projected | tee /tmp/cat-review/projected/render-log.txt
           test -s /tmp/cat-review/projected/front.png
+          mkdir -p /tmp/cat-review/instantmesh
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- tools/cat3d/candidate/instantmesh.glb /tmp/cat-review/instantmesh | tee /tmp/cat-review/instantmesh/render-log.txt
+          test -s /tmp/cat-review/instantmesh/front.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:
