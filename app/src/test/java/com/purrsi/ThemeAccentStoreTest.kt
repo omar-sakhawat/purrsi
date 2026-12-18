@@ -46,6 +46,21 @@ class ThemeAccentStoreTest {
         }
     }
 
+    @Test fun oceanCharacterChoicePersistsAcrossReload() {
+        val c: Context = ApplicationProvider.getApplicationContext()
+        try {
+            com.purrsi.ui.skin.DexSkinState.setOceanReferenceCat(c, false)
+            com.purrsi.ui.skin.DexSkinState.load(c)
+            assertEquals(false, com.purrsi.ui.skin.DexSkinState.oceanReferenceCat)
+            com.purrsi.ui.skin.DexSkinState.setOceanReferenceCat(c, true)
+            com.purrsi.ui.skin.DexSkinState.load(c)
+            assertEquals(true, com.purrsi.ui.skin.DexSkinState.oceanReferenceCat)
+        } finally {
+            com.purrsi.data.PurrsiPreferences.getPrefs(c).edit().remove("purr_ocean_reference_cat_v1").apply()
+            com.purrsi.ui.skin.DexSkinState.load(c)
+        }
+    }
+
     @Test fun unknownIdsFallbackSafely() {
         assertEquals(ThemeAccentChoice.DEFAULT, ThemeAccentChoice.fromId("unknown"))
         assertEquals(ThemeAccentChoice.DEFAULT, ThemeAccentChoice.fromId(null))

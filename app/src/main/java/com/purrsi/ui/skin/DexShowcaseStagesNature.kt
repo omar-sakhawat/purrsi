@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -272,14 +273,15 @@ internal fun ColumnScope.OceanShowcaseHome(
         )
     }
 
-    Box(
+    BoxWithConstraints(
         contentAlignment = Alignment.BottomCenter,
         modifier = Modifier
             .fillMaxWidth()
             .then(if (scrollableMode) Modifier.height(240.dp) else Modifier.weight(1f))
             .padding(bottom = 6.dp)
     ) {
-        sprite(if (scrollableMode) 182.dp else 204.dp)
+        val referenceSize = minOf(maxWidth * .91f, maxHeight * .95f)
+        sprite(if (DexSkinState.oceanReferenceCat) referenceSize else if (scrollableMode) 182.dp else 204.dp)
     }
 
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
