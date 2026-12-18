@@ -7,7 +7,6 @@ import math
 import os
 import sys
 import bpy
-from mathutils import Quaternion
 
 out = os.path.abspath(sys.argv[sys.argv.index('--') + 1])
 bpy.ops.object.select_all(action='SELECT')
@@ -34,6 +33,11 @@ teal = mat('Jacket accents - teal', (.025, .19, .21), .1, .46)
 lenses = mat('Sunglass lenses', (.012, .017, .019), .2, .18)
 frame = mat('Glasses frame', (.09, .11, .12), .65, .3)
 nose = mat('Nose', (.08, .07, .075))
+silver = mat('Sunglasses highlights and zipper', (.48, .53, .55), .65, .3)
+whisker = mat('Whiskers', (.63, .65, .66), .05, .7)
+paw_mark = mat('Paw emblem', (.54, .57, .58), 0, .8)
+eye_iris = mat('Iris behind removable glasses', (.16, .48, .44), .05, .25)
+eye_pupil = mat('Pupil behind removable glasses', (.01, .014, .014), .05, .2)
 
 # Armature in Blender coordinates: Z up and front facing negative Y.
 rig_data = bpy.data.armatures.new('PurrsiRig')
@@ -92,15 +96,35 @@ def connector(name, a, b, width, material, bone_name):
 
 ball('Jacket torso', (0, 0, .98), (.42, .24, .51), jacket, 'Spine')
 ball('Shirt front', (0, -.205, 1.0), (.24, .035, .38), shirt, 'Spine')
+# The approved concept has a paw logo and jacket hardware.
+ball('Paw print pad', (0, -.249, 1.01), (.11, .013, .085), paw_mark, 'Spine')
+for i, (x,z) in enumerate([(-.12,1.105), (-.045,1.15), (.045,1.15), (.12,1.105)]):
+    ball('Paw print toe '+str(i), (x, -.249, z), (.03, .012, .04), paw_mark, 'Spine', 16, 10)
+connector('Left zipper', (-.215, -.233, 1.31), (-.17, -.235, .69), .009, silver, 'Spine')
+connector('Right zipper', (.215, -.233, 1.31), (.17, -.235, .69), .009, silver, 'Spine')
+connector('Left pocket rim', (-.36, -.20, .90), (-.23, -.23, .86), .014, teal, 'Spine')
+connector('Right pocket rim', (.36, -.20, .90), (.23, -.23, .86), .014, teal, 'Spine')
 connector('Jacket teal trim left', (-.29, -.20, 1.25), (-.20, -.22, .68), .018, teal, 'Spine')
 connector('Jacket teal trim right', (.29, -.20, 1.25), (.20, -.22, .68), .018, teal, 'Spine')
 ball('Head', (0, 0, 1.77), (.49, .32, .42), fur, 'Head', 40, 24)
+eyes = []
 for side in (-1, 1):
     tag = 'L' if side < 0 else 'R'
     cone('Ear.'+tag, (side*.32, .005, 2.14), .18, .38, fur, 'Head')
     cone('Ear inset.'+tag, (side*.32, -.10, 2.13), .092, .22, ear_inner, 'Head')
+    # Eye geometry is behind the opaque glasses; blink can be tested with
+    # the accessory hidden in a later iteration. Not visually exposed yet.
+    eye = ball('Eye.'+tag, (side*.215, -.288, 1.80), (.12, .035, .105), eye_iris, 'Head')
+    eye.shape_key_add(name='Basis')
+    blink_key = eye.shape_key_add(name='blink')
+    for vert in blink_key.data:
+        vert.co.z *= .06
+    eyes.append((eye, blink_key))
+    ball('Pupil.'+tag, (side*.215, -.325, 1.80), (.045, .014, .07), eye_pupil, 'Head')
     ball('Sunglasses rim.'+tag, (side*.215, -.309, 1.80), (.205, .045, .185), frame, 'Head')
     ball('Sunglasses lens.'+tag, (side*.215, -.350, 1.80), (.175, .026, .155), lenses, 'Head')
+    connector('Sunglasses arm.'+tag, (side*.36, -.32, 1.84), (side*.48, -.18, 1.84), .019, frame, 'Head')
+    connector('Lens glint.'+tag, (side*.21-.05, -.377, 1.88), (side*.21+.005, -.377, 1.905), .008, silver, 'Head')
     connector('Arm.'+tag, (side*.34, 0, 1.24), (side*.58, -.01, .90), .105, jacket, 'Arm.'+tag)
     ball('Paw.'+tag, (side*.58, -.01, .87), (.12, .11, .13), fur_light, 'Arm.'+tag)
     connector('Leg.'+tag, (side*.19, 0, .65), (side*.19, 0, .19), .14, jacket, 'Leg.'+tag)
@@ -113,6 +137,13 @@ for vert in key.data:
     if vert.co.z < 0:
         vert.co.z -= .08
 ball('Nose', (0, -.418, 1.65), (.055, .026, .035), nose, 'Head')
+connector('Mouth line left', (-.12, -.414, 1.58), (0, -.435, 1.55), .009, nose, 'Head')
+connector('Mouth line right', (0, -.435, 1.55), (.12, -.414, 1.58), .009, nose, 'Head')
+for side in (-1, 1):
+    for idx in range(3):
+        z = 1.59 - idx*.025
+        connector('Whisker %s %s' % (side, idx), (side*.16, -.39, z),
+                  (side*.57, -.30, z + (.035 - idx*.04)), .0035, whisker, 'Head')
 connector('Tail lower', (.30, .15, .55), (.60, .16, .62), .105, fur, 'Tail')
 connector('Tail middle', (.60, .16, .62), (.78, .16, .84), .09, fur, 'Tail')
 connector('Tail tip', (.78, .16, .84), (.79, .16, 1.05), .075, fur_light, 'Tail')
@@ -153,6 +184,22 @@ for name in ['idle','blink','purr','tap_head','tap_belly','talk']:
     track = keys.animation_data.nla_tracks.new()
     track.name = name
     track.strips.new(name, 1, action)
+
+# True blink morphs exist on both eye meshes, but remain hidden by the lenses.
+# Export neutral shape tracks for other clips so those clips reset the eye shape.
+for eye, blink_key in eyes:
+    keys = eye.data.shape_keys
+    keys.animation_data_create()
+    for name in ['idle','blink','purr','tap_head','tap_belly','talk']:
+        action = bpy.data.actions.new(eye.name + '_' + name)
+        keys.animation_data.action = action
+        for f, val in [(1, 0), (5, 1 if name == 'blink' else 0), (10, 0)]:
+            blink_key.value = val
+            blink_key.keyframe_insert(data_path='value', frame=f)
+        keys.animation_data.action = None
+        track = keys.animation_data.nla_tracks.new()
+        track.name = name
+        track.strips.new(name, 1, action)
 
 bpy.context.scene.frame_set(1)
 bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_animations=True,
