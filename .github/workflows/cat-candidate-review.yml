@@ -1,0 +1,29 @@
+name: Review reference-derived cat mesh
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/integrated-themes-audio]
+    paths: ['tools/cat3d/render_candidate.py', 'tools/cat3d/candidate/**', '.github/workflows/cat-candidate-review.yml']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          curl --fail --location --retry 4 --retry-all-errors -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz
+          mkdir -p /tmp/blender
+          tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Render unrigged candidate
+        run: |
+          mkdir -p /tmp/cat-review
+          /tmp/blender/blender -b --python-exit-code 1 --python tools/cat3d/render_candidate.py -- tools/cat3d/candidate/hunyuan-shape.glb /tmp/cat-review | tee /tmp/cat-review/render-log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gray-cat-candidate-review
+          path: /tmp/cat-review/
+          retention-days: 7

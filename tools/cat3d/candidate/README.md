@@ -1,0 +1,5 @@
+# Experimental image-derived mesh — NOT for release
+
+Generated from the user's chosen gray cat concept using the public tencent/Hunyuan3D-2.1 Hugging Face demo. Source model: https://huggingface.co/tencent/Hunyuan3D-2.1 . Output is generated geometry, not an approved final model: 240,872 faces, untextured, unrigged, and not tested in Android. The generator estimated approximately 15 seconds for shape generation. No proprietary game-engine runtime is used.
+
+License warning: Hunyuan3D 2.1 uses Tencent's community license, with territory and scale restrictions; it is not a universally unrestricted license. It excludes the EU, UK and South Korea as described in the model terms. Do not publish or ship this asset until the full license has been reviewed for all intended markets and eligibility. This repository copy is for prototype evaluation only. Face count, topology, separate glasses, rig, morphs, texture appearance and performance all require evaluation and processing. It must not replace the existing app's model just because the file exists.
