@@ -1,0 +1,6 @@
+Experimental studio_ibl.ktx environment lighting asset
+Source: https://github.com/Adicitothb-DV/GLBVisor_3D/blob/main/assets/ibl/studio_ibl.ktx
+That project's README identifies it as derived from Filament default_env and distributed under Apache License 2.0.
+Filament: Copyright The Android Open Source Project, Apache License 2.0.
+License: https://www.apache.org/licenses/LICENSE-2.0
+Used only in the debug preview pending final attribution/license review.

@@ -10,6 +10,7 @@ import com.google.android.filament.Engine
 import com.google.android.filament.IndirectLight
 import com.google.android.filament.android.UiHelper
 import com.google.android.filament.utils.ModelViewer
+import com.google.android.filament.utils.KTX1Loader
 import com.google.android.filament.utils.Utils
 import java.nio.ByteBuffer
 import kotlin.math.sqrt
@@ -62,12 +63,20 @@ class CatCharacterController(
             light.setDirection(light.getInstance(viewer.light), 0f, -0.45f, -1f)
             if (experimentalBrightLight) {
                 light.setIntensity(light.getInstance(viewer.light), 160_000f)
-                // A neutral diffuse fill prevents the dark PBR material from
-                // falling to black. This is not a studio reflection cubemap.
-                previewFill = IndirectLight.Builder()
-                    .irradiance(1, floatArrayOf(0.75f, 0.78f, 0.82f))
-                    .intensity(40_000f)
-                    .build(viewer.engine)
+                // Use a prefiltered environment for natural diffuse fill and
+                // roughness-dependent reflections; retain a safe fallback.
+                previewFill = try {
+                    val bytes = surface.context.assets.open("envs/studio_ibl.ktx").use { it.readBytes() }
+                    KTX1Loader.createIndirectLight(viewer.engine, ByteBuffer.wrap(bytes)).apply {
+                        intensity = 45_000f
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.w("Purrsi3D", "Studio environment unavailable; using diffuse fill", e)
+                    IndirectLight.Builder()
+                        .irradiance(1, floatArrayOf(0.75f, 0.78f, 0.82f))
+                        .intensity(40_000f)
+                        .build(viewer.engine)
+                }
                 viewer.scene.indirectLight = previewFill
             }
             viewer.renderer.clearOptions = viewer.renderer.clearOptions.apply {
@@ -75,7 +84,7 @@ class CatCharacterController(
                 clearColor = floatArrayOf(0.025f, 0.045f, 0.065f, 1f)
             }
         }
-        viewer.view.isPostProcessingEnabled = false
+        viewer.view.isPostProcessingEnabled = experimentalBrightLight
         viewer.view.setShadowingEnabled(false)
         viewer.loadModelGlb(ByteBuffer.wrap(glb))
         requireNotNull(viewer.asset) { "Unable to load GLB" }
