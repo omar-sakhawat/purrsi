@@ -9,7 +9,7 @@ adb shell wm size 540x1200
 adb shell wm density 240
 adb logcat -c
 adb shell am force-stop app.purrsi
-adb shell am start -W -n app.purrsi/com.purrsi.cat3d.CatPreviewLauncher --ez purrsi_pilot_preview true --es purrsi_preview_clip Walk | tee "$OUT/launch.txt"
+adb shell am start -W -n app.purrsi/com.purrsi.MainActivity --ez purrsi_3d_preview true --ez purrsi_pilot_preview true --es purrsi_preview_clip Walk | tee "$OUT/launch.txt"
 grep -q 'Status: ok' "$OUT/launch.txt"
 sleep 30
 adb shell dumpsys window > "$OUT/focus.txt"

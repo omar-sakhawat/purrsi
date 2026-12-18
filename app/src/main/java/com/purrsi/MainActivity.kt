@@ -166,7 +166,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Debug-only opt-in keeps the existing Compose application intact.
         if (BuildConfig.DEBUG && intent.getBooleanExtra("purrsi_3d_preview", false)) {
-            startActivity(android.content.Intent(this, com.purrsi.cat3d.Cat3dActivity::class.java))
+            val preview = android.content.Intent(this, com.purrsi.cat3d.Cat3dActivity::class.java)
+            preview.putExtra("purrsi_pilot_preview", intent.getBooleanExtra("purrsi_pilot_preview", false))
+            intent.getStringExtra("purrsi_preview_clip")?.let { preview.putExtra("purrsi_preview_clip", it) }
+            startActivity(preview)
             finish()
             return
         }
