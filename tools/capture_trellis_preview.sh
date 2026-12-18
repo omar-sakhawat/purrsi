@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+OUT="${QA_OUT:?}"
+mkdir -p "$OUT"
+trap 'adb logcat -d > "$OUT/logcat.txt" 2>&1 || true' EXIT
+adb install -r "${QA_APK:?}"
+adb shell wm size 540x1200
+adb shell wm density 240
+adb logcat -c
+adb shell am force-stop app.purrsi
+adb shell am start -W -n app.purrsi/com.purrsi.MainActivity --ez purrsi_3d_preview true --ez purrsi_trellis_preview true | tee "$OUT/launch.txt"
+grep -q 'Status: ok' "$OUT/launch.txt"
+sleep 35
+adb shell dumpsys window > "$OUT/focus.txt"
+grep -E 'mCurrentFocus=.*app[.]purrsi/com[.]purrsi[.]cat3d[.]Cat3dActivity' "$OUT/focus.txt"
+adb shell screencap -p /sdcard/cat-trellis.png
+adb pull /sdcard/cat-trellis.png "$OUT/trellis-android.png"
+adb logcat -d > "$OUT/capture-logcat.txt"
+grep -F 'Experimental TRELLIS candidate loaded' "$OUT/capture-logcat.txt"
+if grep -E 'Fatal signal.*\(app[.]purrsi\)|ANR in app[.]purrsi|Force finishing activity app[.]purrsi' "$OUT/capture-logcat.txt"; then exit 1; fi
+python3 tools/check_scene3d_capture.py "$OUT/trellis-android.png"

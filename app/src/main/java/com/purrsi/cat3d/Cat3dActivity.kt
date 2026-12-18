@@ -26,6 +26,7 @@ class Cat3dActivity : ComponentActivity() {
         val debug = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
         val pilot = debug && intent.getBooleanExtra("purrsi_pilot_preview", false)
         val gray = debug && intent.getBooleanExtra("purrsi_gray_preview", false)
+        val trellis = debug && intent.getBooleanExtra("purrsi_trellis_preview", false)
         val assetPath = when {
             gray -> "cat3d/gray-blockout.glb"
             pilot -> "cat3d/pilot.glb"
@@ -39,13 +40,14 @@ class Cat3dActivity : ComponentActivity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 try {
                     val model = result.getOrThrow()
-            controller = CatCharacterController(surface, model, experimentalVulkan = pilot || gray, pilotClipAliases = pilot, debugInteractions = pilot || gray)
+            controller = CatCharacterController(surface, model, experimentalVulkan = pilot || gray || trellis, pilotClipAliases = pilot, debugInteractions = pilot || gray)
             if (gray && intent.getBooleanExtra("purrsi_gray_hide_glasses", false)) {
                 android.util.Log.i("Purrsi3D", "Hidden glasses nodes=${controller?.setGlassesVisible(false)}")
             }
             if (gray && intent.getBooleanExtra("purrsi_gray_warm_fur", false)) {
                 android.util.Log.i("Purrsi3D", "Recolored fur materials=${controller?.setFurColor(.55f, .25f, .10f)}")
             }
+            if (trellis) android.util.Log.i("Purrsi3D", "Experimental TRELLIS candidate loaded; no rig or animation")
             if (pilot || gray) {
                 val clip = intent.getStringExtra("purrsi_preview_clip")
                 if (clip != null) controller?.play(clip)
