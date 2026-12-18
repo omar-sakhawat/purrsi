@@ -8,28 +8,37 @@ import android.view.View
 import android.view.ViewConfiguration
 import kotlin.math.hypot
 import android.widget.TextView
+import java.util.concurrent.Executors
 import androidx.activity.ComponentActivity
 import com.purrsi.R
 
 /** Opt-in preview; the existing Compose home remains unchanged. */
 class Cat3dActivity : ComponentActivity() {
     private var controller: CatCharacterController? = null
+    private val assetExecutor = Executors.newSingleThreadExecutor()
+    private var resumed = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         val surface = findViewById<SurfaceView>(R.id.cat_surface)
         val fallback = findViewById<TextView>(R.id.cat_fallback)
-        try {
-            val debug = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
-            val pilot = debug && intent.getBooleanExtra("purrsi_pilot_preview", false)
-            val gray = debug && intent.getBooleanExtra("purrsi_gray_preview", false)
-            val assetPath = when {
-                gray -> "cat3d/gray-blockout.glb"
-                pilot -> "cat3d/pilot.glb"
-                else -> "cat3d/cat.glb"
-            }
-            val model = assets.open(assetPath).use { it.readBytes() }
+        val debug = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        val pilot = debug && intent.getBooleanExtra("purrsi_pilot_preview", false)
+        val gray = debug && intent.getBooleanExtra("purrsi_gray_preview", false)
+        val assetPath = when {
+            gray -> "cat3d/gray-blockout.glb"
+            pilot -> "cat3d/pilot.glb"
+            else -> "models/cat_character.glb"
+        }
+        fallback.visibility = View.VISIBLE
+        fallback.text = "Loading 3D character…"
+        assetExecutor.execute {
+            val result = runCatching { assets.open(assetPath).use { it.readBytes() } }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                try {
+                    val model = result.getOrThrow()
             controller = CatCharacterController(surface, model, experimentalVulkan = pilot || gray, pilotClipAliases = pilot, debugInteractions = pilot || gray)
             if (gray && intent.getBooleanExtra("purrsi_gray_hide_glasses", false)) {
                 android.util.Log.i("Purrsi3D", "Hidden glasses nodes=${controller?.setGlassesVisible(false)}")
@@ -42,6 +51,7 @@ class Cat3dActivity : ComponentActivity() {
                 if (clip != null) controller?.play(clip)
                 android.util.Log.i("Purrsi3D", "Experimental cat loaded: ${if (gray) "gray blockout" else "CC0 pilot"}; clip=$clip")
             }
+            if (resumed) controller?.resume()
             fallback.visibility = View.GONE
             var downX = 0f
             var downY = 0f
@@ -73,18 +83,21 @@ class Cat3dActivity : ComponentActivity() {
         } catch (e: Exception) {
             surface.visibility = View.GONE
             fallback.visibility = View.VISIBLE
-            fallback.text = "3D preview unavailable: add a valid cat3d/cat.glb to app assets."
+            fallback.text = "3D preview unavailable: a compatible character model is not installed."
             android.util.Log.w("Purrsi3D", "Model unavailable or invalid", e)
+                }
+            }
         }
     }
     override fun onResume() {
         super.onResume()
+        resumed = true
         controller?.resume()
         if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0 &&
             (intent.getBooleanExtra("purrsi_pilot_preview", false) || intent.getBooleanExtra("purrsi_gray_preview", false))) {
             intent.getStringExtra("purrsi_preview_clip")?.let { controller?.play(it) }
         }
     }
-    override fun onPause() { controller?.pause(); super.onPause() }
-    override fun onDestroy() { controller?.pause(); controller = null; super.onDestroy() }
+    override fun onPause() { resumed = false; controller?.pause(); super.onPause() }
+    override fun onDestroy() { assetExecutor.shutdownNow(); controller?.pause(); controller = null; super.onDestroy() }
 }

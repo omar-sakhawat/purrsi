@@ -134,7 +134,7 @@ class CatCharacterController(
 
     private fun applyGlassesVisibility(visible: Boolean): Int {
         val asset = viewer.asset ?: return 0
-        val names = listOf("Glasses bridge") + listOf("L", "R").flatMap { side ->
+        val names = listOf("Sunglasses", "Glasses bridge") + listOf("L", "R").flatMap { side ->
             listOf("Sunglasses arm.$side", "Sunglasses lens.$side", "Sunglasses rim.$side", "Lens glint.$side")
         }
         var count = 0
@@ -155,7 +155,7 @@ class CatCharacterController(
             if (renderable == 0) continue
             for (primitive in 0 until rm.getPrimitiveCount(renderable)) {
                 val material = rm.getMaterialInstanceAt(renderable, primitive)
-                if (!material.name.startsWith("Fur -") || !material.material.hasParameter("baseColorFactor")) continue
+                if (!(material.name.equals("Fur_Body", ignoreCase = true) || material.name.startsWith("Fur -")) || !material.material.hasParameter("baseColorFactor")) continue
                 material.setParameter("baseColorFactor", r.coerceIn(0f, 1f), g.coerceIn(0f, 1f), b.coerceIn(0f, 1f), 1f)
                 count++
             }
