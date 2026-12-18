@@ -14,7 +14,12 @@ import java.nio.ByteBuffer
 import kotlin.math.sqrt
 
 /** Main-thread-only Filament controller. The GLB must be self-contained. */
-class CatCharacterController(surface: SurfaceView, glb: ByteArray, experimentalVulkan: Boolean = false) : Choreographer.FrameCallback {
+class CatCharacterController(
+    surface: SurfaceView,
+    glb: ByteArray,
+    experimentalVulkan: Boolean = false,
+    private val pilotClipAliases: Boolean = false
+) : Choreographer.FrameCallback {
     private val helper = UiHelper(UiHelper.ContextErrorPolicy.DONT_CHECK)
     private val viewer: ModelViewer
     private val clock = Choreographer.getInstance()
@@ -105,8 +110,18 @@ class CatCharacterController(surface: SurfaceView, glb: ByteArray, experimentalV
 
     /** Normalized screen zones are a temporary approximation, not 3D mesh hit-testing. */
     fun tap(x: Float, y: Float): Boolean {
-        val name = CatTouchZones.clipFor(x, y) ?: return false
-        return playOnce(name)
+        val zoneClip = CatTouchZones.clipFor(x, y) ?: return false
+        // The CC0 pilot has no custom touch clips; these aliases are a debug-only
+        // interaction experiment, not a substitute for final cat animations.
+        val name = if (pilotClipAliases) when (zoneClip) {
+            "tap_head" -> "PutOnGoggles"
+            "tap_belly" -> "Cheer"
+            "tap_paw" -> "Walk"
+            else -> return false
+        } else zoneClip
+        val played = playOnce(name)
+        if (pilotClipAliases) android.util.Log.i("Purrsi3D", "Pilot touch zone=$zoneClip clip=$name played=$played")
+        return played
     }
 
     fun lookAt(x: Float, y: Float) {

@@ -24,7 +24,7 @@ class Cat3dActivity : ComponentActivity() {
             val debug = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
             val pilot = debug && intent.getBooleanExtra("purrsi_pilot_preview", false)
             val model = assets.open(if (pilot) "cat3d/pilot.glb" else "cat3d/cat.glb").use { it.readBytes() }
-            controller = CatCharacterController(surface, model, experimentalVulkan = pilot)
+            controller = CatCharacterController(surface, model, experimentalVulkan = pilot, pilotClipAliases = pilot)
             if (pilot) {
                 val clip = intent.getStringExtra("purrsi_preview_clip")
                 if (clip != null) controller?.play(clip)

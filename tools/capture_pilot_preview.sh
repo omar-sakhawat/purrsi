@@ -19,8 +19,15 @@ adb pull /sdcard/catpilot.png "$OUT/pilot-walk-1.png"
 sleep 1
 adb shell screencap -p /sdcard/catpilot2.png
 adb pull /sdcard/catpilot2.png "$OUT/pilot-walk-2.png"
+# After sampling the walk cycle, tap the screen-space head zone. This checks
+# routing and clip selection, not accurate 3D mesh picking or natural animation.
+adb shell input tap 270 400
+sleep 2
+adb shell screencap -p /sdcard/catpilot-touch.png
+adb pull /sdcard/catpilot-touch.png "$OUT/pilot-touch-head.png"
 adb logcat -d > "$OUT/capture-logcat.txt"
 grep -F 'Experimental CC0 pilot loaded' "$OUT/capture-logcat.txt"
+grep -F 'Pilot touch zone=tap_head clip=PutOnGoggles played=true' "$OUT/capture-logcat.txt"
 if grep -E 'Fatal signal.*\(app[.]purrsi\)|ANR in app[.]purrsi|Force finishing activity app[.]purrsi' "$OUT/capture-logcat.txt"; then exit 1; fi
 python3 tools/check_scene3d_capture.py "$OUT/pilot-walk-1.png"
 python3 tools/check_scene3d_motion.py "$OUT/pilot-walk-1.png" "$OUT/pilot-walk-2.png"
