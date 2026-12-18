@@ -12,8 +12,11 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: Install Blender
-        run: sudo apt-get update -qq && sudo apt-get install -y blender python3-numpy
+      - name: Install official Blender 4.3
+        run: |
+          curl --fail --location --retry 3 -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz
+          mkdir -p /tmp/blender
+          tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
       - name: Fetch and export the CC0 model
         shell: bash
         run: |
@@ -21,7 +24,7 @@ jobs:
           curl --fail --location --retry 3 -o /tmp/cat-pilot.zip 'https://opengameart.org/sites/default/files/Cat%20Pilot%20-%20Unity%20Demo.zip'
           unzip -j /tmp/cat-pilot.zip 'CatPilot/Assets/PilotCatRigged.fbx' 'CatPilot/Assets/catPilotTex.png' -d /tmp/pilot
           mkdir -p /tmp/pilot-out
-          blender -b --python-exit-code 1 --python tools/export_pilot_cat.py -- /tmp/pilot/PilotCatRigged.fbx /tmp/pilot/catPilotTex.png /tmp/pilot-out/cat-pilot.glb | tee /tmp/pilot-out/export-log.txt
+          /tmp/blender/blender -b --python-exit-code 1 --python tools/export_pilot_cat.py -- /tmp/pilot/PilotCatRigged.fbx /tmp/pilot/catPilotTex.png /tmp/pilot-out/cat-pilot.glb | tee /tmp/pilot-out/export-log.txt
           test -s /tmp/pilot-out/cat-pilot.glb
       - uses: actions/upload-artifact@v4
         with:
