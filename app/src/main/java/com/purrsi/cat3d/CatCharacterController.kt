@@ -1,6 +1,9 @@
 package com.purrsi.cat3d
 
 import android.opengl.Matrix
+import android.os.Handler
+import android.os.Looper
+import kotlin.random.Random
 import android.view.Choreographer
 import android.view.SurfaceView
 import com.google.android.filament.android.UiHelper
@@ -15,6 +18,15 @@ class CatCharacterController(surface: SurfaceView, glb: ByteArray) : Choreograph
     private val viewer: ModelViewer
     private val clock = Choreographer.getInstance()
     private var running = false
+    private val handler = Handler(Looper.getMainLooper())
+    private val returnToIdle = Runnable { play("idle"); scheduleMicroBehavior() }
+    private val microBehavior = Runnable {
+        if (running) {
+            val clip = if (Random.nextBoolean()) "blink" else "purr"
+            if (!playOnce(clip)) scheduleMicroBehavior()
+        }
+    }
+
     private var current = 0
     private var previous = -1
     private var start = 0L
@@ -61,6 +73,27 @@ class CatCharacterController(surface: SurfaceView, glb: ByteArray) : Choreograph
         return true
     }
 
+    /** Plays only a clip actually present in the model, then returns to idle. */
+    fun playOnce(name: String): Boolean {
+        if (!play(name)) return false
+        handler.removeCallbacks(returnToIdle)
+        handler.removeCallbacks(microBehavior)
+        val duration = viewer.animator?.getAnimationDuration(current) ?: 0f
+        handler.postDelayed(returnToIdle, (duration * 1000f).toLong().coerceIn(250L, 10_000L))
+        return true
+    }
+
+    private fun scheduleMicroBehavior() {
+        handler.removeCallbacks(microBehavior)
+        if (running) handler.postDelayed(microBehavior, Random.nextLong(4000L, 9000L))
+    }
+
+    /** Normalized screen zones are a temporary approximation, not 3D mesh hit-testing. */
+    fun tap(x: Float, y: Float): Boolean {
+        val name = CatTouchZones.clipFor(x, y) ?: return false
+        return playOnce(name)
+    }
+
     fun lookAt(x: Float, y: Float) {
         targetYaw = (x.coerceIn(0f, 1f) - .5f) * 40f
         targetPitch = (y.coerceIn(0f, 1f) - .5f) * 24f
@@ -75,8 +108,8 @@ class CatCharacterController(surface: SurfaceView, glb: ByteArray) : Choreograph
         targetMouth = (sqrt(sum / n).toFloat() * 5f).coerceIn(0f, 1f)
     }
 
-    fun resume() { if (!running) { running = true; lastFrame = 0L; clock.postFrameCallback(this) } }
-    fun pause() { running = false; clock.removeFrameCallback(this); targetMouth = 0f }
+    fun resume() { if (!running) { running = true; lastFrame = 0L; play("idle"); scheduleMicroBehavior(); clock.postFrameCallback(this) } }
+    fun pause() { running = false; clock.removeFrameCallback(this); handler.removeCallbacks(returnToIdle); handler.removeCallbacks(microBehavior); targetMouth = 0f; targetYaw = 0f; targetPitch = 0f }
 
     override fun doFrame(frameTimeNanos: Long) {
         if (!running) return

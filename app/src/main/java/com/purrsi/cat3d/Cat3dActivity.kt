@@ -4,6 +4,8 @@ import android.os.Bundle
 import android.view.MotionEvent
 import android.view.SurfaceView
 import android.view.View
+import android.view.ViewConfiguration
+import kotlin.math.hypot
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import com.purrsi.R
@@ -21,15 +23,28 @@ class Cat3dActivity : ComponentActivity() {
             val model = assets.open("cat3d/cat.glb").use { it.readBytes() }
             controller = CatCharacterController(surface, model)
             fallback.visibility = View.GONE
+            var downX = 0f
+            var downY = 0f
+            var dragged = false
+            val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
             surface.setOnTouchListener { v, event ->
                 when (event.actionMasked) {
-                    MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                    MotionEvent.ACTION_DOWN -> {
+                        downX = event.x; downY = event.y; dragged = false
+                        controller?.lookAt(event.x / v.width.coerceAtLeast(1), event.y / v.height.coerceAtLeast(1))
+                        true
+                    }
+                    MotionEvent.ACTION_MOVE -> {
+                        if (hypot(event.x - downX, event.y - downY) > touchSlop) dragged = true
                         controller?.lookAt(event.x / v.width.coerceAtLeast(1), event.y / v.height.coerceAtLeast(1))
                         true
                     }
                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                         controller?.lookAt(.5f, .5f)
-                        if (event.actionMasked == MotionEvent.ACTION_UP) v.performClick()
+                        if (event.actionMasked == MotionEvent.ACTION_UP) {
+                            if (!dragged) controller?.tap(event.x / v.width.coerceAtLeast(1), event.y / v.height.coerceAtLeast(1))
+                            v.performClick()
+                        }
                         true
                     }
                     else -> false
