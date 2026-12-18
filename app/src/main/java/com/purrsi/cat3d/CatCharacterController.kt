@@ -47,6 +47,14 @@ class CatCharacterController(surface: SurfaceView, glb: ByteArray, experimentalV
         // QA-only backend experiment for emulators with OpenGL uniform limits.
         viewer = if (experimentalVulkan) ModelViewer(surface, engine = Engine.create(Engine.Backend.VULKAN), uiHelper = helper)
             else ModelViewer(surface, uiHelper = helper)
+        if (experimentalVulkan) {
+            val light = viewer.engine.lightManager
+            light.setDirection(light.getInstance(viewer.light), 0f, -0.45f, -1f)
+            viewer.renderer.clearOptions = viewer.renderer.clearOptions.apply {
+                clear = true
+                clearColor = floatArrayOf(0.025f, 0.045f, 0.065f, 1f)
+            }
+        }
         viewer.view.isPostProcessingEnabled = false
         viewer.view.setShadowingEnabled(false)
         viewer.loadModelGlb(ByteBuffer.wrap(glb))
