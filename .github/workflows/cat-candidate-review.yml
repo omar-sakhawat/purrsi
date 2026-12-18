@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [agent/integrated-themes-audio]
-    paths: ['tools/cat3d/render_candidate.py', 'tools/cat3d/candidate/**', '.github/workflows/cat-candidate-review.yml']
+    paths: ['tools/cat3d/render_candidate.py', 'tools/cat3d/project_candidate.py', 'tools/cat3d/candidate/**', '.github/workflows/cat-candidate-review.yml']
 permissions:
   contents: read
 jobs:
@@ -24,6 +24,10 @@ jobs:
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- tools/cat3d/candidate/hunyuan-shape.glb /tmp/cat-review | tee /tmp/cat-review/render-log.txt
           test -s /tmp/cat-review/front.png
           test -s /tmp/cat-review/back.png
+          mkdir -p /tmp/cat-review/projected
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/project_candidate.py -- tools/cat3d/candidate/hunyuan-shape.glb docs/3d-redesign/approved/gray-sunglasses-cat.webp /tmp/cat-review/projected/projection-prototype.glb | tee /tmp/cat-review/projected/project-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/cat-review/projected/projection-prototype.glb /tmp/cat-review/projected | tee /tmp/cat-review/projected/render-log.txt
+          test -s /tmp/cat-review/projected/front.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:
