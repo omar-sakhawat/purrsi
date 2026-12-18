@@ -143,10 +143,16 @@ class CatCharacterController(
     fun setFurColor(r: Float, g: Float, b: Float): Int {
         val asset = viewer.asset ?: return 0
         var count = 0
-        for (material in asset.materialInstances) {
-            if (!material.name.startsWith("Fur -") || !material.material.hasParameter("baseColorFactor")) continue
-            material.setParameter("baseColorFactor", r.coerceIn(0f, 1f), g.coerceIn(0f, 1f), b.coerceIn(0f, 1f), 1f)
-            count++
+        val rm = viewer.engine.renderableManager
+        for (entity in asset.entities) {
+            val renderable = rm.getInstance(entity)
+            if (renderable == 0) continue
+            for (primitive in 0 until rm.getPrimitiveCount(renderable)) {
+                val material = rm.getMaterialInstanceAt(renderable, primitive)
+                if (!material.name.startsWith("Fur -") || !material.material.hasParameter("baseColorFactor")) continue
+                material.setParameter("baseColorFactor", r.coerceIn(0f, 1f), g.coerceIn(0f, 1f), b.coerceIn(0f, 1f), 1f)
+                count++
+            }
         }
         return count
     }
