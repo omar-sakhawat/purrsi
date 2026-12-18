@@ -1,0 +1,30 @@
+name: Blender cat design review
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  blender-design:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          curl --fail --location --retry 4 --retry-all-errors -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz
+          mkdir -p /tmp/blender
+          tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Repair and render review model
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/blender-design
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/blender_sole_repair.py -- app/src/debug/assets/models/cat_character.glb /tmp/blender-design | tee /tmp/blender-design/repair-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/blender-design/cat-sole-review.glb /tmp/blender-design | tee /tmp/blender-design/render-log.txt
+          test -s /tmp/blender-design/cat-sole-review.blend
+          test -s /tmp/blender-design/back.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blender-cat-design-review
+          path: /tmp/blender-design/
+          retention-days: 14
