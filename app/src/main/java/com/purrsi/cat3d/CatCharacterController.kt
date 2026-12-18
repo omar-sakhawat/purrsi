@@ -6,6 +6,7 @@ import android.os.Looper
 import kotlin.random.Random
 import android.view.Choreographer
 import android.view.SurfaceView
+import com.google.android.filament.Engine
 import com.google.android.filament.android.UiHelper
 import com.google.android.filament.utils.ModelViewer
 import com.google.android.filament.utils.Utils
@@ -13,7 +14,7 @@ import java.nio.ByteBuffer
 import kotlin.math.sqrt
 
 /** Main-thread-only Filament controller. The GLB must be self-contained. */
-class CatCharacterController(surface: SurfaceView, glb: ByteArray) : Choreographer.FrameCallback {
+class CatCharacterController(surface: SurfaceView, glb: ByteArray, experimentalVulkan: Boolean = false) : Choreographer.FrameCallback {
     private val helper = UiHelper(UiHelper.ContextErrorPolicy.DONT_CHECK)
     private val viewer: ModelViewer
     private val clock = Choreographer.getInstance()
@@ -43,7 +44,9 @@ class CatCharacterController(surface: SurfaceView, glb: ByteArray) : Choreograph
 
     init {
         Utils.init()
-        viewer = ModelViewer(surface, uiHelper = helper)
+        // QA-only backend experiment for emulators with OpenGL uniform limits.
+        viewer = if (experimentalVulkan) ModelViewer(surface, engine = Engine.create(Engine.Backend.VULKAN), uiHelper = helper)
+            else ModelViewer(surface, uiHelper = helper)
         viewer.view.isPostProcessingEnabled = false
         viewer.view.setShadowingEnabled(false)
         viewer.loadModelGlb(ByteBuffer.wrap(glb))
