@@ -31,6 +31,12 @@ class Cat3dActivity : ComponentActivity() {
             }
             val model = assets.open(assetPath).use { it.readBytes() }
             controller = CatCharacterController(surface, model, experimentalVulkan = pilot || gray, pilotClipAliases = pilot, debugInteractions = pilot || gray)
+            if (gray && intent.getBooleanExtra("purrsi_gray_hide_glasses", false)) {
+                android.util.Log.i("Purrsi3D", "Hidden glasses nodes=${controller?.setGlassesVisible(false)}")
+            }
+            if (gray && intent.getBooleanExtra("purrsi_gray_warm_fur", false)) {
+                android.util.Log.i("Purrsi3D", "Recolored fur materials=${controller?.setFurColor(.55f, .25f, .10f)}")
+            }
             if (pilot || gray) {
                 val clip = intent.getStringExtra("purrsi_preview_clip")
                 if (clip != null) controller?.play(clip)

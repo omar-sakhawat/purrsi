@@ -125,6 +125,32 @@ class CatCharacterController(
         return played
     }
 
+    /** Debug experiment: switch the existing accessory nodes, without deleting them. */
+    fun setGlassesVisible(visible: Boolean): Int {
+        val asset = viewer.asset ?: return 0
+        val names = listOf("Glasses bridge") + listOf("L", "R").flatMap { side ->
+            listOf("Sunglasses arm.$side", "Sunglasses lens.$side", "Sunglasses rim.$side", "Lens glint.$side")
+        }
+        var count = 0
+        for (name in names) for (entity in asset.getEntitiesByName(name)) {
+            if (visible) viewer.scene.addEntity(entity) else viewer.scene.removeEntity(entity)
+            count++
+        }
+        return count
+    }
+
+    /** Colour override for models that expose the matching glTF materials. */
+    fun setFurColor(r: Float, g: Float, b: Float): Int {
+        val asset = viewer.asset ?: return 0
+        var count = 0
+        for (material in asset.materialInstances) {
+            if (!material.name.startsWith("Fur -") || !material.material.hasParameter("baseColorFactor")) continue
+            material.setParameter("baseColorFactor", r.coerceIn(0f, 1f), g.coerceIn(0f, 1f), b.coerceIn(0f, 1f), 1f)
+            count++
+        }
+        return count
+    }
+
     fun lookAt(x: Float, y: Float) {
         targetYaw = (x.coerceIn(0f, 1f) - .5f) * 40f
         targetPitch = (y.coerceIn(0f, 1f) - .5f) * 24f

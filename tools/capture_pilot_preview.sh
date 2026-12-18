@@ -31,3 +31,18 @@ grep -F 'Debug touch zone=tap_head clip=tap_head played=true' "$OUT/capture-logc
 if grep -E 'Fatal signal.*\(app[.]purrsi\)|ANR in app[.]purrsi|Force finishing activity app[.]purrsi' "$OUT/capture-logcat.txt"; then exit 1; fi
 python3 tools/check_scene3d_capture.py "$OUT/pilot-walk-1.png"
 python3 tools/check_scene3d_motion.py "$OUT/pilot-walk-1.png" "$OUT/pilot-walk-2.png"
+# Launch a separate debug-only variant to test independent glasses and fur.
+adb shell am force-stop app.purrsi
+adb logcat -c
+adb shell am start -W -n app.purrsi/com.purrsi.MainActivity --ez purrsi_3d_preview true --ez purrsi_gray_preview true --ez purrsi_gray_hide_glasses true --ez purrsi_gray_warm_fur true --es purrsi_preview_clip idle > "$OUT/launch-custom.txt"
+grep -q 'Status: ok' "$OUT/launch-custom.txt"
+sleep 25
+adb shell dumpsys window > "$OUT/focus-custom.txt"
+grep -E 'mCurrentFocus=.*app[.]purrsi/com[.]purrsi[.]cat3d[.]Cat3dActivity' "$OUT/focus-custom.txt"
+adb shell screencap -p /sdcard/catpilot-custom.png
+adb pull /sdcard/catpilot-custom.png "$OUT/cat-custom.png"
+adb logcat -d > "$OUT/custom-logcat.txt"
+grep -E 'Hidden glasses nodes=[1-9][0-9]*' "$OUT/custom-logcat.txt"
+grep -E 'Recolored fur materials=[1-9][0-9]*' "$OUT/custom-logcat.txt"
+if grep -E 'Fatal signal.*\(app[.]purrsi\)|ANR in app[.]purrsi|Force finishing activity app[.]purrsi' "$OUT/custom-logcat.txt"; then exit 1; fi
+python3 tools/check_scene3d_motion.py "$OUT/pilot-walk-1.png" "$OUT/cat-custom.png"
