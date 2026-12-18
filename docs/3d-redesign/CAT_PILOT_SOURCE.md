@@ -1,0 +1,7 @@
+# Experimental cat model candidate (not the final character)
+
+- Cat Pilot by Tomcat94, https://opengameart.org/content/cat-pilot-rigged-animated
+- Listed as CC0/public domain by the creator; credit is appreciated, not required.
+- Upright rigged character with walk, run, cheer, goggle and flying animations and eye blendshapes, according to its author.
+- The GitHub workflow `cat-pilot-export.yml` extracts only the FBX and texture from the author's demo archive, and exports an experimental glTF GLB with Blender. It does not include or use Unity.
+- This is a candidate for evaluating a humanoid cat rig, not the approved custom sunglasses mascot. Its actual exported clips, blendshapes, materials, performance and Filament behavior still need verification. No assumption of production readiness.

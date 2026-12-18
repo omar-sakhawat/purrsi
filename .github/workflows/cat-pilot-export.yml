@@ -1,0 +1,28 @@
+name: Experimental CC0 cat export
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: sudo apt-get update -qq && sudo apt-get install -y blender
+      - name: Fetch and export the CC0 model
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 -o /tmp/cat-pilot.zip 'https://opengameart.org/sites/default/files/Cat%20Pilot%20-%20Unity%20Demo.zip'
+          unzip -j /tmp/cat-pilot.zip 'CatPilot/Assets/PilotCatRigged.fbx' 'CatPilot/Assets/catPilotTex.png' -d /tmp/pilot
+          mkdir -p /tmp/pilot-out
+          blender -b --python tools/export_pilot_cat.py -- /tmp/pilot/PilotCatRigged.fbx /tmp/pilot/catPilotTex.png /tmp/pilot-out/cat-pilot.glb | tee /tmp/pilot-out/export-log.txt
+          test -s /tmp/pilot-out/cat-pilot.glb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: experimental-cc0-cat-pilot
+          path: /tmp/pilot-out/
+          if-no-files-found: error
+          retention-days: 7
