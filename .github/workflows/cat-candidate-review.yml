@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [agent/integrated-themes-audio]
-    paths: ['tools/cat3d/render_candidate.py', 'tools/cat3d/project_candidate.py', 'tools/cat3d/candidate/**', '.github/workflows/cat-candidate-review.yml']
+    paths: ['tools/cat3d/render_candidate.py', 'tools/cat3d/project_candidate.py', 'tools/cat3d/optimize_candidate.py', 'tools/cat3d/candidate/**', '.github/workflows/cat-candidate-review.yml']
 permissions:
   contents: read
 jobs:
@@ -31,6 +31,10 @@ jobs:
           mkdir -p /tmp/cat-review/instantmesh
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- tools/cat3d/candidate/instantmesh.glb /tmp/cat-review/instantmesh | tee /tmp/cat-review/instantmesh/render-log.txt
           test -s /tmp/cat-review/instantmesh/front.png
+          mkdir -p /tmp/cat-review/trellis
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/optimize_candidate.py -- tools/cat3d/candidate/trellis2.glb /tmp/cat-review/trellis/optimized.glb | tee /tmp/cat-review/trellis/optimize-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/cat-review/trellis/optimized.glb /tmp/cat-review/trellis | tee /tmp/cat-review/trellis/render-log.txt
+          test -s /tmp/cat-review/trellis/front.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:
