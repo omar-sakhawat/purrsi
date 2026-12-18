@@ -7,6 +7,7 @@ import kotlin.random.Random
 import android.view.Choreographer
 import android.view.SurfaceView
 import com.google.android.filament.Engine
+import com.google.android.filament.IndirectLight
 import com.google.android.filament.android.UiHelper
 import com.google.android.filament.utils.ModelViewer
 import com.google.android.filament.utils.Utils
@@ -25,6 +26,7 @@ class CatCharacterController(
     private val helper = UiHelper(UiHelper.ContextErrorPolicy.DONT_CHECK)
     private val viewer: ModelViewer
     private val clock = Choreographer.getInstance()
+    private var previewFill: IndirectLight? = null
     private var running = false
     private var hideGlassesAfterRender = false
     private val handler = Handler(Looper.getMainLooper())
@@ -58,7 +60,16 @@ class CatCharacterController(
         if (experimentalVulkan) {
             val light = viewer.engine.lightManager
             light.setDirection(light.getInstance(viewer.light), 0f, -0.45f, -1f)
-            if (experimentalBrightLight) light.setIntensity(light.getInstance(viewer.light), 400_000f)
+            if (experimentalBrightLight) {
+                light.setIntensity(light.getInstance(viewer.light), 160_000f)
+                // A neutral diffuse fill prevents the dark PBR material from
+                // falling to black. This is not a studio reflection cubemap.
+                previewFill = IndirectLight.Builder()
+                    .irradiance(1, floatArrayOf(0.75f, 0.78f, 0.82f))
+                    .intensity(40_000f)
+                    .build(viewer.engine)
+                viewer.scene.indirectLight = previewFill
+            }
             viewer.renderer.clearOptions = viewer.renderer.clearOptions.apply {
                 clear = true
                 clearColor = floatArrayOf(0.025f, 0.045f, 0.065f, 1f)
@@ -177,6 +188,15 @@ class CatCharacterController(
         var sum = 0.0
         for (i in 0 until n) { val v = samples[i] / 32768.0; sum += v * v }
         targetMouth = (sqrt(sum / n).toFloat() * 5f).coerceIn(0f, 1f)
+    }
+
+    fun dispose() {
+        pause()
+        previewFill?.let {
+            viewer.scene.indirectLight = null
+            viewer.engine.destroyIndirectLight(it)
+        }
+        previewFill = null
     }
 
     fun resume() { if (!running) { running = true; lastFrame = 0L; playIdle(); scheduleMicroBehavior(); clock.postFrameCallback(this) } }

@@ -40,7 +40,7 @@ class Cat3dActivity : ComponentActivity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 try {
                     val model = result.getOrThrow()
-            controller = CatCharacterController(surface, model, experimentalVulkan = pilot || gray || trellis, experimentalBrightLight = trellis, pilotClipAliases = pilot, debugInteractions = pilot || gray)
+            controller = CatCharacterController(surface, model, experimentalVulkan = pilot || gray || trellis, experimentalBrightLight = trellis, pilotClipAliases = pilot, debugInteractions = pilot || gray || trellis)
             if (gray && intent.getBooleanExtra("purrsi_gray_hide_glasses", false)) {
                 android.util.Log.i("Purrsi3D", "Hidden glasses nodes=${controller?.setGlassesVisible(false)}")
             }
@@ -101,5 +101,5 @@ class Cat3dActivity : ComponentActivity() {
         }
     }
     override fun onPause() { resumed = false; controller?.pause(); super.onPause() }
-    override fun onDestroy() { assetExecutor.shutdownNow(); controller?.pause(); controller = null; super.onDestroy() }
+    override fun onDestroy() { assetExecutor.shutdownNow(); controller?.dispose(); controller = null; super.onDestroy() }
 }
