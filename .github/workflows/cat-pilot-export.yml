@@ -1,6 +1,9 @@
 name: Experimental CC0 cat export
 on:
   workflow_dispatch:
+  push:
+    branches: [agent/integrated-themes-audio]
+    paths: ['tools/export_pilot_cat.py', '.github/workflows/cat-pilot-export.yml']
 permissions:
   contents: read
 jobs:
