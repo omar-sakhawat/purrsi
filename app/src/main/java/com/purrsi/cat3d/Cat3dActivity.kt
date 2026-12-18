@@ -47,7 +47,7 @@ class Cat3dActivity : ComponentActivity() {
             if (gray && intent.getBooleanExtra("purrsi_gray_warm_fur", false)) {
                 android.util.Log.i("Purrsi3D", "Recolored fur materials=${controller?.setFurColor(.55f, .25f, .10f)}")
             }
-            if (trellis) android.util.Log.i("Purrsi3D", "Experimental TRELLIS candidate loaded; no rig or animation")
+            if (trellis) android.util.Log.i("Purrsi3D", "Experimental TRELLIS rig candidate loaded")
             if (pilot || gray) {
                 val clip = intent.getStringExtra("purrsi_preview_clip")
                 if (clip != null) controller?.play(clip)

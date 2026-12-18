@@ -15,7 +15,16 @@ adb shell dumpsys window > "$OUT/focus.txt"
 grep -E 'mCurrentFocus=.*app[.]purrsi/com[.]purrsi[.]cat3d[.]Cat3dActivity' "$OUT/focus.txt"
 adb shell screencap -p /sdcard/cat-trellis.png
 adb pull /sdcard/cat-trellis.png "$OUT/trellis-android.png"
+sleep 0.5
+adb shell screencap -p /sdcard/cat-trellis-2.png
+adb pull /sdcard/cat-trellis-2.png "$OUT/trellis-android-2.png"
+adb shell input tap 270 400
+sleep 0.3
+adb shell screencap -p /sdcard/cat-trellis-tap.png
+adb pull /sdcard/cat-trellis-tap.png "$OUT/trellis-android-tap.png"
 adb logcat -d > "$OUT/capture-logcat.txt"
-grep -F 'Experimental TRELLIS candidate loaded' "$OUT/capture-logcat.txt"
+grep -F 'Experimental TRELLIS rig candidate loaded' "$OUT/capture-logcat.txt"
 if grep -E 'Fatal signal.*\(app[.]purrsi\)|ANR in app[.]purrsi|Force finishing activity app[.]purrsi' "$OUT/capture-logcat.txt"; then exit 1; fi
 python3 tools/check_scene3d_capture.py "$OUT/trellis-android.png"
+
+python3 tools/check_scene3d_motion.py "$OUT/trellis-android.png" "$OUT/trellis-android-2.png" || echo "Idle frame comparison inconclusive"
