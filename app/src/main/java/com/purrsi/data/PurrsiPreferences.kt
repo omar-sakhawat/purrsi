@@ -191,7 +191,10 @@ enum class AmbientSoundscape(
     OFF("OFF", "خاموش", "Off"),
     SOFT_RAIN("RAIN", "باران ملایم", "Soft Rain"),
     BROWN_NOISE("BROWN", "نویز عمیق", "Brown Noise"),
-    NIGHT_ZEN("ZEN", "موج آرام", "Night Zen");
+    NIGHT_ZEN("ZEN", "موج آرام", "Night Zen"),
+    HEARTH_CRACKLE("HEARTH", "شومینه گرم", "Hearth Fire"),
+    OCEAN_SURF("SURF", "موج اقیانوس", "Ocean Surf"),
+    SYNTH_HUM("HUM", "فضای سایبری", "Cyber Hum");
 
     fun localized(isFa: Boolean): String = if (isFa) labelFa else labelEn
 
@@ -202,7 +205,10 @@ enum class AmbientSoundscape(
             return when {
                 u.contains("RAIN") || raw.contains("باران") -> SOFT_RAIN
                 u.contains("BROWN") || u.contains("NOISE") || raw.contains("نویز") -> BROWN_NOISE
-                u.contains("ZEN") || u.contains("NIGHT") || raw.contains("موج") -> NIGHT_ZEN
+                u.contains("ZEN") || u.contains("NIGHT") -> NIGHT_ZEN
+                u.contains("HEARTH") || u.contains("FIRE") || raw.contains("شومینه") -> HEARTH_CRACKLE
+                u.contains("SURF") || u.contains("OCEAN") || raw.contains("اقیانوس") -> OCEAN_SURF
+                u.contains("HUM") || u.contains("CYBER") || raw.contains("سایبری") -> SYNTH_HUM
                 else -> entries.firstOrNull { it.id.equals(u, ignoreCase = true) } ?: OFF
             }
         }
@@ -900,7 +906,7 @@ object PurrsiPreferences {
     }
 
     // ── v13.7 skins ────────────────────────────────────────────────────────
-    fun getAppSkinId(context: Context): String = getPrefs(context).getString(KEY_APP_SKIN, "classic") ?: "classic"
+    fun getAppSkinId(context: Context): String = getPrefs(context).getString(KEY_APP_SKIN, "cyber") ?: "cyber"
     fun setAppSkinId(context: Context, id: String) { getPrefs(context).edit().putString(KEY_APP_SKIN, id).apply() }
     fun getIslandSkinId(context: Context): String = getPrefs(context).getString(KEY_ISLAND_SKIN, "match") ?: "match"
     fun setIslandSkinId(context: Context, id: String) { getPrefs(context).edit().putString(KEY_ISLAND_SKIN, id).apply() }

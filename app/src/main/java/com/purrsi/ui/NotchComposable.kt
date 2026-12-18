@@ -458,7 +458,11 @@ fun RealPurrsiSprite(
     gaitFps: Int = 0,
     modifier: Modifier = Modifier,
     /** v14.3.5: in-app sprites stand perfectly still while the screen is untouched (DexSkinState.calm). Not the pet. */
-    freezeWhenCalm: Boolean = false
+    freezeWhenCalm: Boolean = false,
+    lookAt: Pair<Float, Float>? = null,
+    reaction: com.purrsi.feature.pet.PetReaction = com.purrsi.feature.pet.PetReaction.NONE,
+    reactionAtMs: Long = 0L,
+    petAct: com.purrsi.feature.pet.PetAct? = null
 ) {
     val context = LocalContext.current
     val freezeNow by rememberUpdatedState(freezeWhenCalm)
@@ -466,14 +470,39 @@ fun RealPurrsiSprite(
 
     var sustainPhase by remember(pose) { mutableStateOf(false) }
     var frameStep by remember(pose, liveState, isLoadingChat) { mutableIntStateOf(0) }
-    // v1.8.0 — the living pet drives the idle clips. Before this, the mind picked a behaviour
-    // (yawn / play / nap / groom / wander) but the sprite could not play it: the atlas ignored the
-    // act, so the cat looked frozen no matter what the state machine did. Now the act comes from
-    // DexPetMind and the engine maps it to a real clip.
+    // v1.8.0 — the living pet drives the idle clips.
     val petSnap = if (freezeWhenCalm) com.purrsi.feature.pet.DexPetMind.state.collectAsState().value else null
     var idleMicroAct by remember(pose, liveState, isLoadingChat) { mutableStateOf(IdleMicroAct.CALM_STAND) }
     var lastPerformedMicroAct by remember { mutableStateOf(IdleMicroAct.PAW_SHIFT) }
     var breathPhaseRad by remember { mutableFloatStateOf(0f) }
+    var blinkProgress by remember { mutableFloatStateOf(0f) }
+    val activeReaction = if (reaction != com.purrsi.feature.pet.PetReaction.NONE) reaction else (petSnap?.reaction ?: com.purrsi.feature.pet.PetReaction.NONE)
+    val activeReactionAt = if (reactionAtMs > 0L) reactionAtMs else (petSnap?.reactionAtMs ?: 0L)
+    val activeAct = petAct ?: petSnap?.act
+    val useRealistic = PurrsiRealisticRenderer.isRealisticEligiblePose(pose) &&
+        PurrsiRealisticRenderer.getBitmap(context) != null
+
+    LaunchedEffect(useRealistic, pose, liveState, isLoadingChat) {
+        if (!useRealistic || pose == PurrsiPose.SLEEP) {
+            blinkProgress = 0f
+            return@LaunchedEffect
+        }
+        while (isActive) {
+            delay(kotlin.random.Random.nextLong(2900L, 6200L))
+            if (!isActive) break
+            if (frozen()) continue
+            repeat(3) {
+                blinkProgress = (it + 1) / 3f
+                delay(24L)
+            }
+            delay(55L)
+            repeat(3) {
+                blinkProgress = 1f - (it + 1) / 3f
+                delay(36L)
+            }
+            blinkProgress = 0f
+        }
+    }
 
     val isPureIdle = pose == PurrsiPose.IDLE && liveState == LiveState.IDLE && !isLoadingChat
     // v14.2.9 idle saver: when nothing has happened for 2 minutes, the resting animations run at a few frames a second
@@ -780,35 +809,58 @@ fun RealPurrsiSprite(
         ) {
             drawIntoCanvas { c ->
                 val nowMs = SystemClock.uptimeMillis()
-                Purrsi3DAtlasEngine.drawAtlasFrame(
-                    context = context,
-                    canvas = c.nativeCanvas,
-                    spec = clipSpec,
-                    frameIndex = activeFrame,
-                    canvasWidth = size.width,
-                    canvasHeight = size.height,
-                    softBody = softBody,
-                    mirrorHorizontally = facingLeft
-                )
-                if (accessory != PurrsiAccessory.NONE) {
-                    Purrsi3DAtlasEngine.draw3DAccessory(
+                if (useRealistic) {
+                    PurrsiRealisticRenderer.drawRealisticCat(
+                        context = context,
+                        canvas = c.nativeCanvas,
+                        width = size.width,
+                        height = size.height,
+                        nowMs = SystemClock.elapsedRealtime(),
+                        uptimeMs = nowMs,
+                        pose = pose,
+                        liveState = liveState,
+                        amplitude = amplitude,
+                        blinkAmount = blinkProgress,
+                        lookAt = lookAt ?: (0.5f to 0.5f),
+                        reaction = activeReaction,
+                        reactionAtMs = activeReactionAt,
+                        petAct = activeAct,
+                        softBody = sb,
+                        accessory = accessory,
+                        skin = com.purrsi.ui.skin.DexSkinState.skin,
+                        facingLeft = facingLeft
+                    )
+                } else {
+                    Purrsi3DAtlasEngine.drawAtlasFrame(
+                        context = context,
+                        canvas = c.nativeCanvas,
+                        spec = clipSpec,
+                        frameIndex = activeFrame,
+                        canvasWidth = size.width,
+                        canvasHeight = size.height,
+                        softBody = softBody,
+                        mirrorHorizontally = facingLeft
+                    )
+                    if (accessory != PurrsiAccessory.NONE) {
+                        Purrsi3DAtlasEngine.draw3DAccessory(
+                            canvas = c.nativeCanvas,
+                            width = size.width,
+                            height = size.height,
+                            nowMs = nowMs,
+                            accessory = accessory,
+                            facingLeft = facingLeft
+                        )
+                    }
+                    Purrsi3DAtlasEngine.drawPhysicsParticlesAndStars(
                         canvas = c.nativeCanvas,
                         width = size.width,
                         height = size.height,
                         nowMs = nowMs,
-                        accessory = accessory,
+                        softBody = sb,
+                        showPointerStick = showPointerStick || pose == PurrsiPose.POINTER,
                         facingLeft = facingLeft
                     )
                 }
-                Purrsi3DAtlasEngine.drawPhysicsParticlesAndStars(
-                    canvas = c.nativeCanvas,
-                    width = size.width,
-                    height = size.height,
-                    nowMs = nowMs,
-                    softBody = sb,
-                    showPointerStick = showPointerStick || pose == PurrsiPose.POINTER,
-                    facingLeft = facingLeft
-                )
             }
         }
     }

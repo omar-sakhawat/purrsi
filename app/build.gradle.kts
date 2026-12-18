@@ -58,7 +58,7 @@ android {
     // ndk.abiFilters here: Android Gradle Plugin rejects combining that with split filters.
     splits {
         abi {
-            isEnable = true
+            isEnable = false
             reset()
             if (qaX86) include("arm64-v8a", "armeabi-v7a", "x86_64")
             else include("arm64-v8a", "armeabi-v7a")
@@ -86,6 +86,12 @@ android {
     }
 
     signingConfigs {
+        create("debugConfig") {
+            storeFile = file("${rootDir}/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (permanentKeystoreFile != null) {
             create("permanent") {
                 storeFile = permanentKeystoreFile
@@ -101,8 +107,10 @@ android {
 
     buildTypes {
         debug {
-            if (permanentKeystoreFile != null) {
-                signingConfig = signingConfigs.getByName("permanent")
+            signingConfig = if (permanentKeystoreFile != null) {
+                signingConfigs.getByName("permanent")
+            } else {
+                signingConfigs.getByName("debugConfig")
             }
         }
         release {

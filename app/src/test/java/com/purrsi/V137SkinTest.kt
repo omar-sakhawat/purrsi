@@ -94,7 +94,7 @@ class V137SkinTest {
     @Test
     fun prefs_roundTrip_andStateApply() {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        assertEquals("classic", PurrsiPreferences.getAppSkinId(app))
+        assertEquals("cyber", PurrsiPreferences.getAppSkinId(app))
         assertEquals("match", PurrsiPreferences.getIslandSkinId(app))
         assertTrue(PurrsiPreferences.isSkinEffectsEnabled(app))
 
