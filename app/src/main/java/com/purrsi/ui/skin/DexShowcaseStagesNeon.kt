@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -395,14 +396,16 @@ internal fun ColumnScope.SynthwaveShowcaseHome(
         }
     }
 
-    Box(
+    BoxWithConstraints(
         contentAlignment = Alignment.BottomCenter,
         modifier = Modifier
             .fillMaxWidth()
             .then(if (scrollableMode) Modifier.height(235.dp) else Modifier.weight(1f))
             .padding(bottom = 4.dp)
     ) {
-        sprite(if (DexSkinState.referenceCatArt) (if (scrollableMode) 210.dp else 240.dp) else if (scrollableMode) 174.dp else 196.dp)
+        // Fit the artwork into the available stage without covering the cards on small screens.
+        val referenceSize = minOf(maxWidth * 0.80f, maxHeight * 0.98f)
+        sprite(if (DexSkinState.referenceCatArt) referenceSize else if (scrollableMode) 174.dp else 196.dp)
     }
 
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
