@@ -29,6 +29,7 @@ on:
       - 'tools/cat3d/new_split_glasses.py'
       - 'tools/cat3d/refine_new_head_color.py'
       - 'tools/cat3d/retexture_candidate.py'
+      - 'tools/cat3d/retexture_teal_pockets.py'
       - 'tools/cat3d/candidate/retextured-trellis2.glb'
       - 'tools/cat3d/candidate/alternative-trellis2.glb'
       - 'tools/cat3d/materials/**'
@@ -293,7 +294,10 @@ jobs:
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/retexture-review/retextured-optimized.glb /tmp/retexture-review/optimized > /tmp/retexture-review/optimized/render-log.txt
           mkdir -p /tmp/retexture-review/paw-study
           PURRSI_PRESERVE_SOLES=1 /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/rig_trellis_candidate.py -- /tmp/retexture-review/retextured-optimized.glb /tmp/retexture-review/retextured-rigged.glb > /tmp/retexture-review/rig-log.txt
-          PURRSI_FLATTEN_SHIRT=1 /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/new_shirt_decal.py -- /tmp/retexture-review/retextured-rigged.glb /tmp/retexture-review/paw-study > /tmp/retexture-review/paw-study/design-log.txt
+          mkdir -p /tmp/retexture-review/teal-study
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/retexture_teal_pockets.py -- /tmp/retexture-review/retextured-rigged.glb /tmp/retexture-review/teal-study > /tmp/retexture-review/teal-study/design-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/retexture-review/teal-study/cat-teal-pockets.glb /tmp/retexture-review/teal-study > /tmp/retexture-review/teal-study/render-log.txt
+          PURRSI_FLATTEN_SHIRT=1 /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/new_shirt_decal.py -- /tmp/retexture-review/teal-study/cat-teal-pockets.glb /tmp/retexture-review/paw-study > /tmp/retexture-review/paw-study/design-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/retexture-review/paw-study/cat-shirt-decal.glb /tmp/retexture-review/paw-study > /tmp/retexture-review/paw-study/render-log.txt
       - uses: actions/upload-artifact@v4
         if: always()
