@@ -21,12 +21,12 @@ rig=rigs[0];pts=[body.matrix_world@v.co for v in body.data.vertices];lo=Vector([
 old_path=[(.030,.318),(.067,.287),(.11,.253),(.15,.228),(.19,.218),(.225,.23),(.247,.28),(.250,.34),(.255,.40),(.27,.458)]
 def selected(p):
  x=(p.x-cx)/h;z=(p.z-lo.z)/h;y=p.y/h
- if y<.075 or not (.17<z<.50):return False
+ if y<.035 or not (.17<z<.50):return False
  distance=1e6
  for a,b in zip(old_path,old_path[1:]):
   vx=b[0]-a[0];vz=b[1]-a[1];t=max(0.,min(1.,((x-a[0])*vx+(z-a[1])*vz)/(vx*vx+vz*vz)))
   distance=min(distance,math.hypot(x-a[0]-t*vx,z-a[1]-t*vz))
- return distance<.055 or (x>.155 and y>.075)
+ return distance<.070 or (x>.155 and y>.035)
 bm=bmesh.new();bm.from_mesh(body.data);bm.faces.ensure_lookup_table();sel=[f for f in bm.faces if selected(body.matrix_world@f.calc_center_median())]
 if not 100<len(sel)<5000:raise RuntimeError('Unexpected outer-tail selection '+str(len(sel)))
 # Save a non-production magenta diagnostic BEFORE deleting anything.
