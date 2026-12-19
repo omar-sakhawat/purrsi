@@ -1,0 +1,30 @@
+name: Parallel candidate geometry research
+on:
+  push:
+    branches: [agent/integrated-themes-audio]
+    paths: [.github/workflows/cat-fresh-parallel.yml, tools/cat3d/generate_parallel_candidates.py]
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [comfy, seed]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'gradio_client==2.7.2'
+      - name: Generate candidate using separate third-party endpoint
+        run: python tools/cat3d/generate_parallel_candidates.py '${{ matrix.service }}' docs/3d-redesign/approved/gray-sunglasses-cat-projection.png /tmp/fresh-candidate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-candidate-${{ matrix.service }}
+          path: /tmp/fresh-candidate/
+          if-no-files-found: warn
+          retention-days: 7
