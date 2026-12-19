@@ -224,7 +224,7 @@ jobs:
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/study_head_surface.py -- /tmp/fast-cat/rigged.glb /tmp/fast-cat/head-study > /tmp/fast-cat/head-study/design-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/fast-cat/head-study/cat-head-study.glb /tmp/fast-cat/head-study > /tmp/fast-cat/head-study/render-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/fast-cat/head-study/head-selection.glb /tmp/fast-cat/head-study/selection > /tmp/fast-cat/head-study/selection/render-log.txt
-          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/new_shirt_decal.py -- /tmp/fast-cat/rigged.glb /tmp/fast-cat > /tmp/fast-cat/design-log.txt
+          PURRSI_FLATTEN_SHIRT=1 /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/new_shirt_decal.py -- /tmp/fast-cat/rigged.glb /tmp/fast-cat > /tmp/fast-cat/design-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/fast-cat/cat-shirt-decal.glb /tmp/fast-cat > /tmp/fast-cat/render-log.txt
       - uses: actions/upload-artifact@v4
         if: always()
