@@ -18,15 +18,11 @@ rig=rigs[0];pts=[body.matrix_world@v.co for v in body.data.vertices];lo=Vector([
 # the existing tail root in place; it is not a watertight retopology solution.
 # Estimate a 2D corridor along the old tail's visible curve; depth guard
 # prevents deleting front-facing clothing. Diagnostic is still mandatory.
-old_path=[(.030,.318),(.067,.287),(.11,.253),(.15,.228),(.19,.218),(.225,.23),(.247,.28),(.250,.34),(.255,.40),(.27,.458)]
 def selected(p):
+ # Preserve the root and surrounding clothes: only replace the distal tail.
+ # Four-view diagnostic must still be inspected for unrelated faces.
  x=(p.x-cx)/h;z=(p.z-lo.z)/h;y=p.y/h
- if y<.035 or not (.17<z<.50):return False
- distance=1e6
- for a,b in zip(old_path,old_path[1:]):
-  vx=b[0]-a[0];vz=b[1]-a[1];t=max(0.,min(1.,((x-a[0])*vx+(z-a[1])*vz)/(vx*vx+vz*vz)))
-  distance=min(distance,math.hypot(x-a[0]-t*vx,z-a[1]-t*vz))
- return distance<.070 or (x>.155 and y>.035)
+ return x>.145 and y>.035 and .17<z<.50
 bm=bmesh.new();bm.from_mesh(body.data);bm.faces.ensure_lookup_table();sel=[f for f in bm.faces if selected(body.matrix_world@f.calc_center_median())]
 if not 100<len(sel)<5000:raise RuntimeError('Unexpected outer-tail selection '+str(len(sel)))
 # Save a non-production magenta diagnostic BEFORE deleting anything.
@@ -38,7 +34,7 @@ bpy.ops.export_scene.gltf(filepath=os.path.join(out,'tail-cut-diagnostic.glb'),e
 bmesh.ops.delete(bm,geom=sel,context='FACES');loose=[v for v in bm.verts if not v.link_faces];bmesh.ops.delete(bm,geom=loose,context='VERTS');bm.to_mesh(body.data);bm.free();body.data.materials.pop(index=mi);body.data.update()
 # Authored centerline in normalized character coordinates, interpolated by
 # Catmull-Rom splines. Surface is a smooth 16-sided tube, not a fur groom.
-control=[(.027,.160,.318,.018),(.065,.185,.285,.023),(.110,.198,.250,.026),(.145,.202,.228,.028),(.180,.204,.213,.029),(.222,.210,.224,.030),(.248,.210,.270,.030),(.250,.209,.335,.029),(.253,.207,.397,.030),(.267,.202,.445,.032),(.281,.197,.462,.014)]
+control=[(.095,.187,.263,.023),(.110,.198,.250,.026),(.145,.202,.228,.028),(.180,.204,.213,.029),(.222,.210,.224,.030),(.248,.210,.270,.030),(.250,.209,.335,.029),(.253,.207,.397,.030),(.267,.202,.445,.032),(.281,.197,.462,.014)]
 # x relative to center, y world/height, z above lower bound; radius / height.
 def interp(t):
  k=min(len(control)-2,int(t*(len(control)-1)));u=t*(len(control)-1)-k
