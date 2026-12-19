@@ -61,8 +61,12 @@ for link in list(bsdf.inputs['Roughness'].links):leather.node_tree.links.remove(
 for link in list(bsdf.inputs['Metallic'].links):leather.node_tree.links.remove(link)
 bsdf.inputs['Metallic'].default_value=0.0
 rough_path=os.path.join(os.path.dirname(os.path.abspath(__file__)),'materials','Leather026_1K-JPG_Roughness.jpg')
-rough_img=bpy.data.images.load(rough_path,check_existing=True);rough_img.colorspace_settings.name='Non-Color';rough_img.pack()
-tex=leather.node_tree.nodes.new('ShaderNodeTexImage');tex.image=rough_img;tex.label='ambientCG Leather026 roughness CC0 1.0'
+rough_source=bpy.data.images.load(rough_path,check_existing=True);rough_source.colorspace_settings.name='Non-Color'
+# The raw source made the jacket excessively glossy. Lift its roughness in
+# linear data space, preserving its measured small-scale variation.
+rp=np.empty(len(rough_source.pixels),dtype=np.float32);rough_source.pixels.foreach_get(rp);rp=rp.reshape((-1,4));rp[:,:3]=.48+.52*rp[:,:3]
+rough_img=bpy.data.images.new('Leather026 adjusted roughness study',width=rough_source.size[0],height=rough_source.size[1],alpha=True);rough_img.colorspace_settings.name='Non-Color';rough_img.pixels.foreach_set(rp.ravel());rough_img.filepath_raw=os.path.join(out,'leather-adjusted-roughness.png');rough_img.file_format='PNG';rough_img.save();rough_img.pack()
+tex=leather.node_tree.nodes.new('ShaderNodeTexImage');tex.image=rough_img;tex.label='ambientCG Leather026 adjusted roughness CC0 1.0'
 leather.node_tree.links.new(tex.outputs['Color'],bsdf.inputs['Roughness'])
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'cat-leather-roughness-study.blend'))
 bpy.ops.export_scene.gltf(filepath=os.path.join(out,'cat-leather-roughness-study.glb'),export_format='GLB',export_animations=True,export_skins=True,export_morph=True,export_animation_mode='NLA_TRACKS')
