@@ -20,6 +20,7 @@ on:
       - 'tools/cat3d/validate_gltf.cjs'
       - 'tools/cat3d/study_clothing_mask.py'
       - 'tools/cat3d/study_tail_smoothing.py'
+      - 'tools/cat3d/generate_official_candidate.py'
       - 'tools/cat3d/materials/**'
       - 'tools/cat3d/render_candidate.py'
       - 'tools/cat3d/candidate/trellis2.glb'
@@ -146,4 +147,26 @@ jobs:
         with:
           name: trellis-experimental-rig
           path: /tmp/trellis-rig/
+          retention-days: 7
+
+  fresh-candidate:
+    if: contains(github.event.head_commit.message, '[new-3d-candidate]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Generate separate candidate using official public Space
+        run: |
+          set -euo pipefail
+          python -m pip install 'gradio_client==2.7.2'
+          python tools/cat3d/generate_official_candidate.py docs/3d-redesign/approved/gray-sunglasses-cat-projection.png /tmp/new-cat-candidate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: new-official-3d-candidate
+          path: /tmp/new-cat-candidate/
+          if-no-files-found: warn
           retention-days: 7
