@@ -9,7 +9,7 @@ from gradio_client import Client,handle_file
 source=pathlib.Path(sys.argv[1]).resolve();out=pathlib.Path(sys.argv[2]).resolve();out.mkdir(parents=True,exist_ok=True)
 if not source.is_file():raise SystemExit('Reference missing')
 client=Client('microsoft/TRELLIS.2',verbose=False)
-result=client.predict(image=handle_file(str(source)),seed=47,pipeline_type='1024',ss_guidance_strength=7.5,ss_guidance_rescale=.7,ss_sampling_steps=12,ss_rescale_t=5.0,shape_slat_guidance_strength=7.5,shape_slat_guidance_rescale=.5,shape_slat_sampling_steps=12,shape_slat_rescale_t=3.0,tex_slat_guidance_strength=1.0,tex_slat_guidance_rescale=0.0,tex_slat_sampling_steps=12,tex_slat_rescale_t=3.0,decimation_target=100000,texture_size=2048,api_name='/generate_glb')
+result=client.predict(image=handle_file(str(source)),seed=47,resolution='1024',ss_guidance_strength=7.5,ss_guidance_rescale=.7,ss_sampling_steps=12,ss_rescale_t=5.0,shape_slat_guidance_strength=7.5,shape_slat_guidance_rescale=.5,shape_slat_sampling_steps=12,shape_slat_rescale_t=3.0,tex_slat_guidance_strength=1.0,tex_slat_guidance_rescale=0.0,tex_slat_sampling_steps=12,tex_slat_rescale_t=3.0,decimation_target=100000,texture_size=2048,api_name='/generate_glb')
 if isinstance(result,dict):result=result.get('path')
 if isinstance(result,(tuple,list)) and len(result)==1:result=result[0]
 if not isinstance(result,str):raise RuntimeError('Unexpected Space output type')
