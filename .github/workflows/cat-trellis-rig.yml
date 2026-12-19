@@ -291,6 +291,10 @@ jobs:
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/retexture-review/retextured-png.glb /tmp/retexture-review/full > /tmp/retexture-review/full/render-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/optimize_candidate.py -- /tmp/retexture-review/retextured-png.glb /tmp/retexture-review/retextured-optimized.glb > /tmp/retexture-review/optimize-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/retexture-review/retextured-optimized.glb /tmp/retexture-review/optimized > /tmp/retexture-review/optimized/render-log.txt
+          mkdir -p /tmp/retexture-review/paw-study
+          PURRSI_PRESERVE_SOLES=1 /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/rig_trellis_candidate.py -- /tmp/retexture-review/retextured-optimized.glb /tmp/retexture-review/retextured-rigged.glb > /tmp/retexture-review/rig-log.txt
+          PURRSI_FLATTEN_SHIRT=1 /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/new_shirt_decal.py -- /tmp/retexture-review/retextured-rigged.glb /tmp/retexture-review/paw-study > /tmp/retexture-review/paw-study/design-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/retexture-review/paw-study/cat-shirt-decal.glb /tmp/retexture-review/paw-study > /tmp/retexture-review/paw-study/render-log.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
