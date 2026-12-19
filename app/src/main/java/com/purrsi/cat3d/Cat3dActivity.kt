@@ -41,7 +41,7 @@ class Cat3dActivity : ComponentActivity() {
                 try {
                     val model = result.getOrThrow()
             controller = CatCharacterController(surface, model, experimentalVulkan = pilot || gray || trellis, experimentalBrightLight = trellis, pilotClipAliases = pilot, debugInteractions = pilot || gray || trellis)
-            if (gray && intent.getBooleanExtra("purrsi_gray_hide_glasses", false)) {
+            if ((gray || trellis) && intent.getBooleanExtra("purrsi_gray_hide_glasses", false)) {
                 android.util.Log.i("Purrsi3D", "Hidden glasses nodes=${controller?.setGlassesVisible(false)}")
             }
             if (gray && intent.getBooleanExtra("purrsi_gray_warm_fur", false)) {
@@ -54,6 +54,9 @@ class Cat3dActivity : ComponentActivity() {
                 android.util.Log.i("Purrsi3D", "Experimental cat loaded: ${if (gray) "gray blockout" else "CC0 pilot"}; clip=$clip")
             }
             if (resumed) controller?.resume()
+            if (trellis) intent.getStringExtra("purrsi_preview_clip")?.let { clip ->
+                android.util.Log.i("Purrsi3D", "TRELLIS preview clip=$clip played=${controller?.play(clip)}")
+            }
             fallback.visibility = View.GONE
             var downX = 0f
             var downY = 0f

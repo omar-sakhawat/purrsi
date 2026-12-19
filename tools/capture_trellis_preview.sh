@@ -32,3 +32,15 @@ if grep -E 'Fatal signal.*\(app[.]purrsi\)|ANR in app[.]purrsi|Force finishing a
 python3 tools/check_scene3d_capture.py "$OUT/trellis-android.png"
 
 python3 tools/check_scene3d_motion.py "$OUT/trellis-android.png" "$OUT/trellis-android-2.png" || echo "Idle frame comparison inconclusive"
+
+# Experimental face QA: hide only the separated lens node and exercise blink.
+adb shell am force-stop app.purrsi
+adb shell am start -W -n app.purrsi/com.purrsi.MainActivity --ez purrsi_3d_preview true --ez purrsi_trellis_preview true --ez purrsi_gray_hide_glasses true --es purrsi_preview_clip blink > "$OUT/eye-launch.txt"
+sleep 35
+adb shell screencap -p /sdcard/cat-eyes.png
+adb pull /sdcard/cat-eyes.png "$OUT/trellis-eyes.png"
+adb shell screenrecord --time-limit 5 --size 540x1200 /sdcard/trellis-blink.mp4
+adb pull /sdcard/trellis-blink.mp4 "$OUT/trellis-blink.mp4"
+adb logcat -d > "$OUT/eyes-logcat.txt"
+grep -F 'TRELLIS preview clip=blink played=true' "$OUT/eyes-logcat.txt"
+grep -E 'Hidden glasses nodes=[1-9]' "$OUT/eyes-logcat.txt"
