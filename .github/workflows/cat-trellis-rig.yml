@@ -15,6 +15,7 @@ on:
       - 'tools/cat3d/refine_cat_proportions.py'
       - 'tools/cat3d/refine_cat_pbr.py'
       - 'tools/cat3d/refine_separated_lenses.py'
+      - 'tools/cat3d/refine_jacket_color.py'
       - 'tools/cat3d/render_candidate.py'
       - 'tools/cat3d/candidate/trellis2.glb'
       - 'tools/cat3d/optimize_candidate.py'
@@ -103,6 +104,12 @@ jobs:
           mkdir -p /tmp/trellis-rig/lens-pbr-study
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/refine_separated_lenses.py -- /tmp/trellis-rig/proportions-study/cat-proportions-study.glb /tmp/trellis-rig/lens-pbr-study | tee /tmp/trellis-rig/lens-pbr-study/design-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/lens-pbr-study/cat-lens-pbr-study.glb /tmp/trellis-rig/lens-pbr-study | tee /tmp/trellis-rig/lens-pbr-study/render-log.txt
+      - name: Compare neutral jacket texture on existing model
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/trellis-rig/jacket-color-study
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/refine_jacket_color.py -- /tmp/trellis-rig/lens-pbr-study/cat-lens-pbr-study.glb /tmp/trellis-rig/jacket-color-study | tee /tmp/trellis-rig/jacket-color-study/design-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/jacket-color-study/cat-jacket-color-study.glb /tmp/trellis-rig/jacket-color-study | tee /tmp/trellis-rig/jacket-color-study/render-log.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
