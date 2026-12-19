@@ -11,6 +11,7 @@ on:
       - 'tools/cat3d/blender_lens_reflections.py'
       - 'tools/cat3d/blender_split_glasses.py'
       - 'tools/cat3d/blender_rebuild_eyes.py'
+      - 'tools/cat3d/blender_reference_projection.py'
       - 'tools/cat3d/candidate/trellis2.glb'
       - 'tools/cat3d/optimize_candidate.py'
       - '.github/workflows/cat-trellis-rig.yml'
@@ -73,6 +74,12 @@ jobs:
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/blender_rebuild_eyes.py -- /tmp/trellis-rig/separated-lenses/cat-separated-lenses.glb /tmp/trellis-rig/independent-eyes | tee /tmp/trellis-rig/independent-eyes/design-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/independent-eyes/cat-independent-eyes.glb /tmp/trellis-rig/independent-eyes/visible > /tmp/trellis-rig/independent-eyes/visible/render-log.txt
           PURRSI_REVIEW_HIDE_GLASSES=1 /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/independent-eyes/cat-independent-eyes.glb /tmp/trellis-rig/independent-eyes/hidden > /tmp/trellis-rig/independent-eyes/hidden/render-log.txt
+      - name: Compare reference projection on experimental 3D mesh
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/trellis-rig/reference-projection
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/blender_reference_projection.py -- /tmp/trellis-rig/blender-design/cat-sole-review.glb docs/3d-redesign/approved/gray-sunglasses-cat.webp /tmp/trellis-rig/reference-projection | tee /tmp/trellis-rig/reference-projection/design-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/reference-projection/cat-reference-projection.glb /tmp/trellis-rig/reference-projection | tee /tmp/trellis-rig/reference-projection/render-log.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
