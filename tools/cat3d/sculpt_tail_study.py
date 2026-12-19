@@ -31,11 +31,17 @@ for k in (.40,-.41)*8:
   if ns:
    avg=sum((before[j] for j in ns),Vector())/len(ns)
    v[i]=before[i]+(avg-before[i])*(k*w[i])
+# Keep any outlier below 0.6% of model height, including boundary vertices.
+clamped=0
+for i in selection:
+ delta=v[i]-orig[i]
+ if delta.length>.006*h:
+  v[i]=orig[i]+delta.normalized()*(.006*h);clamped+=1
 inv=body.matrix_world.inverted()
 for i in selection:body.data.vertices[i].co=inv@v[i]
 body.data.update();dis=[(v[i]-orig[i]).length/h for i in selection]
 if max(dis)>.012:raise RuntimeError('Displacement exceeded safety bound')
-report={'method':'weighted alternating Laplacian passes in previously diagnosed tail region; no remesh','selected_vertices':len(selection),'max_relative_displacement':max(dis),'mean_relative_displacement':sum(dis)/len(dis),'warning':'Experimental sculpt, must inspect UV, silhouette, seam and deformation; does not create fur.'}
+report={'method':'weighted alternating Laplacian passes in previously diagnosed tail region; no remesh','selected_vertices':len(selection),'clamped_vertices':clamped,'max_relative_displacement':max(dis),'mean_relative_displacement':sum(dis)/len(dis),'warning':'Experimental sculpt, must inspect UV, silhouette, seam and deformation; does not create fur.'}
 with open(os.path.join(out,'sculpt-report.json'),'w') as f:json.dump(report,f,indent=2)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'cat-sculpt-study.blend'))
 bpy.ops.export_scene.gltf(filepath=os.path.join(out,'cat-sculpt-study.glb'),export_format='GLB',export_animations=True,export_skins=True,export_morph=True,export_animation_mode='NLA_TRACKS')
