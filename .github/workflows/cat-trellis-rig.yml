@@ -30,6 +30,8 @@ on:
       - 'tools/cat3d/refine_new_head_color.py'
       - 'tools/cat3d/retexture_candidate.py'
       - 'tools/cat3d/retexture_teal_pockets.py'
+      - 'tools/cat3d/study_new_tail_color.py'
+      - 'tools/cat3d/diagnose_new_tail.py'
       - 'tools/cat3d/candidate/retextured-trellis2.glb'
       - 'tools/cat3d/candidate/alternative-trellis2.glb'
       - 'tools/cat3d/materials/**'
