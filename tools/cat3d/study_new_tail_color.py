@@ -2,7 +2,7 @@
 Mask based on reviewed diagnostic on this mesh; inspect all views for leakage.
 Does not change geometry, repair fur, or assert animation correctness.
 """
-import os,sys,json,bpy
+import os,sys,json,struct,bpy
 from mathutils import Vector
 src,out=map(os.path.abspath,sys.argv[sys.argv.index('--')+1:]);os.makedirs(out,exist_ok=True)
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False);bpy.ops.import_scene.gltf(filepath=src);bpy.context.view_layer.update()
@@ -26,5 +26,25 @@ if changed<50:raise RuntimeError('Tail tint mask unexpectedly small')
 report={'method':'per-corner vertex-color multiplier faded by position; white tip protected','changed_corners':changed,'warning':'Approximate spatial tail mask; inspect material export, all views, animation and device rendering.'}
 with open(os.path.join(out,'tail-color-report.json'),'w') as f:json.dump(report,f,indent=2)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'cat-tail-tint.blend'))
-bpy.ops.export_scene.gltf(filepath=os.path.join(out,'cat-tail-tint.glb'),export_format='GLB',export_animations=True,export_skins=True,export_morph=True,export_animation_mode='NLA_TRACKS')
+path=os.path.join(out,'cat-tail-tint.glb')
+bpy.ops.export_scene.gltf(filepath=path,export_format='GLB',export_animations=True,export_skins=True,export_morph=True,export_animation_mode='NLA_TRACKS')
+# Blender 4.3 emits an all-white fake COLOR_0 and the real multiplier as
+# COLOR_1 for this graph. Standard viewers multiply only COLOR_0. Promote the
+# actual layer in the GLB JSON; binary buffer, skin and geometry stay untouched.
+raw=open(path,'rb').read();magic,version,total=struct.unpack_from('<4sII',raw,0)
+if magic!=b'glTF' or version!=2 or total!=len(raw):raise RuntimeError('Unexpected GLB header')
+n,typ=struct.unpack_from('<I4s',raw,12)
+if typ!=b'JSON':raise RuntimeError('Unexpected GLB JSON chunk')
+doc=json.loads(raw[20:20+n]);count=0
+for mesh in doc.get('meshes',[]):
+ for primitive in mesh.get('primitives',[]):
+  a=primitive.get('attributes',{})
+  if 'COLOR_1' in a:
+   if 'COLOR_0' not in a:raise RuntimeError('Unexpected colour layout')
+   a['COLOR_0']=a.pop('COLOR_1');count+=1
+if count!=1:raise RuntimeError('Unexpected number of colour primitives: '+str(count))
+j=json.dumps(doc,separators=(',',':')).encode();j+=b' '*((-len(j))%4);other=raw[20+n:];new=struct.pack('<4sII',b'glTF',2,20+len(j)+len(other))+struct.pack('<I4s',len(j),b'JSON')+j+other
+with open(path,'wb') as f:f.write(new)
+report['export_note']='Promoted actual vertex tint from COLOR_1 to COLOR_0 after detecting Blender fake white layer.'
+with open(os.path.join(out,'tail-color-report.json'),'w') as f:json.dump(report,f,indent=2)
 print(json.dumps(report))
