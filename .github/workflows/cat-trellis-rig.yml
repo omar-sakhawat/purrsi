@@ -18,6 +18,7 @@ on:
       - 'tools/cat3d/refine_jacket_color.py'
       - 'tools/cat3d/refine_teal_accents.py'
       - 'tools/cat3d/validate_gltf.cjs'
+      - 'tools/cat3d/study_clothing_mask.py'
       - 'tools/cat3d/render_candidate.py'
       - 'tools/cat3d/candidate/trellis2.glb'
       - 'tools/cat3d/optimize_candidate.py'
@@ -118,6 +119,12 @@ jobs:
           mkdir -p /tmp/trellis-rig/teal-study
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/refine_teal_accents.py -- /tmp/trellis-rig/jacket-color-study/cat-jacket-color-study.glb /tmp/trellis-rig/teal-study | tee /tmp/trellis-rig/teal-study/design-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/teal-study/cat-teal-study.glb /tmp/trellis-rig/teal-study | tee /tmp/trellis-rig/teal-study/render-log.txt
+      - name: Render diagnostic candidate clothing mask
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/trellis-rig/clothing-mask-diagnostic
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/study_clothing_mask.py -- /tmp/trellis-rig/jacket-color-study/cat-jacket-color-study.glb /tmp/trellis-rig/clothing-mask-diagnostic | tee /tmp/trellis-rig/clothing-mask-diagnostic/design-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/clothing-mask-diagnostic/cat-mask-diagnostic.glb /tmp/trellis-rig/clothing-mask-diagnostic | tee /tmp/trellis-rig/clothing-mask-diagnostic/render-log.txt
       - name: Validate neutral-jacket GLB with Khronos glTF Validator
         run: |
           set -euo pipefail
