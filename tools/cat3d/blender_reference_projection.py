@@ -32,7 +32,11 @@ def foreground(uv_coord):
 normal_matrix=cat.matrix_world.to_3x3().inverted().transposed();selected=0
 for face in cat.data.polygons:
  normal=(normal_matrix@face.normal).normalized()
- if normal.y<-.30 and all(foreground(uv.data[i].uv) for i in face.loop_indices):
+ p=cat.matrix_world@face.center
+ nz=(p.z-lo.z)/h; nx=(p.x-lo.x)/w
+ # Restrict the projection to the central shirt: face and extremities
+ # distort with an image-only projection and retain their original PBR.
+ if normal.y<-.30 and .32<nz<.62 and .30<nx<.70 and all(foreground(uv.data[i].uv) for i in face.loop_indices):
   face.material_index=slot;selected+=1
 print('PROJECTED_FACES',selected,'TOTAL',len(cat.data.polygons),'BOUNDS',tuple(lo),tuple(hi))
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'cat-reference-projection.blend'))
