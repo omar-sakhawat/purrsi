@@ -55,7 +55,7 @@ class Cat3dActivity : ComponentActivity() {
             }
             if (resumed) controller?.resume()
             if (trellis) intent.getStringExtra("purrsi_preview_clip")?.let { clip ->
-                android.util.Log.i("Purrsi3D", "TRELLIS preview clip=$clip played=${controller?.play(clip)}")
+                android.util.Log.i("Purrsi3D", "TRELLIS preview clip=$clip played=${controller?.playPreviewLoop(clip)}")
             }
             fallback.visibility = View.GONE
             var downX = 0f

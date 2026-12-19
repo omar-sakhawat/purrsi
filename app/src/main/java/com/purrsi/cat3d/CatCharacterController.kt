@@ -117,6 +117,13 @@ class CatCharacterController(
         return true
     }
 
+    /** Debug-only caller can loop a requested clip without idle interruptions. */
+    fun playPreviewLoop(name: String): Boolean {
+        handler.removeCallbacks(returnToIdle)
+        handler.removeCallbacks(microBehavior)
+        return play(name)
+    }
+
     /** Plays only a clip actually present in the model, then returns to idle. */
     fun playOnce(name: String): Boolean {
         if (!play(name)) return false
