@@ -1,0 +1,34 @@
+name: Compare prototype topology
+on:
+  push:
+    branches: [agent/integrated-themes-audio]
+    paths: [.github/workflows/cat-topology-research.yml, tools/cat3d/inspect_mesh_topology.py]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and image conversion support
+        run: |
+          set -euo pipefail
+          python3 -m pip install Pillow
+          curl --fail --location --retry 4 --retry-all-errors -o /tmp/blender.tar.xz https://mirrors.ocf.berkeley.edu/blender/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz
+          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  /tmp/blender.tar.xz' | sha256sum -c -
+          mkdir -p /tmp/blender /tmp/topology
+          tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Inspect original generated and current debug meshes
+        run: |
+          set -euo pipefail
+          python3 tools/cat3d/glb_webp_to_png.py tools/cat3d/candidate/retextured-trellis2.glb /tmp/topology/generated.glb
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/inspect_mesh_topology.py -- /tmp/topology/generated.glb /tmp/topology/generated-report.json > /tmp/topology/generated.log
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/inspect_mesh_topology.py -- app/src/debug/assets/models/cat_character.glb /tmp/topology/debug-report.json > /tmp/topology/debug.log
+          rm /tmp/topology/generated.glb
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: topology-research
+          path: /tmp/topology/
+          retention-days: 7
