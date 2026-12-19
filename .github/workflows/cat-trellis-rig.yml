@@ -13,6 +13,7 @@ on:
       - 'tools/cat3d/blender_rebuild_eyes.py'
       - 'tools/cat3d/blender_reference_projection.py'
       - 'tools/cat3d/refine_cat_proportions.py'
+      - 'tools/cat3d/refine_cat_pbr.py'
       - 'tools/cat3d/render_candidate.py'
       - 'tools/cat3d/candidate/trellis2.glb'
       - 'tools/cat3d/optimize_candidate.py'
@@ -89,6 +90,12 @@ jobs:
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/refine_cat_proportions.py -- /tmp/trellis-rig/independent-eyes/cat-independent-eyes.glb /tmp/trellis-rig/proportions-study | tee /tmp/trellis-rig/proportions-study/design-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/proportions-study/cat-proportions-study.glb /tmp/trellis-rig/proportions-study/visible > /tmp/trellis-rig/proportions-study/visible/render-log.txt
           PURRSI_REVIEW_HIDE_GLASSES=1 /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/proportions-study/cat-proportions-study.glb /tmp/trellis-rig/proportions-study/hidden > /tmp/trellis-rig/proportions-study/hidden/render-log.txt
+      - name: Generate experimental 2K PBR atlas and preview
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/trellis-rig/pbr-study
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/refine_cat_pbr.py -- /tmp/trellis-rig/proportions-study/cat-proportions-study.glb /tmp/trellis-rig/pbr-study | tee /tmp/trellis-rig/pbr-study/design-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/pbr-study/cat-pbr-study.glb /tmp/trellis-rig/pbr-study | tee /tmp/trellis-rig/pbr-study/render-log.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
