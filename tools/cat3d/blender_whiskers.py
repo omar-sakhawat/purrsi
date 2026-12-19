@@ -22,7 +22,7 @@ for side in [-1,1]:
  for i in range(3):
   # Base at the outside of the muzzle. Curve away gently and taper at the tip.
   z=lo.z+h*(.72-(i*.007));x=cx+side*h*.078;base=muzzle(x,z);base.y-=h*.005
-  curve=bpy.data.curves.new('Whisker curve','CURVE');curve.dimensions='3D';curve.resolution_u=8;curve.bevel_depth=h*.00065;curve.bevel_resolution=1;curve.resolution_u=8
+  curve=bpy.data.curves.new('Whisker curve','CURVE');curve.dimensions='3D';curve.resolution_u=8;curve.bevel_depth=h*.0012;curve.bevel_resolution=1;curve.resolution_u=8
   spline=curve.splines.new('BEZIER');spline.bezier_points.add(2)
   for p,dx,dz,radius in zip(spline.bezier_points,[0,.077,.17],[0,(1-i)*.012,(1-i)*.026],[1,.75,.18]):
    p.co=base+Vector((side*h*dx,-h*dx*.16,h*dz));p.handle_left_type='AUTO';p.handle_right_type='AUTO';p.radius=radius
