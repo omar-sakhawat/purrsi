@@ -1,0 +1,72 @@
+name: Parallel mascot visual research
+on:
+  push:
+    branches: [agent/integrated-themes-audio]
+    paths: [.github/workflows/cat-parallel-quality.yml, tools/cat3d/study_new_tail_color.py, tools/cat3d/render_candidate.py]
+permissions:
+  contents: read
+jobs:
+  visual-studies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        study: [tail, studio]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install reviewed Blender build
+        run: |
+          set -euo pipefail
+          python3 -m pip install Pillow
+          curl --fail --location --retry 4 --retry-all-errors -o /tmp/blender.tar.xz https://mirrors.ocf.berkeley.edu/blender/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz
+          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  /tmp/blender.tar.xz' | sha256sum -c -
+          mkdir -p /tmp/blender /tmp/parallel/gray /tmp/parallel/paw /tmp/parallel/result
+          tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Prepare same retextured mesh, rig and paw
+        run: |
+          set -euo pipefail
+          B='/tmp/blender/blender -b --threads 2 --python-exit-code 1 --python'
+          python3 tools/cat3d/glb_webp_to_png.py tools/cat3d/candidate/retextured-trellis2.glb /tmp/parallel/source.glb
+          $B tools/cat3d/optimize_candidate.py -- /tmp/parallel/source.glb /tmp/parallel/opt.glb > /tmp/parallel/opt.log
+          PURRSI_PRESERVE_SOLES=1 $B tools/cat3d/rig_trellis_candidate.py -- /tmp/parallel/opt.glb /tmp/parallel/rig.glb > /tmp/parallel/rig.log
+          $B tools/cat3d/refine_new_head_color.py -- /tmp/parallel/rig.glb /tmp/parallel/gray > /tmp/parallel/gray.log
+          PURRSI_FLATTEN_SHIRT=1 $B tools/cat3d/new_shirt_decal.py -- /tmp/parallel/gray/cat-gray-head.glb /tmp/parallel/paw > /tmp/parallel/paw.log
+      - name: Tail-color study
+        if: matrix.study == 'tail'
+        run: |
+          set -euo pipefail
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/study_new_tail_color.py -- /tmp/parallel/paw/cat-shirt-decal.glb /tmp/parallel/result > /tmp/parallel/result/design.log
+          PURRSI_RENDER_SAMPLES=24 PURRSI_RENDER_WIDTH=720 PURRSI_RENDER_HEIGHT=900 /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/parallel/result/cat-tail-tint.glb /tmp/parallel/result > /tmp/parallel/result/render.log
+      - name: High-quality reference lighting study
+        if: matrix.study == 'studio'
+        run: |
+          set -euo pipefail
+          cp /tmp/parallel/paw/cat-shirt-decal.glb /tmp/parallel/result/cat-studio-input.glb
+          PURRSI_RENDER_SAMPLES=32 PURRSI_RENDER_WIDTH=720 PURRSI_RENDER_HEIGHT=900 /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/parallel/result/cat-studio-input.glb /tmp/parallel/result > /tmp/parallel/result/render.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mascot-parallel-${{ matrix.study }}
+          path: /tmp/parallel/
+          retention-days: 7
+  validate-existing-debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate current debug GLB (not new candidates)
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock gltf-validator
+          mkdir -p /tmp/validation
+          node tools/cat3d/validate_gltf.cjs app/src/debug/assets/models/cat_character.glb /tmp/validation/debug-gltf-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mascot-debug-validator
+          path: /tmp/validation/
+          retention-days: 7

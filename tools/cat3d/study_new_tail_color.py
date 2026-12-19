@@ -15,9 +15,9 @@ attr=body.data.color_attributes.new(name='tail_tint',type='FLOAT_COLOR',domain='
 for poly in body.data.polygons:
  for i in poly.loop_indices:
   p=pts[body.data.loops[i].vertex_index];x=(p.x-cx)/h;y=p.y/h;z=(p.z-lo.z)/h
-  w=smooth(.12,.18,x)*smooth(.11,.15,y)*smooth(.16,.20,z)*(1-smooth(.39,.46,z))
+  w=smooth(.12,.18,x)*smooth(.11,.15,y)*smooth(.16,.20,z)*(1-smooth(.42,.47,z))
   # Linear multiplier preserves texture and avoids changing shared UVs.
-  value=1-.50*w;attr.data[i].color=(value,value,value,1)
+  value=1-.70*w;attr.data[i].color=(value,value,value,1)
   if w>.1:changed+=1
 mat=body.data.materials[0];nodes=mat.node_tree.nodes;links=mat.node_tree.links;bs=next(n for n in nodes if n.type=='BSDF_PRINCIPLED');ins=bs.inputs['Base Color']
 if len(ins.links)!=1 or ins.links[0].from_node.type!='TEX_IMAGE':raise RuntimeError('Unexpected material graph')

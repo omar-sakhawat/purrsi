@@ -29,9 +29,10 @@ print('TRIANGLES', sum(len(o.data.polygons) for o in meshes))
 scene = bpy.context.scene
 scene.render.engine = 'CYCLES'
 scene.cycles.device = 'CPU'
-scene.cycles.samples = 8
-scene.render.resolution_x = 480
-scene.render.resolution_y = 600
+scene.cycles.samples = int(os.environ.get('PURRSI_RENDER_SAMPLES','8'))
+scene.cycles.use_denoising = True
+scene.render.resolution_x = int(os.environ.get('PURRSI_RENDER_WIDTH','480'))
+scene.render.resolution_y = int(os.environ.get('PURRSI_RENDER_HEIGHT','600'))
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = 'PNG'
 scene.world.color = (.08, .08, .08)
