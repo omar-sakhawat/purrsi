@@ -22,6 +22,7 @@ on:
       - 'tools/cat3d/study_tail_smoothing.py'
       - 'tools/cat3d/generate_official_candidate.py'
       - 'tools/cat3d/glb_webp_to_png.py'
+      - 'tools/cat3d/project_new_shirt.py'
       - 'tools/cat3d/candidate/alternative-trellis2.glb'
       - 'tools/cat3d/materials/**'
       - 'tools/cat3d/render_candidate.py'
@@ -54,6 +55,9 @@ jobs:
           mkdir -p /tmp/trellis-rig/alternative-candidate/rigged
           PURRSI_PRESERVE_SOLES=1 /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/rig_trellis_candidate.py -- /tmp/trellis-rig/alternative-candidate/candidate-optimized.glb /tmp/trellis-rig/alternative-candidate/candidate-rigged.glb > /tmp/trellis-rig/alternative-candidate/rig-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/alternative-candidate/candidate-rigged.glb /tmp/trellis-rig/alternative-candidate/rigged > /tmp/trellis-rig/alternative-candidate/rigged/render-log.txt
+          mkdir -p /tmp/trellis-rig/alternative-candidate/shirt-projection
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/project_new_shirt.py -- /tmp/trellis-rig/alternative-candidate/candidate-rigged.glb docs/3d-redesign/approved/gray-sunglasses-cat-projection.png /tmp/trellis-rig/alternative-candidate/shirt-projection > /tmp/trellis-rig/alternative-candidate/shirt-projection/design-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/alternative-candidate/shirt-projection/cat-new-shirt-projection.glb /tmp/trellis-rig/alternative-candidate/shirt-projection > /tmp/trellis-rig/alternative-candidate/shirt-projection/render-log.txt
       - name: Generate experimental rig
         run: |
           set -euo pipefail
