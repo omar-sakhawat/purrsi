@@ -10,6 +10,9 @@ os.makedirs(output_dir, exist_ok=True)
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.object.delete(use_global=False)
 bpy.ops.import_scene.gltf(filepath=source)
+if os.environ.get('PURRSI_REVIEW_HIDE_GLASSES') == '1':
+    for o in bpy.context.scene.objects:
+        if o.name == 'Sunglasses': o.hide_render = True
 meshes = [x for x in bpy.context.scene.objects if x.type == 'MESH']
 if not meshes: raise RuntimeError('No mesh found')
 bpy.context.view_layer.update()

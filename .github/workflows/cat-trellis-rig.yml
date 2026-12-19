@@ -9,6 +9,7 @@ on:
       - 'tools/cat3d/blender_shirt_emblem.py'
       - 'tools/cat3d/blender_whiskers.py'
       - 'tools/cat3d/blender_lens_reflections.py'
+      - 'tools/cat3d/blender_split_glasses.py'
       - 'tools/cat3d/candidate/trellis2.glb'
       - 'tools/cat3d/optimize_candidate.py'
       - '.github/workflows/cat-trellis-rig.yml'
@@ -57,6 +58,13 @@ jobs:
           mkdir -p /tmp/trellis-rig/lens-design
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/blender_lens_reflections.py -- /tmp/trellis-rig/whisker-design/cat-whisker-experiment.glb /tmp/trellis-rig/lens-design | tee /tmp/trellis-rig/lens-design/design-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/lens-design/cat-lens-experiment.glb /tmp/trellis-rig/lens-design | tee /tmp/trellis-rig/lens-design/render-log.txt
+      - name: Experiment with separating fused lens geometry
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/trellis-rig/separated-lenses/visible /tmp/trellis-rig/separated-lenses/hidden
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/blender_split_glasses.py -- /tmp/trellis-rig/whisker-design/cat-whisker-experiment.glb /tmp/trellis-rig/separated-lenses | tee /tmp/trellis-rig/separated-lenses/design-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/separated-lenses/cat-separated-lenses.glb /tmp/trellis-rig/separated-lenses/visible > /tmp/trellis-rig/separated-lenses/visible/render-log.txt
+          PURRSI_REVIEW_HIDE_GLASSES=1 /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/separated-lenses/cat-separated-lenses.glb /tmp/trellis-rig/separated-lenses/hidden > /tmp/trellis-rig/separated-lenses/hidden/render-log.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
