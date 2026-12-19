@@ -294,6 +294,9 @@ jobs:
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/retexture-review/retextured-optimized.glb /tmp/retexture-review/optimized > /tmp/retexture-review/optimized/render-log.txt
           mkdir -p /tmp/retexture-review/paw-study
           PURRSI_PRESERVE_SOLES=1 /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/rig_trellis_candidate.py -- /tmp/retexture-review/retextured-optimized.glb /tmp/retexture-review/retextured-rigged.glb > /tmp/retexture-review/rig-log.txt
+          mkdir -p /tmp/retexture-review/tail-selection
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/diagnose_new_tail.py -- /tmp/retexture-review/retextured-rigged.glb /tmp/retexture-review/tail-selection > /tmp/retexture-review/tail-selection/design-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/retexture-review/tail-selection/tail-selection.glb /tmp/retexture-review/tail-selection > /tmp/retexture-review/tail-selection/render-log.txt
           mkdir -p /tmp/retexture-review/gray-study
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/refine_new_head_color.py -- /tmp/retexture-review/retextured-rigged.glb /tmp/retexture-review/gray-study > /tmp/retexture-review/gray-study/design-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/retexture-review/gray-study/cat-gray-head.glb /tmp/retexture-review/gray-study > /tmp/retexture-review/gray-study/render-log.txt
