@@ -16,6 +16,7 @@ on:
       - 'tools/cat3d/refine_cat_pbr.py'
       - 'tools/cat3d/refine_separated_lenses.py'
       - 'tools/cat3d/refine_jacket_color.py'
+      - 'tools/cat3d/refine_teal_accents.py'
       - 'tools/cat3d/render_candidate.py'
       - 'tools/cat3d/candidate/trellis2.glb'
       - 'tools/cat3d/optimize_candidate.py'
@@ -110,6 +111,12 @@ jobs:
           mkdir -p /tmp/trellis-rig/jacket-color-study
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/refine_jacket_color.py -- /tmp/trellis-rig/lens-pbr-study/cat-lens-pbr-study.glb /tmp/trellis-rig/jacket-color-study | tee /tmp/trellis-rig/jacket-color-study/design-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/jacket-color-study/cat-jacket-color-study.glb /tmp/trellis-rig/jacket-color-study | tee /tmp/trellis-rig/jacket-color-study/render-log.txt
+      - name: Study teal clothing accents on the neutral jacket
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/trellis-rig/teal-study
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/refine_teal_accents.py -- /tmp/trellis-rig/jacket-color-study/cat-jacket-color-study.glb /tmp/trellis-rig/teal-study | tee /tmp/trellis-rig/teal-study/design-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/teal-study/cat-teal-study.glb /tmp/trellis-rig/teal-study | tee /tmp/trellis-rig/teal-study/render-log.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
