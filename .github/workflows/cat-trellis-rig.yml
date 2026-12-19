@@ -29,6 +29,7 @@ on:
       - 'tools/cat3d/new_split_glasses.py'
       - 'tools/cat3d/refine_new_head_color.py'
       - 'tools/cat3d/retexture_candidate.py'
+      - 'tools/cat3d/candidate/retextured-trellis2.glb'
       - 'tools/cat3d/candidate/alternative-trellis2.glb'
       - 'tools/cat3d/materials/**'
       - 'tools/cat3d/render_candidate.py'
@@ -39,7 +40,7 @@ permissions:
   contents: read
 jobs:
   rig:
-    if: ${{ !contains(github.event.head_commit.message, '[fast-new-cat]') && !contains(github.event.head_commit.message, '[new-3d-candidate]') && !contains(github.event.head_commit.message, '[retexture-cat]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[fast-new-cat]') && !contains(github.event.head_commit.message, '[new-3d-candidate]') && !contains(github.event.head_commit.message, '[retexture-cat]') && !contains(github.event.head_commit.message, '[retexture-review]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -266,4 +267,33 @@ jobs:
           name: retexture-cat-review
           path: /tmp/retexture-cat/
           if-no-files-found: warn
+          retention-days: 7
+
+  retexture-visual-review:
+    if: contains(github.event.head_commit.message, '[retexture-review]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and texture support
+        run: |
+          set -euo pipefail
+          python3 -m pip install Pillow
+          curl --fail --location --retry 4 --retry-all-errors -o /tmp/blender.tar.xz https://mirrors.ocf.berkeley.edu/blender/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz
+          echo "4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  /tmp/blender.tar.xz" | sha256sum -c -
+          mkdir -p /tmp/blender
+          tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Compare retextured candidate from four angles
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/retexture-review/full /tmp/retexture-review/optimized
+          python3 tools/cat3d/glb_webp_to_png.py tools/cat3d/candidate/retextured-trellis2.glb /tmp/retexture-review/retextured-png.glb
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/retexture-review/retextured-png.glb /tmp/retexture-review/full > /tmp/retexture-review/full/render-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/optimize_candidate.py -- /tmp/retexture-review/retextured-png.glb /tmp/retexture-review/retextured-optimized.glb > /tmp/retexture-review/optimize-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/retexture-review/retextured-optimized.glb /tmp/retexture-review/optimized > /tmp/retexture-review/optimized/render-log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: retexture-visual-review
+          path: /tmp/retexture-review/
           retention-days: 7
