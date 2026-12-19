@@ -15,9 +15,9 @@ if not img or list(img.size)!=[1024,1024]:raise RuntimeError('Unexpected atlas d
 p=np.empty(len(img.pixels),dtype=np.float32);img.pixels.foreach_get(p);p=p.reshape((1024,1024,4));r,g,b=(p[:,:,i].copy() for i in range(3))
 # Blender pixel buffer is linear-light. Use a soft saturation gate to avoid
 # altering neutral grey fur, and fade through dark antialiased border pixels.
-weight=np.clip((b-g-.002)/.012,0,1)*np.clip((b-r-.002)/.012,0,1)*np.clip((b-.012)/.015,0,1)*np.clip((.18-b)/.08,0,1)
-p[:,:,1]=g+(b-g)*.58*weight
-p[:,:,2]=b-(b-g)*.24*weight
+weight=np.clip((b-g-.0002)/.004,0,1)*np.clip((b-r-.0002)/.004,0,1)*np.clip((b-.001)/.004,0,1)*np.clip((.18-b)/.08,0,1)
+p[:,:,1]=g+(b-g)*.90*weight
+p[:,:,2]=b-(b-g)*.38*weight
 img.pixels.foreach_set(p.ravel());img.update();img.filepath_raw=os.path.join(out,'teal-atlas.png');img.file_format='PNG';img.save();img.pack()
 report={'atlas':img.name,'size':list(img.size),'affected_pixel_fraction':float(np.mean(weight>.1)),'strong_pixel_fraction':float(np.mean(weight>.9)),'method':'soft non-semantic dark-blue atlas shift towards teal','warning':'Shared atlas: inspect all surfaces and angles; no new material separation or texture detail.'}
 with open(os.path.join(out,'teal-report.json'),'w') as f:json.dump(report,f,indent=2)
