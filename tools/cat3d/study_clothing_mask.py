@@ -24,9 +24,28 @@ for face in body.data.polygons:
  # Atlas values alone cannot identify materials; colour is an additional guard.
  uvs=[uv[i].uv for i in face.loop_indices];u=sum(t.x for t in uvs)/len(uvs)%1;v=sum(t.y for t in uvs)/len(uvs)%1
  rgb=pixels[min(hh-1,int(v*hh)),min(w-1,int(u*w)),:3]
- if .35<z<.67 and .060<x<.36 and float(max(rgb))<.09:
-  face.material_index=idx;chosen.append(face.index)
-report={'method':'diagnostic coarse world-space jacket band plus dark atlas UV sample; not semantic segmentation','mesh':body.name,'selected_faces':len(chosen),'total_faces':len(body.data.polygons),'fraction':len(chosen)/len(body.data.polygons),'height':h,'bounds':[list(lo),list(hi)],'warning':'Cyan overlay is a mask visualization, not final material; inspect all angles for misses and false positives.'}
+ if .36<z<.645 and x<.27 and (center.y>0.005 or x>.060) and float(max(rgb))<.12:
+  chosen.append(face.index)
+# Majority denoising over actual mesh edge adjacency reduces the large number
+# of isolated triangular speckles. This still is not semantic segmentation.
+edge_faces={}
+for face in body.data.polygons:
+ for edge in face.edge_keys:edge_faces.setdefault(tuple(sorted(edge)),[]).append(face.index)
+neighbors=[set() for _ in body.data.polygons]
+for faces in edge_faces.values():
+ if len(faces)==2:
+  a,c=faces;neighbors[a].add(c);neighbors[c].add(a)
+selected=set(chosen)
+for iteration in range(2):
+ updated=set()
+ for face in body.data.polygons:
+  i=face.index; ns=neighbors[i]; votes=sum(j in selected for j in ns)
+  if i in selected and (not ns or votes>=1):updated.add(i)
+  elif i not in selected and len(ns)>=2 and votes>=2:updated.add(i)
+ selected=updated
+chosen=sorted(selected)
+for i in chosen:body.data.polygons[i].material_index=idx
+report={'method':'diagnostic front/back spatial band plus dark atlas sample and adjacency majority; not semantic segmentation','mesh':body.name,'selected_faces':len(chosen),'total_faces':len(body.data.polygons),'fraction':len(chosen)/len(body.data.polygons),'height':h,'bounds':[list(lo),list(hi)],'warning':'Cyan overlay is a mask visualization, not final material; inspect all angles for misses and false positives.'}
 if len(chosen)<20:raise RuntimeError('Diagnostic mask nearly empty')
 with open(os.path.join(out,'mask-report.json'),'w') as f:json.dump(report,f,indent=2)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'cat-mask-diagnostic.blend'))
