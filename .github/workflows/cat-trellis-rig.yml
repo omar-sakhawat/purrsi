@@ -25,6 +25,7 @@ on:
       - 'tools/cat3d/project_new_shirt.py'
       - 'tools/cat3d/repair_new_shirt.py'
       - 'tools/cat3d/new_shirt_decal.py'
+      - 'tools/cat3d/study_head_surface.py'
       - 'tools/cat3d/candidate/alternative-trellis2.glb'
       - 'tools/cat3d/materials/**'
       - 'tools/cat3d/render_candidate.py'
@@ -219,6 +220,10 @@ jobs:
           python3 tools/cat3d/glb_webp_to_png.py tools/cat3d/candidate/alternative-trellis2.glb /tmp/fast-cat/source-png.glb
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/optimize_candidate.py -- /tmp/fast-cat/source-png.glb /tmp/fast-cat/optimized.glb > /tmp/fast-cat/optimize-log.txt
           PURRSI_PRESERVE_SOLES=1 /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/rig_trellis_candidate.py -- /tmp/fast-cat/optimized.glb /tmp/fast-cat/rigged.glb > /tmp/fast-cat/rig-log.txt
+          mkdir -p /tmp/fast-cat/head-study/selection
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/study_head_surface.py -- /tmp/fast-cat/rigged.glb /tmp/fast-cat/head-study > /tmp/fast-cat/head-study/design-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/fast-cat/head-study/cat-head-study.glb /tmp/fast-cat/head-study > /tmp/fast-cat/head-study/render-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/fast-cat/head-study/head-selection.glb /tmp/fast-cat/head-study/selection > /tmp/fast-cat/head-study/selection/render-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/new_shirt_decal.py -- /tmp/fast-cat/rigged.glb /tmp/fast-cat > /tmp/fast-cat/design-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/fast-cat/cat-shirt-decal.glb /tmp/fast-cat > /tmp/fast-cat/render-log.txt
       - uses: actions/upload-artifact@v4
