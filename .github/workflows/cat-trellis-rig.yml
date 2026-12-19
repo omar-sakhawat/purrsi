@@ -28,6 +28,7 @@ on:
       - 'tools/cat3d/study_head_surface.py'
       - 'tools/cat3d/new_split_glasses.py'
       - 'tools/cat3d/refine_new_head_color.py'
+      - 'tools/cat3d/retexture_candidate.py'
       - 'tools/cat3d/candidate/alternative-trellis2.glb'
       - 'tools/cat3d/materials/**'
       - 'tools/cat3d/render_candidate.py'
@@ -38,7 +39,7 @@ permissions:
   contents: read
 jobs:
   rig:
-    if: ${{ !contains(github.event.head_commit.message, '[fast-new-cat]') && !contains(github.event.head_commit.message, '[new-3d-candidate]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[fast-new-cat]') && !contains(github.event.head_commit.message, '[new-3d-candidate]') && !contains(github.event.head_commit.message, '[retexture-cat]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -243,4 +244,26 @@ jobs:
         with:
           name: fast-new-cat-review
           path: /tmp/fast-cat/
+          retention-days: 7
+
+  retexture-cat-review:
+    if: contains(github.event.head_commit.message, '[retexture-cat]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Retexture the same mesh in an isolated experiment
+        run: |
+          set -euo pipefail
+          python -m pip install 'gradio_client==2.7.2'
+          python tools/cat3d/retexture_candidate.py tools/cat3d/candidate/alternative-trellis2.glb docs/3d-redesign/approved/gray-sunglasses-cat-projection.png /tmp/retexture-cat
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: retexture-cat-review
+          path: /tmp/retexture-cat/
+          if-no-files-found: warn
           retention-days: 7
