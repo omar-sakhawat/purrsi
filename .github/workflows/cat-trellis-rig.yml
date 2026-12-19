@@ -7,6 +7,7 @@ on:
       - 'tools/cat3d/rig_trellis_candidate.py'
       - 'tools/cat3d/blender_sole_repair.py'
       - 'tools/cat3d/blender_shirt_emblem.py'
+      - 'tools/cat3d/blender_whiskers.py'
       - 'tools/cat3d/candidate/trellis2.glb'
       - 'tools/cat3d/optimize_candidate.py'
       - '.github/workflows/cat-trellis-rig.yml'
@@ -43,6 +44,12 @@ jobs:
           mkdir -p /tmp/trellis-rig/emblem-design
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/blender_shirt_emblem.py -- /tmp/trellis-rig/blender-design/cat-sole-review.glb /tmp/trellis-rig/emblem-design | tee /tmp/trellis-rig/emblem-design/design-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/emblem-design/cat-emblem-design.glb /tmp/trellis-rig/emblem-design | tee /tmp/trellis-rig/emblem-design/render-log.txt
+      - name: Create reversible animated whisker prototype
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/trellis-rig/whisker-design
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/blender_whiskers.py -- /tmp/trellis-rig/emblem-design/cat-emblem-design.glb /tmp/trellis-rig/whisker-design | tee /tmp/trellis-rig/whisker-design/design-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/whisker-design/cat-whisker-experiment.glb /tmp/trellis-rig/whisker-design | tee /tmp/trellis-rig/whisker-design/render-log.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
