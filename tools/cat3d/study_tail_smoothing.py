@@ -36,8 +36,9 @@ while remaining:
   i=stack.pop();near=adj[i]&remaining
   remaining.difference_update(near);component.update(near);stack.extend(near)
  components.append(component)
-seed=max(selected,key=lambda i:world[i].x)
-selected=sorted(next(c for c in components if seed in c));selset=set(selected)
+large=[c for c in components if len(c)>=30]
+if not large:raise RuntimeError('No sufficiently large connected candidate for tail')
+selected=sorted(max(large,key=lambda c:sum(world[i].x for i in c)/len(c)));selset=set(selected)
 weights=[w if i in selset else 0.0 for i,w in enumerate(weights)]
 if len(selected)<30:raise RuntimeError('Selected tail component unexpectedly small')
 print('COMPONENTS',len(components),'SELECTED',len(selected),'LARGEST',sorted((len(c) for c in components),reverse=True)[:8])
