@@ -24,7 +24,7 @@ for f in body.data.polygons:
  # Front-most two circles correspond to the glossy sunglasses. Protect them;
  # their black and cyan highlights should not receive the fur adjustment.
  cx=(lo.x+hi.x)/2-h*.022
- is_lens=p.y<-.12*h and any(((p.x-(cx+side*.077*h))/(.065*h))**2+((zn-.80)/.06)**2<1.15 for side in (-1,1)
+ is_lens=p.y<-.12*h and any(((p.x-(cx+side*.077*h))/(.065*h))**2+((zn-.80)/.06)**2<1.15 for side in (-1,1))
  coords=np.array([[uv[i].uv.x*(w-1),uv[i].uv.y*(hh-1)] for i in f.loop_indices]);x0=max(0,int(np.floor(coords[:,0].min())));x1=min(w-1,int(np.ceil(coords[:,0].max())));y0=max(0,int(np.floor(coords[:,1].min())));y1=min(hh-1,int(np.ceil(coords[:,1].max())))
  if x1<x0 or y1<y0 or (x1-x0)*(y1-y0)>w*hh*.025:continue
  a,b,c=coords;den=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1])
