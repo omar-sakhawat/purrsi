@@ -19,12 +19,8 @@ for face in cat.data.polygons:
   # Calibrated from face anchors in the supplied portrait; this remains
   # approximate because a single photograph cannot describe hidden sides.
   uv.data[idx].uv=(.151+.595*nx, .035+.91*nz)
-# Filament gltfio 1.56 crashed while loading the WebP extension from an
-# earlier experiment. Re-encode the embedded texture as baseline PNG.
-source_image=bpy.data.images.load(ref,check_existing=True)
-png_path=os.path.join(out,'reference-texture.png')
-source_image.filepath_raw=png_path;source_image.file_format='PNG';source_image.save()
-image=bpy.data.images.load(png_path,check_existing=False);image.pack()
+# Use a baseline PNG; the previous WebP extension crashed Filament gltfio.
+image=bpy.data.images.load(ref,check_existing=False);image.pack()
 m=bpy.data.materials.new('EXPERIMENT - projected reference front');m.use_nodes=True
 nodes=m.node_tree.nodes;links=m.node_tree.links;uvnode=nodes.new('ShaderNodeUVMap');uvnode.uv_map='ReferenceFront';tex=nodes.new('ShaderNodeTexImage');tex.image=image;links.new(uvnode.outputs['UV'],tex.inputs['Vector']);pbr=nodes.get('Principled BSDF');links.new(tex.outputs['Color'],pbr.inputs['Base Color']);pbr.inputs['Roughness'].default_value=.7
 cat.data.materials.append(m);slot=len(cat.data.materials)-1
