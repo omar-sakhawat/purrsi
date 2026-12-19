@@ -24,6 +24,7 @@ on:
       - 'tools/cat3d/glb_webp_to_png.py'
       - 'tools/cat3d/project_new_shirt.py'
       - 'tools/cat3d/repair_new_shirt.py'
+      - 'tools/cat3d/new_shirt_decal.py'
       - 'tools/cat3d/candidate/alternative-trellis2.glb'
       - 'tools/cat3d/materials/**'
       - 'tools/cat3d/render_candidate.py'
@@ -62,6 +63,9 @@ jobs:
           mkdir -p /tmp/trellis-rig/alternative-candidate/shirt-repaint
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/repair_new_shirt.py -- /tmp/trellis-rig/alternative-candidate/candidate-rigged.glb /tmp/trellis-rig/alternative-candidate/shirt-repaint > /tmp/trellis-rig/alternative-candidate/shirt-repaint/design-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/alternative-candidate/shirt-repaint/cat-repainted-shirt.glb /tmp/trellis-rig/alternative-candidate/shirt-repaint > /tmp/trellis-rig/alternative-candidate/shirt-repaint/render-log.txt
+          mkdir -p /tmp/trellis-rig/alternative-candidate/shirt-decal
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/new_shirt_decal.py -- /tmp/trellis-rig/alternative-candidate/candidate-rigged.glb /tmp/trellis-rig/alternative-candidate/shirt-decal > /tmp/trellis-rig/alternative-candidate/shirt-decal/design-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/alternative-candidate/shirt-decal/cat-shirt-decal.glb /tmp/trellis-rig/alternative-candidate/shirt-decal > /tmp/trellis-rig/alternative-candidate/shirt-decal/render-log.txt
       - name: Generate experimental rig
         run: |
           set -euo pipefail
