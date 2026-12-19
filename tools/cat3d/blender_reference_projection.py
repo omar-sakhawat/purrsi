@@ -6,6 +6,7 @@ seams must be checked against front, side and back renders before any use.
 """
 import os,sys,bpy
 from mathutils import Vector
+from array import array
 src,ref,out=map(os.path.abspath,sys.argv[sys.argv.index('--')+1:]);os.makedirs(out,exist_ok=True)
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False);bpy.ops.import_scene.gltf(filepath=src)
 cat=max([o for o in bpy.context.scene.objects if o.type=='MESH'],key=lambda o:len(o.data.polygons));bpy.context.view_layer.update()
@@ -21,10 +22,17 @@ for face in cat.data.polygons:
 image=bpy.data.images.load(ref,check_existing=True);image.pack();m=bpy.data.materials.new('EXPERIMENT - projected reference front');m.use_nodes=True
 nodes=m.node_tree.nodes;links=m.node_tree.links;uvnode=nodes.new('ShaderNodeUVMap');uvnode.uv_map='ReferenceFront';tex=nodes.new('ShaderNodeTexImage');tex.image=image;links.new(uvnode.outputs['UV'],tex.inputs['Vector']);pbr=nodes.get('Principled BSDF');links.new(tex.outputs['Color'],pbr.inputs['Base Color']);pbr.inputs['Roughness'].default_value=.7
 cat.data.materials.append(m);slot=len(cat.data.materials)-1
+mask_image=bpy.data.images.load(os.path.join(os.path.dirname(ref),'gray-front-projection-mask.png'),check_existing=True)
+mw,mh=mask_image.size
+pixels=array('f',mask_image.pixels[:])
+def foreground(uv_coord):
+ u,v=uv_coord
+ if not (0<=u<1 and 0<=v<1):return False
+ return pixels[(min(mh-1,int(v*mh))*mw+min(mw-1,int(u*mw)))*4]>.9
 normal_matrix=cat.matrix_world.to_3x3().inverted().transposed();selected=0
 for face in cat.data.polygons:
  normal=(normal_matrix@face.normal).normalized()
- if normal.y<-.30:
+ if normal.y<-.30 and all(foreground(uv.data[i].uv) for i in face.loop_indices):
   face.material_index=slot;selected+=1
 print('PROJECTED_FACES',selected,'TOTAL',len(cat.data.polygons),'BOUNDS',tuple(lo),tuple(hi))
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'cat-reference-projection.blend'))
