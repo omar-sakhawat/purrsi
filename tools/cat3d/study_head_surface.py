@@ -30,22 +30,24 @@ weights=[]
 for p in pos:
  z=(p.z-lo.z)/h;x=abs(p.x-cx)/h;y=p.y/h
  # rear head and lateral cheeks; no front-central glasses/muzzle or ear tips
- band=s(.705,.755,z)*(1-s(.91,.955,z)); rear=s(-.035,.035,y); side=s(.125,.17,x)*s(-.10,-.045,y)
+ band=s(.705,.755,z)*(1-s(.86,.90,z) if os.environ.get('PURRSI_SMOOTH_FUR')=='1' else 1-s(.91,.955,z)); rear=s(-.035,.035,y); side=s(.125,.17,x)*s(-.10,-.045,y)
  weights.append(band*max(rear,side))
 selected=[i for i,w in enumerate(weights) if w>.1]
 if not 30<len(selected)<len(pos)*.45:raise RuntimeError('Unsafe head mask size '+str(len(selected)))
 orig=[p.copy() for p in pos];v=[p.copy() for p in pos]
-for k in (.30,-.31,.30,-.31,.22,-.23):
+for k in ((.36,.32,.25) if os.environ.get('PURRSI_SMOOTH_FUR')=='1' else (.30,-.31,.30,-.31,.22,-.23)):
  prev=[p.copy() for p in v]
  for i in selected:
   if adj[i]:
-   mean=sum((prev[j] for j in adj[i]),Vector())/len(adj[i]);v[i]=prev[i]+(mean-prev[i])*k*weights[i]
+   mean=sum((prev[j] for j in adj[i]),Vector())/len(adj[i]);candidate=prev[i]+(mean-prev[i])*k*weights[i]
+   delta=candidate-orig[i];cap=.007*h
+   v[i]=orig[i]+delta.normalized()*cap if delta.length>cap else candidate
 inv=body.matrix_world.inverted()
 for g in selected:
  d=v[g]-orig[g]
  for i in groups[g]:body.data.vertices[i].co=inv@(world[i]+d)
 body.data.update();disp=[(v[i]-orig[i]).length for i in selected]
-report={'selected_welded_positions':len(selected),'total_welded_positions':len(pos),'max_displacement_fraction_height':max(disp)/h,'mean_displacement_fraction_height':sum(disp)/len(disp)/h,'method':'reversible bounded smoothing with welded coordinate groups','warning':'No fur sculpt; geometric selection and animations require visual/device review.'}
+report={'selected_welded_positions':len(selected),'total_welded_positions':len(pos),'max_displacement_fraction_height':max(disp)/h,'mean_displacement_fraction_height':sum(disp)/len(disp)/h,'method':'reversible bounded smoothing with welded coordinate groups; optional stronger fur smoothing','warning':'No fur sculpt; geometric selection and animations require visual/device review.'}
 with open(os.path.join(out,'head-report.json'),'w') as f:json.dump(report,f,indent=2)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'cat-head-study.blend'))
 bpy.ops.export_scene.gltf(filepath=os.path.join(out,'cat-head-study.glb'),export_format='GLB',export_animations=True,export_skins=True,export_morph=True,export_animation_mode='NLA_TRACKS')
