@@ -2,7 +2,7 @@ name: Parallel mascot visual research
 on:
   push:
     branches: [agent/integrated-themes-audio]
-    paths: [.github/workflows/cat-parallel-quality.yml, tools/cat3d/study_new_tail_color.py, tools/cat3d/render_candidate.py, tools/cat3d/sculpt_tail_study.py]
+    paths: [.github/workflows/cat-parallel-quality.yml, tools/cat3d/study_new_tail_color.py, tools/cat3d/render_candidate.py, tools/cat3d/sculpt_tail_study.py, tools/cat3d/rebuild_tail_study.py]
 permissions:
   contents: read
 jobs:
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        study: [tail, studio, sculpt]
+        study: [studio, rebuild]
     steps:
       - uses: actions/checkout@v4
       - name: Install reviewed Blender build
@@ -44,6 +44,14 @@ jobs:
           set -euo pipefail
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/sculpt_tail_study.py -- /tmp/parallel/paw/cat-shirt-decal.glb /tmp/parallel/result > /tmp/parallel/result/design.log
           PURRSI_RENDER_SAMPLES=24 PURRSI_RENDER_WIDTH=720 PURRSI_RENDER_HEIGHT=900 /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/parallel/result/cat-sculpt-study.glb /tmp/parallel/result > /tmp/parallel/result/render.log
+      - name: Build separate smooth-tail prototype and cut diagnostic
+        if: matrix.study == 'rebuild'
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/parallel/result/diagnostic
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/rebuild_tail_study.py -- /tmp/parallel/paw/cat-shirt-decal.glb /tmp/parallel/result > /tmp/parallel/result/design.log
+          PURRSI_RENDER_SAMPLES=24 PURRSI_RENDER_WIDTH=720 PURRSI_RENDER_HEIGHT=900 /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/parallel/result/tail-rebuild-study.glb /tmp/parallel/result > /tmp/parallel/result/render.log
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/parallel/result/tail-cut-diagnostic.glb /tmp/parallel/result/diagnostic > /tmp/parallel/result/diagnostic/render.log
       - name: High-quality reference lighting study
         if: matrix.study == 'studio'
         run: |
