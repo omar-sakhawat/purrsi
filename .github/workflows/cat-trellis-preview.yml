@@ -6,6 +6,7 @@ on:
     paths:
       - 'app/src/debug/assets/models/cat_character.glb'
       - 'app/src/main/java/com/purrsi/cat3d/**'
+      - 'app/src/debug/java/com/purrsi/cat3d/**'
       - 'tools/capture_trellis_preview.sh'
       - '.github/workflows/cat-trellis-preview.yml'
 permissions:
