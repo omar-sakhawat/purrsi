@@ -21,12 +21,7 @@ for face in cat.data.polygons:
  face.select=False
 for face in cat.data.polygons:
  p=cat.matrix_world@face.center
- lens_region=any(((p.x-x)/(h*.083))**2+((p.z-z)/(h*.080))**2<1.0 and p.y<y+h*.035 for x,y,z in centres)
- # Include the small bridge joining the two frames, but never extend down
- # into the nose/muzzle. This remains an experimental geometric extraction.
- mean_depth=sum(c[1] for c in centres)/2
- bridge=abs(p.x-cx)<h*.033 and lo.z+h*.787<p.z<lo.z+h*.818 and p.y<mean_depth+h*.035
- face.select=lens_region or bridge
+ face.select=any(((p.x-x)/(h*.072))**2+((p.z-z)/(h*.066))**2<1.0 and p.y<y+h*.022 for x,y,z in centres)
 n=sum(f.select for f in cat.data.polygons);print('SELECTED_LENS_FACES',n)
 if n<10 or n>5000:raise RuntimeError('Unexpected lens selection size')
 bpy.ops.object.select_all(action='DESELECT');cat.select_set(True);bpy.context.view_layer.objects.active=cat
