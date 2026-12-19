@@ -21,6 +21,8 @@ on:
       - 'tools/cat3d/study_clothing_mask.py'
       - 'tools/cat3d/study_tail_smoothing.py'
       - 'tools/cat3d/generate_official_candidate.py'
+      - 'tools/cat3d/glb_webp_to_png.py'
+      - 'tools/cat3d/candidate/alternative-trellis2.glb'
       - 'tools/cat3d/materials/**'
       - 'tools/cat3d/render_candidate.py'
       - 'tools/cat3d/candidate/trellis2.glb'
@@ -40,6 +42,15 @@ jobs:
           echo "4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  /tmp/blender.tar.xz" | sha256sum -c -
           mkdir -p /tmp/blender
           tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Render independent second candidate for visual comparison
+        run: |
+          set -euo pipefail
+          python3 -m pip install Pillow
+          mkdir -p /tmp/trellis-rig/alternative-candidate/full /tmp/trellis-rig/alternative-candidate/optimized
+          python3 tools/cat3d/glb_webp_to_png.py tools/cat3d/candidate/alternative-trellis2.glb /tmp/trellis-rig/alternative-candidate/candidate-png.glb
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/alternative-candidate/candidate-png.glb /tmp/trellis-rig/alternative-candidate/full > /tmp/trellis-rig/alternative-candidate/full/render-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/optimize_candidate.py -- /tmp/trellis-rig/alternative-candidate/candidate-png.glb /tmp/trellis-rig/alternative-candidate/candidate-optimized.glb | tee /tmp/trellis-rig/alternative-candidate/optimize-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/alternative-candidate/candidate-optimized.glb /tmp/trellis-rig/alternative-candidate/optimized > /tmp/trellis-rig/alternative-candidate/optimized/render-log.txt
       - name: Generate experimental rig
         run: |
           set -euo pipefail
