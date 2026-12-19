@@ -8,6 +8,7 @@ on:
       - 'tools/cat3d/blender_sole_repair.py'
       - 'tools/cat3d/blender_shirt_emblem.py'
       - 'tools/cat3d/blender_whiskers.py'
+      - 'tools/cat3d/blender_lens_reflections.py'
       - 'tools/cat3d/candidate/trellis2.glb'
       - 'tools/cat3d/optimize_candidate.py'
       - '.github/workflows/cat-trellis-rig.yml'
@@ -50,6 +51,12 @@ jobs:
           mkdir -p /tmp/trellis-rig/whisker-design
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/blender_whiskers.py -- /tmp/trellis-rig/emblem-design/cat-emblem-design.glb /tmp/trellis-rig/whisker-design | tee /tmp/trellis-rig/whisker-design/design-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/whisker-design/cat-whisker-experiment.glb /tmp/trellis-rig/whisker-design | tee /tmp/trellis-rig/whisker-design/render-log.txt
+      - name: Prototype lens reflections
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/trellis-rig/lens-design
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/blender_lens_reflections.py -- /tmp/trellis-rig/whisker-design/cat-whisker-experiment.glb /tmp/trellis-rig/lens-design | tee /tmp/trellis-rig/lens-design/design-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/lens-design/cat-lens-experiment.glb /tmp/trellis-rig/lens-design | tee /tmp/trellis-rig/lens-design/render-log.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
