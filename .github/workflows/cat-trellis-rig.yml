@@ -20,7 +20,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Blender
         run: |
-          curl --fail --location --retry 4 --retry-all-errors -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz
+          curl --fail --location --retry 4 --retry-all-errors -o /tmp/blender.tar.xz https://mirrors.ocf.berkeley.edu/blender/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz
+          echo "4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  /tmp/blender.tar.xz" | sha256sum -c -
           mkdir -p /tmp/blender
           tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
       - name: Generate experimental rig
