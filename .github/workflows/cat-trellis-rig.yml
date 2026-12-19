@@ -35,6 +35,7 @@ permissions:
   contents: read
 jobs:
   rig:
+    if: ${{ !contains(github.event.head_commit.message, '[fast-new-cat]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -195,4 +196,34 @@ jobs:
           name: new-official-3d-candidate
           path: /tmp/new-cat-candidate/
           if-no-files-found: warn
+          retention-days: 7
+
+  fast-new-cat-review:
+    if: contains(github.event.head_commit.message, '[fast-new-cat]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and texture support
+        run: |
+          set -euo pipefail
+          python3 -m pip install Pillow
+          curl --fail --location --retry 4 --retry-all-errors -o /tmp/blender.tar.xz https://mirrors.ocf.berkeley.edu/blender/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz
+          echo "4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  /tmp/blender.tar.xz" | sha256sum -c -
+          mkdir -p /tmp/blender
+          tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Build and review isolated new mascot candidate
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/fast-cat
+          python3 tools/cat3d/glb_webp_to_png.py tools/cat3d/candidate/alternative-trellis2.glb /tmp/fast-cat/source-png.glb
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/optimize_candidate.py -- /tmp/fast-cat/source-png.glb /tmp/fast-cat/optimized.glb > /tmp/fast-cat/optimize-log.txt
+          PURRSI_PRESERVE_SOLES=1 /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/rig_trellis_candidate.py -- /tmp/fast-cat/optimized.glb /tmp/fast-cat/rigged.glb > /tmp/fast-cat/rig-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/new_shirt_decal.py -- /tmp/fast-cat/rigged.glb /tmp/fast-cat > /tmp/fast-cat/design-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/fast-cat/cat-shirt-decal.glb /tmp/fast-cat > /tmp/fast-cat/render-log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fast-new-cat-review
+          path: /tmp/fast-cat/
           retention-days: 7
