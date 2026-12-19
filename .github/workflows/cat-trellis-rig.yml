@@ -17,6 +17,7 @@ on:
       - 'tools/cat3d/refine_separated_lenses.py'
       - 'tools/cat3d/refine_jacket_color.py'
       - 'tools/cat3d/refine_teal_accents.py'
+      - 'tools/cat3d/validate_gltf.cjs'
       - 'tools/cat3d/render_candidate.py'
       - 'tools/cat3d/candidate/trellis2.glb'
       - 'tools/cat3d/optimize_candidate.py'
@@ -117,6 +118,11 @@ jobs:
           mkdir -p /tmp/trellis-rig/teal-study
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/refine_teal_accents.py -- /tmp/trellis-rig/jacket-color-study/cat-jacket-color-study.glb /tmp/trellis-rig/teal-study | tee /tmp/trellis-rig/teal-study/design-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/teal-study/cat-teal-study.glb /tmp/trellis-rig/teal-study | tee /tmp/trellis-rig/teal-study/render-log.txt
+      - name: Validate neutral-jacket GLB with Khronos glTF Validator
+        run: |
+          set -euo pipefail
+          npm install --prefix /tmp/gltf-check --no-save --no-audit --no-fund gltf-validator@2.0.0-dev.3.10
+          NODE_PATH=/tmp/gltf-check/node_modules node tools/cat3d/validate_gltf.cjs /tmp/trellis-rig/jacket-color-study/cat-jacket-color-study.glb /tmp/trellis-rig/jacket-color-study/khronos-validation.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
