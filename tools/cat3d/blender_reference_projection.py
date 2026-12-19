@@ -38,7 +38,7 @@ for face in cat.data.polygons:
  nz=(p.z-lo.z)/h; nx=(p.x-lo.x)/w
  # Restrict the projection to the central shirt: face and extremities
  # distort with an image-only projection and retain their original PBR.
- if normal.y<-.30 and .32<nz<.62 and .30<nx<.70 and all(foreground(uv.data[i].uv) for i in face.loop_indices):
+ if normal.y<-.30 and .405<nz<.575 and .40<nx<.60 and all(foreground(uv.data[i].uv) for i in face.loop_indices):
   face.material_index=slot;selected+=1
 print('PROJECTED_FACES',selected,'TOTAL',len(cat.data.polygons),'BOUNDS',tuple(lo),tuple(hi))
 # Remove only the old procedural overlaid paw shapes; the projected shirt
