@@ -12,6 +12,7 @@ on:
       - 'tools/cat3d/blender_split_glasses.py'
       - 'tools/cat3d/blender_rebuild_eyes.py'
       - 'tools/cat3d/blender_reference_projection.py'
+      - 'tools/cat3d/render_candidate.py'
       - 'tools/cat3d/candidate/trellis2.glb'
       - 'tools/cat3d/optimize_candidate.py'
       - '.github/workflows/cat-trellis-rig.yml'

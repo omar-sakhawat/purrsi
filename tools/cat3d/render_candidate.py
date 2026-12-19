@@ -16,7 +16,10 @@ if os.environ.get('PURRSI_REVIEW_HIDE_GLASSES') == '1':
 meshes = [x for x in bpy.context.scene.objects if x.type == 'MESH']
 if not meshes: raise RuntimeError('No mesh found')
 bpy.context.view_layer.update()
-points = [obj.matrix_world @ Vector(corner) for obj in meshes for corner in obj.bound_box]
+# glTF armatures can import a hidden Icosphere bone widget of unit size.
+# Exclude it and tiny accessories from camera framing, but keep them rendered.
+framing_meshes = [obj for obj in meshes if len(obj.data.polygons) > 100] or meshes
+points = [obj.matrix_world @ Vector(corner) for obj in framing_meshes for corner in obj.bound_box]
 minimum = Vector(tuple(min(p[i] for p in points) for i in range(3)))
 maximum = Vector(tuple(max(p[i] for p in points) for i in range(3)))
 center = (minimum + maximum) / 2
