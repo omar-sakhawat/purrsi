@@ -27,6 +27,7 @@ on:
       - 'tools/cat3d/new_shirt_decal.py'
       - 'tools/cat3d/study_head_surface.py'
       - 'tools/cat3d/new_split_glasses.py'
+      - 'tools/cat3d/refine_new_head_color.py'
       - 'tools/cat3d/candidate/alternative-trellis2.glb'
       - 'tools/cat3d/materials/**'
       - 'tools/cat3d/render_candidate.py'
@@ -229,7 +230,10 @@ jobs:
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/new_split_glasses.py -- /tmp/fast-cat/rigged.glb /tmp/fast-cat/lens-study > /tmp/fast-cat/lens-study/design-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/fast-cat/lens-study/cat-separated-lenses.glb /tmp/fast-cat/lens-study/visible > /tmp/fast-cat/lens-study/visible/render-log.txt
           PURRSI_REVIEW_HIDE_GLASSES=1 /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/fast-cat/lens-study/cat-separated-lenses.glb /tmp/fast-cat/lens-study/hidden > /tmp/fast-cat/lens-study/hidden/render-log.txt
-          PURRSI_FLATTEN_SHIRT=1 /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/new_shirt_decal.py -- /tmp/fast-cat/rigged.glb /tmp/fast-cat > /tmp/fast-cat/design-log.txt
+          mkdir -p /tmp/fast-cat/gray-head
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/refine_new_head_color.py -- /tmp/fast-cat/rigged.glb /tmp/fast-cat/gray-head > /tmp/fast-cat/gray-head/design-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/fast-cat/gray-head/cat-gray-head.glb /tmp/fast-cat/gray-head > /tmp/fast-cat/gray-head/render-log.txt
+          PURRSI_FLATTEN_SHIRT=1 /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/new_shirt_decal.py -- /tmp/fast-cat/gray-head/cat-gray-head.glb /tmp/fast-cat > /tmp/fast-cat/design-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/fast-cat/cat-shirt-decal.glb /tmp/fast-cat > /tmp/fast-cat/render-log.txt
       - uses: actions/upload-artifact@v4
         if: always()
