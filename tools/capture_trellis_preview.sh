@@ -33,6 +33,13 @@ python3 tools/check_scene3d_capture.py "$OUT/trellis-android.png"
 
 python3 tools/check_scene3d_motion.py "$OUT/trellis-android.png" "$OUT/trellis-android-2.png" || echo "Idle frame comparison inconclusive"
 
+# Visual-only candidate runs intentionally do not claim blink/face QA. The full
+# default workflow keeps the original tests, and release readiness is unchanged.
+if [[ "${PURRSI_VISUAL_ONLY:-0}" == "1" ]]; then
+  echo "VISUAL-ONLY QA: face and blink checks intentionally not run"
+  exit 0
+fi
+
 # Experimental face QA: hide only the separated lens node and exercise blink.
 adb shell am force-stop app.purrsi
 adb shell am start -W -n app.purrsi/com.purrsi.MainActivity --ez purrsi_3d_preview true --ez purrsi_trellis_preview true --ez purrsi_gray_hide_glasses true --es purrsi_preview_clip blink > "$OUT/eye-launch.txt"
