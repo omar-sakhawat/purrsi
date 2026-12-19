@@ -24,7 +24,7 @@ for face in body.data.polygons:
  # Atlas values alone cannot identify materials; colour is an additional guard.
  uvs=[uv[i].uv for i in face.loop_indices];u=sum(t.x for t in uvs)/len(uvs)%1;v=sum(t.y for t in uvs)/len(uvs)%1
  rgb=pixels[min(hh-1,int(v*hh)),min(w-1,int(u*w)),:3]
- if .36<z<.645 and x<.27 and (center.y>0.005 or x>.060) and float(max(rgb))<.12:
+ if .36<z<.625 and x<.27 and not (center.y>.07 and x>.19) and (center.y>0.005 or x>.060) and float(max(rgb))<.12:
   chosen.append(face.index)
 # Majority denoising over actual mesh edge adjacency reduces the large number
 # of isolated triangular speckles. This still is not semantic segmentation.
@@ -51,3 +51,19 @@ with open(os.path.join(out,'mask-report.json'),'w') as f:json.dump(report,f,inde
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'cat-mask-diagnostic.blend'))
 bpy.ops.export_scene.gltf(filepath=os.path.join(out,'cat-mask-diagnostic.glb'),export_format='GLB',export_animations=True,export_skins=True,export_morph=True,export_animation_mode='NLA_TRACKS')
 print('MASK_REPORT',json.dumps(report))
+
+# A reversible roughness-only leather trial using the very same imperfect
+# polygon selection. Base color remains the original atlas; this is not a
+# semantic bake, no normal map or new leather colour is claimed.
+leather=mat.copy();leather.name='EXPERIMENT | CC0 leather roughness, imperfect mask';body.data.materials[idx]=leather
+bsdf=next(n for n in leather.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+for link in list(bsdf.inputs['Roughness'].links):leather.node_tree.links.remove(link)
+for link in list(bsdf.inputs['Metallic'].links):leather.node_tree.links.remove(link)
+bsdf.inputs['Metallic'].default_value=0.0
+rough_path=os.path.join(os.path.dirname(os.path.abspath(__file__)),'materials','Leather026_1K-JPG_Roughness.jpg')
+rough_img=bpy.data.images.load(rough_path,check_existing=True);rough_img.colorspace_settings.name='Non-Color';rough_img.pack()
+tex=leather.node_tree.nodes.new('ShaderNodeTexImage');tex.image=rough_img;tex.label='ambientCG Leather026 roughness CC0 1.0'
+leather.node_tree.links.new(tex.outputs['Color'],bsdf.inputs['Roughness'])
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'cat-leather-roughness-study.blend'))
+bpy.ops.export_scene.gltf(filepath=os.path.join(out,'cat-leather-roughness-study.glb'),export_format='GLB',export_animations=True,export_skins=True,export_morph=True,export_animation_mode='NLA_TRACKS')
+print('LEATHER_TRIAL_EXPORTED: atlas base colour + independently textured roughness on imperfect mask only')
