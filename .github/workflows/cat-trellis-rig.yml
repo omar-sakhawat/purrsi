@@ -79,7 +79,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/trellis-rig/reference-projection
-          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/blender_reference_projection.py -- /tmp/trellis-rig/blender-design/cat-sole-review.glb docs/3d-redesign/approved/gray-sunglasses-cat.webp /tmp/trellis-rig/reference-projection | tee /tmp/trellis-rig/reference-projection/design-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/blender_reference_projection.py -- app/src/debug/assets/models/cat_character.glb docs/3d-redesign/approved/gray-sunglasses-cat.webp /tmp/trellis-rig/reference-projection | tee /tmp/trellis-rig/reference-projection/design-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/reference-projection/cat-reference-projection.glb /tmp/trellis-rig/reference-projection | tee /tmp/trellis-rig/reference-projection/render-log.txt
       - uses: actions/upload-artifact@v4
         if: always()
