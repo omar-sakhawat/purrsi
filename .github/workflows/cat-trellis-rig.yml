@@ -12,6 +12,7 @@ on:
       - 'tools/cat3d/blender_split_glasses.py'
       - 'tools/cat3d/blender_rebuild_eyes.py'
       - 'tools/cat3d/blender_reference_projection.py'
+      - 'tools/cat3d/refine_cat_proportions.py'
       - 'tools/cat3d/render_candidate.py'
       - 'tools/cat3d/candidate/trellis2.glb'
       - 'tools/cat3d/optimize_candidate.py'
@@ -81,6 +82,13 @@ jobs:
           mkdir -p /tmp/trellis-rig/reference-projection
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/blender_reference_projection.py -- /tmp/trellis-rig/independent-eyes/cat-independent-eyes.glb docs/3d-redesign/approved/gray-sunglasses-cat-projection.png /tmp/trellis-rig/reference-projection | tee /tmp/trellis-rig/reference-projection/design-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/reference-projection/cat-reference-projection.glb /tmp/trellis-rig/reference-projection | tee /tmp/trellis-rig/reference-projection/render-log.txt
+      - name: Refine proportions on separate debug model
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/trellis-rig/proportions-study/visible /tmp/trellis-rig/proportions-study/hidden
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/refine_cat_proportions.py -- /tmp/trellis-rig/independent-eyes/cat-independent-eyes.glb /tmp/trellis-rig/proportions-study | tee /tmp/trellis-rig/proportions-study/design-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/proportions-study/cat-proportions-study.glb /tmp/trellis-rig/proportions-study/visible > /tmp/trellis-rig/proportions-study/visible/render-log.txt
+          PURRSI_REVIEW_HIDE_GLASSES=1 /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/proportions-study/cat-proportions-study.glb /tmp/trellis-rig/proportions-study/hidden > /tmp/trellis-rig/proportions-study/hidden/render-log.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
