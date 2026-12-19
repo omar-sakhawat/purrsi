@@ -51,6 +51,9 @@ jobs:
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/alternative-candidate/candidate-png.glb /tmp/trellis-rig/alternative-candidate/full > /tmp/trellis-rig/alternative-candidate/full/render-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/optimize_candidate.py -- /tmp/trellis-rig/alternative-candidate/candidate-png.glb /tmp/trellis-rig/alternative-candidate/candidate-optimized.glb | tee /tmp/trellis-rig/alternative-candidate/optimize-log.txt
           /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/alternative-candidate/candidate-optimized.glb /tmp/trellis-rig/alternative-candidate/optimized > /tmp/trellis-rig/alternative-candidate/optimized/render-log.txt
+          mkdir -p /tmp/trellis-rig/alternative-candidate/rigged
+          PURRSI_PRESERVE_SOLES=1 /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/rig_trellis_candidate.py -- /tmp/trellis-rig/alternative-candidate/candidate-optimized.glb /tmp/trellis-rig/alternative-candidate/candidate-rigged.glb > /tmp/trellis-rig/alternative-candidate/rig-log.txt
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/trellis-rig/alternative-candidate/candidate-rigged.glb /tmp/trellis-rig/alternative-candidate/rigged > /tmp/trellis-rig/alternative-candidate/rigged/render-log.txt
       - name: Generate experimental rig
         run: |
           set -euo pipefail

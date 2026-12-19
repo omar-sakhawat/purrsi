@@ -22,7 +22,7 @@ zmin=min(v.z for v in points);zmax=max(v.z for v in points);height=zmax-zmin
 # the foot soles, so preserve the original and review every angle afterwards.
 bm=bmesh.new();bm.from_mesh(obj.data)
 cutoff=zmin+height*.008
-slab=[f for f in bm.faces if max(v.co.z for v in f.verts)<cutoff]
+slab=[] if os.environ.get('PURRSI_PRESERVE_SOLES')=='1' else [f for f in bm.faces if max(v.co.z for v in f.verts)<cutoff]
 print('BOTTOM_SLICE_FACES_REMOVED',len(slab))
 bmesh.ops.delete(bm,geom=slab,context='FACES')
 loose=[v for v in bm.verts if not v.link_faces]
