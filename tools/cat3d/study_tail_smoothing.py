@@ -26,6 +26,21 @@ for e in body.data.edges:
  a,b=e.vertices;adj[a].add(b);adj[b].add(a)
 selected=[i for i,w in enumerate(weights) if w>.25]
 if not 30<len(selected)<len(world)*.25:raise RuntimeError('Unexpected selection size '+str(len(selected)))
+# The first spatial test also caught part of the jacket sleeve. Keep only the
+# connected region containing the furthest right selected point, rather than
+# smoothing every disconnected object within the bounding box.
+remaining=set(selected);components=[]
+while remaining:
+ seed=remaining.pop();stack=[seed];component={seed}
+ while stack:
+  i=stack.pop();near=adj[i]&remaining
+  remaining.difference_update(near);component.update(near);stack.extend(near)
+ components.append(component)
+seed=max(selected,key=lambda i:world[i].x)
+selected=sorted(next(c for c in components if seed in c));selset=set(selected)
+weights=[w if i in selset else 0.0 for i,w in enumerate(weights)]
+if len(selected)<30:raise RuntimeError('Selected tail component unexpectedly small')
+print('COMPONENTS',len(components),'SELECTED',len(selected),'LARGEST',sorted((len(c) for c in components),reverse=True)[:8])
 # Taubin-style opposing steps reduce shrinkage. Neighbours are read from a
 # consistent snapshot on each pass, and mask fades gently at boundaries.
 orig=[p.copy() for p in world];v=[p.copy() for p in world]
@@ -40,7 +55,7 @@ inv=body.matrix_world.inverted()
 for i in selected:body.data.vertices[i].co=inv@v[i]
 body.data.update()
 disp=[(v[i]-orig[i]).length for i in selected]
-report={'method':'bounded weighted Taubin-style smoothing; no topology or fur changes','selected_vertices':len(selected),'total_vertices':len(world),'max_displacement_relative_to_height':max(disp)/h,'average_displacement_relative_to_height':sum(disp)/len(disp)/h,'warnings':['Heuristic region may include non-tail surfaces; inspect diagnostic selection at all angles.','Does not repair holes, re-sculpt fur or prove animation correctness.']}
+report={'method':'bounded weighted Taubin-style smoothing; no topology or fur changes','component_count':len(components),'selected_vertices':len(selected),'total_vertices':len(world),'max_displacement_relative_to_height':max(disp)/h,'average_displacement_relative_to_height':sum(disp)/len(disp)/h,'warnings':['Heuristic region may include non-tail surfaces; inspect diagnostic selection at all angles.','Does not repair holes, re-sculpt fur or prove animation correctness.']}
 with open(os.path.join(out,'tail-report.json'),'w') as f:json.dump(report,f,indent=2)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'cat-tail-smoothing.blend'))
 bpy.ops.export_scene.gltf(filepath=os.path.join(out,'cat-tail-smoothing.glb'),export_format='GLB',export_animations=True,export_skins=True,export_morph=True,export_animation_mode='NLA_TRACKS')
