@@ -39,5 +39,9 @@ for face in cat.data.polygons:
  if normal.y<-.30 and .32<nz<.62 and .30<nx<.70 and all(foreground(uv.data[i].uv) for i in face.loop_indices):
   face.material_index=slot;selected+=1
 print('PROJECTED_FACES',selected,'TOTAL',len(cat.data.polygons),'BOUNDS',tuple(lo),tuple(hi))
+# Remove only the old procedural overlaid paw shapes; the projected shirt
+# already carries the reference emblem and both together appear doubled.
+for obj in list(bpy.context.scene.objects):
+ if obj.name.startswith('Paw emblem'): bpy.data.objects.remove(obj,do_unlink=True)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'cat-reference-projection.blend'))
 bpy.ops.export_scene.gltf(filepath=os.path.join(out,'cat-reference-projection.glb'),export_format='GLB',export_animations=True,export_skins=True)
