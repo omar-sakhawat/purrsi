@@ -62,6 +62,8 @@ def loop_move(ob, path, base, delta, axis_index=None):
 cube('Floor',(0,-.35,-.035),(3.9,5.9,.06),floor)
 cube('Stage apron',(0,-.35,-.52),(3.92,5.92,.92),carbon,.02)
 bar('Apron neon edge',(-1.96,-3.32,-.028),(1.96,-3.32,-.028),.014,teal)
+for _q,_zq in enumerate((-.26,-.54,-.82)):
+ bar('Apron light line',(-1.9,-3.325,_zq),(1.9,-3.325,_zq),.013,(teal,magenta,violet)[_q])
 for i in range(-7,8):
  x=i*.22
  if abs(x)<1.75:
