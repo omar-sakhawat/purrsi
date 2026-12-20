@@ -51,9 +51,9 @@ def loop_move(ob, path, base, delta, axis_index=None):
  ob.animation_data_create();attr=ob.location if path=='location' else ob.rotation_euler
  for frame, k in [(1,0.0),(16,1.0),(31,0.0)]:
   if axis_index is None:
-   for i in range(3): setattr(attr,i,base[i]+delta[i]*k)
+   for i in range(3): attr[i]=base[i]+delta[i]*k
   else:
-   setattr(attr,axis_index,base[axis_index]+delta[axis_index]*k)
+   attr[axis_index]=base[axis_index]+delta[axis_index]*k
   ob.keyframe_insert(data_path=path, frame=frame, group='Ambient')
  action=ob.animation_data.action;action.name='ambient_motion_%02d'%len(animated);ob.animation_data.action=None
  track=ob.animation_data.nla_tracks.new();track.name='ambient_motion';track.strips.new('ambient_motion',1,action)
