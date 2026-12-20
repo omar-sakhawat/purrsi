@@ -27,8 +27,8 @@ def mat(name, color, metal=0, rough=.4, glow=0):
  if glow: p.inputs['Emission Color'].default_value=(*color,1);p.inputs['Emission Strength'].default_value=glow
  return m
 carbon=mat('Anodised graphite',(.022,.036,.055),.7,.3); floor=mat('Dark polished floor',(.012,.022,.036),.55,.22)
-teal=mat('Aqua light',(.025,.58,.65),.1,.3,4); magenta=mat('Magenta light',(.92,.07,.52),.1,.3,4); violet=mat('Violet light',(.42,.12,.95),.1,.3,3.4)
-metal=mat('Brushed titanium',(.16,.22,.24),.85,.28); glass=mat('Holo glass',(.10,.16,.24),.6,.12,0); ember=mat('Ember accent',(.95,.32,.08),.1,.3,2.6)
+teal=mat('Aqua light',(.025,.58,.65),.1,.3,9); magenta=mat('Magenta light',(.92,.07,.52),.1,.3,9); violet=mat('Violet light',(.42,.12,.95),.1,.3,7)
+metal=mat('Brushed titanium',(.16,.22,.24),.85,.28); glass=mat('Holo glass',(.10,.16,.24),.6,.12,0); ember=mat('Ember accent',(.95,.32,.08),.1,.3,6)
 def cube(name,loc,scale,material,bevel=.012,rot=None):
  bpy.ops.mesh.primitive_cube_add(size=1,location=(cx+loc[0]*h,cy+loc[1]*h,z0+loc[2]*h));o=bpy.context.object;o.name=name;o.dimensions=[x*h for x in scale]
  if rot: o.rotation_euler=[math.radians(a) for a in rot]
@@ -59,11 +59,11 @@ def loop_move(ob, path, base, delta, axis_index=None):
  track=ob.animation_data.nla_tracks.new();track.name='ambient_motion';track.strips.new('ambient_motion',1,action)
  animated.append(ob)
 # --- architecture: floor, neon grid, layered back wall -------------------
-cube('Floor',(0,.15,-.035),(3.9,3.3,.06),floor)
+cube('Floor',(0,.30,-.035),(3.9,4.4,.06),floor)
 for i in range(-7,8):
  x=i*.22
  if abs(x)<1.75:
-  bar('Floor grid line X',(x,-1.35,.004),(x,1.65,.004),.006, teal if i%3 else magenta)
+  bar('Floor grid line X',(x,-1.85,.004),(x,1.65,.004),.006, teal if i%3 else magenta)
 for j in range(-6,8):
  y=j*.22-.25
  if -1.45<y<1.7:
@@ -108,11 +108,11 @@ for i,(hx,hy,hz,ry,col) in enumerate([(-1.05,-.28,1.62,-16,teal),(-.72,-.52,1.15
   cube('Holo glyph',(hx-.10+k*.10,hy-.018,hz+.02*k-.05),(.055,.006,.018),col,.003,rot=(8,ry,0))
  loop_move(p,'location',(p.location.x,p.location.y,p.location.z),(0,0,-.022*((-1)**i)))
 # --- halo ring above the stage with spokes (visible rotation) -----------
-ring=torus('Halo ring',(0,.30,2.02),.80,.030,violet)
+ring=torus('Halo ring',(0,.30,1.90),.74,.030,violet)
 spokes=[]
 for ang in (0,90,180,270):
  a=math.radians(ang)
- spokes.append(cube('Halo spoke',(math.cos(a)*.72,.30,2.02+math.sin(a)*.72),(.14,.05,.05),teal,.008,rot=(0,-ang,0)))
+ spokes.append(cube('Halo spoke',(math.cos(a)*.66,.30,1.90+math.sin(a)*.66),(.14,.05,.05),teal,.008,rot=(0,-ang,0)))
 # rotate halo and spokes together: parent-free keyframe each for a 90 degree loop
 for ob in [ring]+spokes:
  ob.animation_data_create()
@@ -151,19 +151,19 @@ bpy.ops.object.select_all(action='DESELECT')
 for ob in stage + character_objects: ob.select_set(True)
 bpy.context.view_layer.objects.active=stage[0]
 bpy.ops.export_scene.gltf(filepath=os.path.join(out,'cyber-combined-experimental.glb'),export_format='GLB',use_selection=True,export_animations=True,export_animation_mode='NLA_TRACKS',export_skins=True)
-scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=24;scene.cycles.use_denoising=True;scene.render.resolution_x=720;scene.render.resolution_y=1080;scene.render.resolution_percentage=100;scene.render.image_settings.file_format='PNG';scene.world.color=(.06,.06,.08);scene.view_settings.view_transform='AgX'
+scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=24;scene.cycles.use_denoising=True;scene.render.resolution_x=720;scene.render.resolution_y=1080;scene.render.resolution_percentage=100;scene.render.image_settings.file_format='PNG';scene.world.color=(.035,.035,.055);scene.view_settings.view_transform='AgX'
 def lamp(name,pos,target,color,energy,size):
  d=bpy.data.lights.new(name,'AREA');d.color=color;d.energy=energy*h*h;d.shape='DISK';d.size=size*h;o=bpy.data.objects.new(name,d);scene.collection.objects.link(o);o.location=(cx+pos[0]*h,cy+pos[1]*h,z0+pos[2]*h);o.rotation_euler=(Vector((cx+target[0]*h,cy+target[1]*h,z0+target[2]*h))-o.location).to_track_quat('-Z','Y').to_euler()
-lamp('Soft key',(-1.6,-2.2,2.5),(0,0,.7),(.72,.9,1),520,1.8)
-lamp('Cyan rim',(-1.2,.38,1.5),(0,0,.7),(.08,.9,1),380,1.1)
-lamp('Warm rim',(1.4,.4,1.4),(0,0,.7),(1,.25,.07),420,1.1)
-lamp('Front fill',(1,-2,1.3),(0,0,.7),(1,.92,.82),150,2)
-camd=bpy.data.cameras.new('Review camera');cam=bpy.data.objects.new('Review camera',camd);scene.collection.objects.link(cam);scene.camera=cam;camd.type='ORTHO';camd.ortho_scale=2.55*h
-for name,position in [('front',(0,-4,.72)),('angle',(-2.85,-3.6,1.05))]:
- cam.location=(cx+position[0]*h,cy+position[1]*h,z0+position[2]*h);cam.rotation_euler=(Vector((cx,cy,z0+.55*h))-cam.location).to_track_quat('-Z','Y').to_euler();scene.render.filepath=os.path.join(out,name+'.png');bpy.ops.render.render(write_still=True)
+lamp('Soft key',(-1.6,-2.2,2.5),(0,0,.7),(.72,.9,1),360,1.8)
+lamp('Cyan rim',(-1.2,.38,1.5),(0,0,.7),(.08,.9,1),330,1.1)
+lamp('Warm rim',(1.4,.4,1.4),(0,0,.7),(1,.25,.07),340,1.1)
+lamp('Front fill',(1,-2,1.3),(0,0,.7),(1,.92,.82),70,2)
+camd=bpy.data.cameras.new('Review camera');cam=bpy.data.objects.new('Review camera',camd);scene.collection.objects.link(cam);scene.camera=cam;camd.type='ORTHO';camd.ortho_scale=2.42*h
+for name,position in [('front',(0,-4,.78)),('angle',(-2.85,-3.6,1.12))]:
+ cam.location=(cx+position[0]*h,cy+position[1]*h,z0+position[2]*h);cam.rotation_euler=(Vector((cx,cy,z0+.62*h))-cam.location).to_track_quat('-Z','Y').to_euler();scene.render.filepath=os.path.join(out,name+'.png');bpy.ops.render.render(write_still=True)
 # Short low-resolution actual rendered scene animation for honest review.
-cam.location=(cx,cy-4*h,z0+.72*h)
-cam.rotation_euler=(Vector((cx,cy,z0+.55*h))-cam.location).to_track_quat('-Z','Y').to_euler()
+cam.location=(cx,cy-4*h,z0+.78*h)
+cam.rotation_euler=(Vector((cx,cy,z0+.62*h))-cam.location).to_track_quat('-Z','Y').to_euler()
 scene.render.resolution_x=360; scene.render.resolution_y=540
 scene.cycles.samples=4
 scene.render.image_settings.file_format='PNG'
