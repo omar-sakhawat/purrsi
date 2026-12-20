@@ -6,4 +6,4 @@
 - The scene includes animated 3-D stage props; this is not a production theme or a release asset.
 - The character has no morph targets, so blink and lip-sync are not included.
 - The raised paw intersects face/whisker geometry in the source pose. `ArmRaise` rotations are conservatively capped at ±20° to reduce deformation; this still limits how far the paw can travel.
-- Android emulator/device validation is tracked by `.github/workflows/cat-cyber-motion-preview.yml`.
+- Android emulator QA passed in workflow run `50620073390` (API 30): GLB loaded via Filament/Vulkan, the `wave` clip started, a screen tap played `tap_belly`, and frame-change/no-crash checks passed. This is emulator QA, not yet a real-device or release gate; the artifact is `cat-cyber-motion-preview`.

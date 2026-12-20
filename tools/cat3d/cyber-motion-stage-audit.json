@@ -21,5 +21,36 @@
   "blink": false,
   "lip_sync": false,
   "theme": "Cyber only",
-  "android_qa": "pending CI run"
+  "combined_animation_clips": [
+    "ambient_motion",
+    "idle",
+    "look_around",
+    "purr",
+    "relax",
+    "sit",
+    "stretch",
+    "talk",
+    "tap_belly",
+    "tap_head",
+    "tap_paw",
+    "walk",
+    "wave"
+  ],
+  "ci_runs": {
+    "motion_export": {"run_id": 50620073353, "status": "passed"},
+    "native_debug_build": {"run_id": 50620073236, "status": "passed"},
+    "existing_combined_stage_qa": {"run_id": 50620073351, "status": "passed"}
+  },
+  "android_qa": {
+    "status": "passed",
+    "workflow_run": 50620073390,
+    "emulator_api": 30,
+    "checks": [
+      "Cyber motion-stage GLB loaded in Filament/Vulkan",
+      "wave clip started successfully",
+      "tap_belly touch clip played successfully",
+      "two rendered frames differ; no app crash or ANR"
+    ],
+    "artifact": "cat-cyber-motion-preview"
+  }
 }
