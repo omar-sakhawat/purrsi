@@ -6,7 +6,13 @@ import json,pathlib,shutil,sys
 from gradio_client import Client,handle_file
 src=pathlib.Path(sys.argv[1]).resolve();out=pathlib.Path(sys.argv[2]).resolve();out.mkdir(parents=True,exist_ok=True)
 c=Client('stabilityai/stable-fast-3d',verbose=False)
-r=c.predict(input_image=handle_file(str(src)),foreground_ratio=.85,remesh_option='None',vertex_count=-1,texture_size=2048,api_name='/run_button')
+# The Space keeps foreground preparation in Gradio session state. Initialize
+# that state first; raw calls to the inference button fail on an empty state.
+c.predict(image=handle_file(str(src)),fr=.85,api_name='/requires_bg_remove')
+r=None
+for attempt in range(2):
+ r=c.predict(input_image=handle_file(str(src)),foreground_ratio=.85,remesh_option='None',vertex_count=-1,texture_size=2048,api_name='/run_button')
+ if isinstance(r,(tuple,list)) and len(r)==2 and r[1]:break
 if not isinstance(r,(tuple,list)) or len(r)!=2:raise RuntimeError('Unexpected demo response')
 p=r[1]
 if isinstance(p,dict):p=p.get('path')
