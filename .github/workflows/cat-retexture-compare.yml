@@ -1,0 +1,42 @@
+name: Parallel retexture comparison
+on:
+  push:
+    branches: [agent/integrated-themes-audio]
+    paths: [.github/workflows/cat-retexture-compare.yml, tools/cat3d/retexture_candidate.py]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [864, 1739]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'gradio_client==2.7.2' Pillow
+      - name: Retexture same source mesh for comparison only
+        run: |
+          set -euo pipefail
+          PURRSI_RETEXTURE_SEED=${{ matrix.seed }} python tools/cat3d/retexture_candidate.py tools/cat3d/candidate/alternative-trellis2.glb docs/3d-redesign/approved/gray-sunglasses-cat-projection.png /tmp/retexture-comparison
+      - name: Render multiple views
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors -o /tmp/blender.tar.xz https://mirrors.ocf.berkeley.edu/blender/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz
+          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  /tmp/blender.tar.xz' | sha256sum -c -
+          mkdir -p /tmp/blender /tmp/retexture-comparison/views
+          tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+          python tools/cat3d/glb_webp_to_png.py /tmp/retexture-comparison/candidate-retextured.glb /tmp/retexture-comparison/candidate-png.glb
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/render_candidate.py -- /tmp/retexture-comparison/candidate-png.glb /tmp/retexture-comparison/views > /tmp/retexture-comparison/render.log
+          /tmp/blender/blender -b --threads 2 --python-exit-code 1 --python tools/cat3d/inspect_mesh_topology.py -- /tmp/retexture-comparison/candidate-png.glb /tmp/retexture-comparison/topology.json > /tmp/retexture-comparison/topology.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: retexture-seed-${{ matrix.seed }}
+          path: /tmp/retexture-comparison/
+          if-no-files-found: warn
+          retention-days: 7
