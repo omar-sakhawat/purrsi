@@ -2,9 +2,10 @@
 
 Replaces the two-bone rig with a 10-bone approximation (spine chain, both
 arms, both legs, tail) using segment-distance weights with zone guards, then
-authors twelve review clips. The raised paw is part of the scanned mesh, so
-'lowered arm' results are skeletal approximations, not final animation.
-No blink or lip-sync: the asset has no morph targets. Not a release asset.
+authors twelve review clips. The raised paw overlaps cheek/whisker geometry in
+this scanned mesh, so ArmRaise is conservatively capped at 20 degrees; this is
+still a skeletal approximation, not final animation. No blink or lip-sync:
+the asset has no morph targets. Not a release asset.
 """
 import math, os, sys, json
 import bpy
@@ -138,7 +139,10 @@ scene = bpy.context.scene
 rig.animation_data_create()
 report_clips = {}
 from mathutils import Euler, Matrix
+MAX_ARM_RAISE_DEG = 20.0
 def world_rot_local(bone_name, rx, ry, rz):
+    if bone_name == 'ArmRaise':
+        rx, ry, rz = (max(-MAX_ARM_RAISE_DEG, min(MAX_ARM_RAISE_DEG, v)) for v in (rx, ry, rz))
     rest = rig.data.bones[bone_name].matrix_local.to_3x3()
     delta = Euler(tuple(math.radians(a) for a in (rx, ry, rz)), 'XYZ').to_matrix()
     return (rest.inverted() @ delta @ rest).to_quaternion()
@@ -152,7 +156,9 @@ def clip(name, length, keys):
     rig.animation_data.action = action
     for pb in rig.pose.bones:
         pb.rotation_mode = 'QUATERNION'
-        pb.rotation_quaternion = (1, 0, 0, 0)
+        # The source mesh's bind pose has one paw parked beside the face. Keep
+        # non-gesture clips in a modest lowered rest pose instead of repeating it.
+        pb.rotation_quaternion = world_rot_local('ArmRaise', 0, -18, 0) if pb.name == 'ArmRaise' else (1, 0, 0, 0)
         pb.location = (0, 0, 0)
     for frame, rots, locs in keys:
         for pb in rig.pose.bones:
@@ -226,17 +232,17 @@ clip('look_around', 66, [
     (66, {'Head': (0, 0, 0)}, {}),
 ])
 clip('tap_belly', 48, [
-    (1, {'ArmRaise': (0, -30, 0), 'Head': (0, 0, 0)}, {}),
-    (12, {'ArmRaise': (10, 34, 0), 'Head': (12, 0, 6), 'Neck': (5, 0, 0)}, {}),
-    (24, {'ArmRaise': (5, 26, 0), 'Head': (10, 0, 5)}, {}),
-    (36, {'ArmRaise': (10, 34, 0), 'Head': (12, 0, 6)}, {}),
-    (48, {'ArmRaise': (0, -30, 0), 'Head': (0, 0, 0)}, {}),
+    (1, {'ArmRaise': (0, -18, 0), 'Head': (0, 0, 0)}, {}),
+    (12, {'ArmRaise': (8, -30, 0), 'Head': (12, 0, 6), 'Neck': (5, 0, 0)}, {}),
+    (24, {'ArmRaise': (4, -24, 0), 'Head': (10, 0, 5)}, {}),
+    (36, {'ArmRaise': (8, -30, 0), 'Head': (12, 0, 6)}, {}),
+    (48, {'ArmRaise': (0, -18, 0), 'Head': (0, 0, 0)}, {}),
 ])
 clip('tap_paw', 48, [
-    (1, {'ArmRaise': (0, -20, 0), 'Head': (0, 0, 0)}, {}),
-    (14, {'ArmRaise': (16, 38, 0), 'Head': (14, 0, 12), 'Neck': (6, 0, 4)}, {}),
-    (28, {'ArmRaise': (10, 30, 0), 'Head': (12, 0, 10)}, {}),
-    (48, {'ArmRaise': (0, -30, 0), 'Head': (0, 0, 0)}, {}),
+    (1, {'ArmRaise': (0, -18, 0), 'Head': (0, 0, 0)}, {}),
+    (14, {'ArmRaise': (12, -34, 0), 'Head': (10, 0, 8), 'Neck': (4, 0, 2)}, {}),
+    (28, {'ArmRaise': (8, -28, 0), 'Head': (8, 0, 6)}, {}),
+    (48, {'ArmRaise': (0, -18, 0), 'Head': (0, 0, 0)}, {}),
 ])
 clip('stretch', 54, [
     (1, {'Spine': (0, 0, 0), 'Head': (0, 0, 0), 'ArmRaise': (0, 0, 0)}, {}),
@@ -279,5 +285,7 @@ with open(os.path.join(outdir, 'motion-report.json'), 'w') as f:
     json.dump({'status': 'experiment', 'bones': [b[0] for b in BONES], 'clips': report_clips,
                'weighting': 'zone-masked inverse segment distance, top-3 normalized',
                'blink': 'omitted: no morph targets on this mesh',
-               'lip_sync': False, 'android_tested': False}, f, indent=2)
+               'lip_sync': False, 'android_tested': False,
+               'arm_raise_safe_angle_limit_deg': MAX_ARM_RAISE_DEG,
+               'limitations': ['Raised-paw source geometry overlaps the cheek/whiskers; ArmRaise range is deliberately conservative.']}, f, indent=2)
 print('GLB_BYTES', os.path.getsize(out), flush=True)

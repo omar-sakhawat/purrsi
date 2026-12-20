@@ -169,6 +169,7 @@ class MainActivity : ComponentActivity() {
             val preview = android.content.Intent(this, com.purrsi.cat3d.Cat3dActivity::class.java)
             preview.putExtra("purrsi_pilot_preview", intent.getBooleanExtra("purrsi_pilot_preview", false))
             preview.putExtra("purrsi_trellis_preview", intent.getBooleanExtra("purrsi_trellis_preview", false))
+            preview.putExtra("purrsi_motion_stage_preview", intent.getBooleanExtra("purrsi_motion_stage_preview", false))
             preview.putExtra("purrsi_combined_preview", intent.getBooleanExtra("purrsi_combined_preview", false))
             preview.putExtra("purrsi_gray_preview", intent.getBooleanExtra("purrsi_gray_preview", false))
             preview.putExtra("purrsi_gray_hide_glasses", intent.getBooleanExtra("purrsi_gray_hide_glasses", false))

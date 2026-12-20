@@ -1,0 +1,25 @@
+{
+  "status": "experimental-review-only",
+  "character_asset": "cat_cyber_motion_stage_experimental.glb",
+  "character_rig_joints": 10,
+  "character_clips": [
+    "idle",
+    "purr",
+    "tap_head",
+    "wave",
+    "relax",
+    "walk",
+    "sit",
+    "talk",
+    "look_around",
+    "tap_belly",
+    "tap_paw",
+    "stretch"
+  ],
+  "arm_raise_rotation_limit_degrees": 20,
+  "morph_targets": 0,
+  "blink": false,
+  "lip_sync": false,
+  "theme": "Cyber only",
+  "android_qa": "pending CI run"
+}

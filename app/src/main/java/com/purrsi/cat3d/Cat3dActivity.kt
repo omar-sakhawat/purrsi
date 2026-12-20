@@ -28,7 +28,9 @@ class Cat3dActivity : ComponentActivity() {
         val gray = debug && intent.getBooleanExtra("purrsi_gray_preview", false)
         val trellis = debug && intent.getBooleanExtra("purrsi_trellis_preview", false)
         val combined = debug && trellis && intent.getBooleanExtra("purrsi_combined_preview", false)
+        val motionStage = debug && intent.getBooleanExtra("purrsi_motion_stage_preview", false)
         val assetPath = when {
+            motionStage -> "models/cat_cyber_motion_stage_experimental.glb"
             combined -> "models/cat_cyber_combined.glb"
             gray -> "cat3d/gray-blockout.glb"
             pilot -> "cat3d/pilot.glb"
@@ -42,7 +44,7 @@ class Cat3dActivity : ComponentActivity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 try {
                     val model = result.getOrThrow()
-            controller = CatCharacterController(surface, model, experimentalVulkan = pilot || gray || trellis, experimentalBrightLight = trellis, pilotClipAliases = pilot, debugInteractions = pilot || gray || trellis, experimentalStage = combined, previewBackground = if (debug) intent.getFloatArrayExtra("purrsi_theme_background") else null)
+            controller = CatCharacterController(surface, model, experimentalVulkan = pilot || gray || trellis || motionStage, experimentalBrightLight = trellis || motionStage, pilotClipAliases = pilot, debugInteractions = pilot || gray || trellis || motionStage, experimentalStage = combined || motionStage, previewBackground = if (debug) intent.getFloatArrayExtra("purrsi_theme_background") else null)
             if ((gray || trellis) && intent.getBooleanExtra("purrsi_gray_hide_glasses", false)) {
                 android.util.Log.i("Purrsi3D", "Hidden glasses nodes=${controller?.setGlassesVisible(false)}")
             }
@@ -50,14 +52,17 @@ class Cat3dActivity : ComponentActivity() {
                 android.util.Log.i("Purrsi3D", "Recolored fur materials=${controller?.setFurColor(.55f, .25f, .10f)}")
             }
             if (trellis) android.util.Log.i("Purrsi3D", "Experimental TRELLIS rig candidate loaded")
+            if (motionStage) android.util.Log.i("Purrsi3D", "Experimental Cyber motion-stage asset loaded")
             if (pilot || gray) {
                 val clip = intent.getStringExtra("purrsi_preview_clip")
                 if (clip != null) controller?.play(clip)
                 android.util.Log.i("Purrsi3D", "Experimental cat loaded: ${if (gray) "gray blockout" else "CC0 pilot"}; clip=$clip")
             }
             if (resumed) controller?.resume()
-            if (trellis) intent.getStringExtra("purrsi_preview_clip")?.let { clip ->
-                android.util.Log.i("Purrsi3D", "TRELLIS preview clip=$clip played=${controller?.playPreviewLoop(clip)}")
+            if (trellis || motionStage) intent.getStringExtra("purrsi_preview_clip")?.let { clip ->
+                val played = controller?.playPreviewLoop(clip) == true
+                val source = if (motionStage) "Cyber motion-stage" else "TRELLIS"
+                android.util.Log.i("Purrsi3D", "$source preview clip=$clip played=$played")
             }
             fallback.visibility = View.GONE
             var downX = 0f
@@ -100,9 +105,15 @@ class Cat3dActivity : ComponentActivity() {
         super.onResume()
         resumed = true
         controller?.resume()
-        if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0 &&
-            (intent.getBooleanExtra("purrsi_pilot_preview", false) || intent.getBooleanExtra("purrsi_gray_preview", false))) {
-            intent.getStringExtra("purrsi_preview_clip")?.let { controller?.play(it) }
+        val debugPreview = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0 &&
+            (intent.getBooleanExtra("purrsi_pilot_preview", false) ||
+                intent.getBooleanExtra("purrsi_gray_preview", false) ||
+                intent.getBooleanExtra("purrsi_trellis_preview", false) ||
+                intent.getBooleanExtra("purrsi_motion_stage_preview", false))
+        if (debugPreview) intent.getStringExtra("purrsi_preview_clip")?.let { clip ->
+            if (intent.getBooleanExtra("purrsi_trellis_preview", false) ||
+                intent.getBooleanExtra("purrsi_motion_stage_preview", false)) controller?.playPreviewLoop(clip)
+            else controller?.play(clip)
         }
     }
     override fun onPause() { resumed = false; controller?.pause(); super.onPause() }
