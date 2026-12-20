@@ -1,0 +1,30 @@
+name: Prototype separate 3D theme stage
+on:
+  push:
+    branches: [agent/integrated-themes-audio]
+    paths: [tools/cat3d/cyber_3d_stage_prototype.py, .github/workflows/cat-cyber-stage-prototype.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prototype:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors -o /tmp/blender.tar.xz https://mirrors.ocf.berkeley.edu/blender/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz
+          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  /tmp/blender.tar.xz' | sha256sum -c -
+          mkdir -p /tmp/blender /tmp/cyber-stage
+          tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Build separate 3D stage and render two angles
+        run: /tmp/blender/blender -b --threads 4 --python-exit-code 1 --python tools/cat3d/cyber_3d_stage_prototype.py -- app/src/debug/assets/models/cat_character.glb /tmp/cyber-stage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cyber-stage-prototype
+          path: /tmp/cyber-stage/
+          if-no-files-found: warn
+          retention-days: 7
