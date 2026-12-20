@@ -1,0 +1,33 @@
+name: Experimental cat motion set
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/integrated-themes-audio]
+    paths:
+      - 'tools/cat3d/cat_character_motion.py'
+      - '.github/workflows/cat-character-motion.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  motion:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Blender
+        run: |
+          curl --fail --location --retry 4 --retry-all-errors -o /tmp/blender.tar.xz https://mirrors.ocf.berkeley.edu/blender/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz
+          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  /tmp/blender.tar.xz' | sha256sum -c -
+          mkdir -p /tmp/blender /tmp/motion
+          tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Build motion rig and clips
+        run: /tmp/blender/blender -b --threads 4 --python-exit-code 1 --python tools/cat3d/cat_character_motion.py -- app/src/debug/assets/models/cat_character.glb /tmp/motion/cat_character_v2.glb
+      - name: Audit animated asset
+        run: python3 tools/cat3d/audit_animated_asset.py /tmp/motion/cat_character_v2.glb | tee /tmp/motion/audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cat-motion-experimental
+          path: /tmp/motion
+          if-no-files-found: error
