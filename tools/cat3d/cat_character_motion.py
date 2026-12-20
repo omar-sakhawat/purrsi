@@ -23,6 +23,7 @@ if not meshes: raise RuntimeError('No meshes imported')
 for o in meshes:
     for m in list(o.modifiers):
         if m.type == 'ARMATURE': o.modifiers.remove(m)
+    o.vertex_groups.clear()
     o.parent = None
     bpy.context.view_layer.objects.active = o
     o.select_set(True)
@@ -50,12 +51,12 @@ BONES = [
     ('Spine',     (0, 0, .42), (0, 0, .68), 'Root'),
     ('Neck',      (0, 0, .68), (0, 0, .78), 'Spine'),
     ('Head',      (0, 0, .78), (0, 0, .96), 'Neck'),
-    ('ArmRaise',  (-.15, -.01, .58), (-.31, -.07, .80), 'Spine'),
-    ('ArmDown',   (.15, -.01, .58), (.22, -.04, .32), 'Spine'),
+    ('ArmRaise',  (-.17, -.05, .56), (-.26, -.18, .77), 'Spine'),
+    ('ArmDown',   (.16, -.05, .57), (.18, -.10, .33), 'Spine'),
     ('LegA',      (-.10, .02, .30), (-.10, .02, .02), 'Root'),
     ('LegB',      (.10, .02, .30), (.10, .02, .02), 'Root'),
-    ('Tail1',     (.02, .15, .38), (.10, .26, .50), 'Root'),
-    ('Tail2',     (.10, .26, .50), (.17, .35, .60), 'Tail1'),
+    ('Tail1',     (.03, .08, .40), (.12, .12, .52), 'Root'),
+    ('Tail2',     (.12, .12, .52), (.19, .14, .60), 'Tail1'),
 ]
 edit = {}
 for name, head, tail, parent in BONES:
@@ -72,7 +73,7 @@ def smooth(x, e0, e1):
     t = max(0.0, min(1.0, (x - e0) / (e1 - e0)))
     return t * t * (3 - 2 * t)
 SEGS = {n: (W(*h0), W(*t0)) for n, h0, t0, _ in BONES}
-TUBES = {'ArmRaise': (.07, .14), 'ArmDown': (.06, .13), 'LegA': (.07, .14), 'LegB': (.07, .14), 'Tail1': (.06, .13), 'Tail2': (.06, .13)}
+TUBES = {'ArmRaise': (.07, .13), 'ArmDown': (.07, .15), 'LegA': (.07, .14), 'LegB': (.07, .14), 'Tail1': (.06, .13), 'Tail2': (.06, .13)}
 def zone(name, co, dist):
     zn = (co.z - zmin) / h
     xr = (co.x - xmid) / h
@@ -88,13 +89,13 @@ def zone(name, co, dist):
     if name == 'Neck': return smooth(zn, .62, .70) * (1 - smooth(zn, .78, .84))
     if name == 'Head': return smooth(zn, .74, .82) * (1 - smooth(abs(xr), .22, .32)) * (1 - smooth(yr, .12, .22))
     if name == 'ArmRaise':
-        band = smooth(-xr, .18, .26) if zn > .70 else 1.0
+        band = smooth(-xr, .14, .20) if zn > .70 else 1.0
         return zone_tube * smooth(-xr, .10, .17) * smooth(zn, .20, .30) * band
     if name == 'ArmDown': return zone_tube * smooth(xr, .10, .17) * smooth(zn, .20, .30)
     if name == 'LegA': return zone_tube * smooth(-xr, .04, .10) * smooth(xr, -.34, -.24) * (1 - smooth(zn, .28, .38))
     if name == 'LegB': return zone_tube * smooth(xr, .04, .10) * smooth(-xr, -.34, -.24) * (1 - smooth(zn, .28, .38))
-    if name == 'Tail1': return zone_tube * smooth(yr, .10, .18) * smooth(zn, .08, .18)
-    if name == 'Tail2': return zone_tube * smooth(yr, .10, .18) * smooth(zn, .08, .18)
+    if name == 'Tail1': return zone_tube * smooth(yr, .03, .09) * smooth(zn, .08, .18)
+    if name == 'Tail2': return zone_tube * smooth(yr, .03, .09) * smooth(zn, .08, .18)
     return 0.0
 eps = .03 * h
 groups = {}
@@ -193,9 +194,9 @@ clip('wave', 48, [
 ])
 clip('relax', 54, [
     (1, {'ArmRaise': (0, 0, 0), 'Spine': (0, 0, 0)}, {}),
-    (16, {'ArmRaise': (0, -122, 0), 'ArmDown': (0, 0, -6), 'Spine': (0, 0, 3)}, {}),
-    (38, {'ArmRaise': (0, -114, 0), 'ArmDown': (0, 0, -4), 'Spine': (0, 0, -3)}, {}),
-    (54, {'ArmRaise': (0, -122, 0), 'ArmDown': (0, 0, -6), 'Spine': (0, 0, 3)}, {}),
+    (16, {'ArmRaise': (0, -38, 0), 'ArmDown': (0, 0, -6), 'Spine': (0, 0, 3)}, {}),
+    (38, {'ArmRaise': (0, -30, 0), 'ArmDown': (0, 0, -4), 'Spine': (0, 0, -3)}, {}),
+    (54, {'ArmRaise': (0, -38, 0), 'ArmDown': (0, 0, -6), 'Spine': (0, 0, 3)}, {}),
 ])
 clip('walk', 48, [
     (1, {'LegA': (-16, 0, 0), 'LegB': (16, 0, 0), 'Root': (0, 0, 0), 'ArmRaise': (0, -20, 0), 'ArmDown': (8, 0, 0)}, {'Root': (0, 0, 0)}),
@@ -225,17 +226,17 @@ clip('look_around', 66, [
     (66, {'Head': (0, 0, 0)}, {}),
 ])
 clip('tap_belly', 48, [
-    (1, {'ArmRaise': (0, -20, 0), 'Head': (0, 0, 0)}, {}),
-    (12, {'ArmRaise': (14, -52, 0), 'Head': (12, 0, 6), 'Neck': (5, 0, 0)}, {}),
-    (24, {'ArmRaise': (8, -44, 0), 'Head': (10, 0, 5)}, {}),
-    (36, {'ArmRaise': (14, -52, 0), 'Head': (12, 0, 6)}, {}),
-    (48, {'ArmRaise': (0, -20, 0), 'Head': (0, 0, 0)}, {}),
+    (1, {'ArmRaise': (0, -30, 0), 'Head': (0, 0, 0)}, {}),
+    (12, {'ArmRaise': (10, 34, 0), 'Head': (12, 0, 6), 'Neck': (5, 0, 0)}, {}),
+    (24, {'ArmRaise': (5, 26, 0), 'Head': (10, 0, 5)}, {}),
+    (36, {'ArmRaise': (10, 34, 0), 'Head': (12, 0, 6)}, {}),
+    (48, {'ArmRaise': (0, -30, 0), 'Head': (0, 0, 0)}, {}),
 ])
 clip('tap_paw', 48, [
     (1, {'ArmRaise': (0, -20, 0), 'Head': (0, 0, 0)}, {}),
-    (14, {'ArmRaise': (6, -88, 0), 'Head': (14, 0, 12), 'Neck': (6, 0, 4)}, {}),
-    (28, {'ArmRaise': (2, -78, 0), 'Head': (12, 0, 10)}, {}),
-    (48, {'ArmRaise': (0, -20, 0), 'Head': (0, 0, 0)}, {}),
+    (14, {'ArmRaise': (16, 38, 0), 'Head': (14, 0, 12), 'Neck': (6, 0, 4)}, {}),
+    (28, {'ArmRaise': (10, 30, 0), 'Head': (12, 0, 10)}, {}),
+    (48, {'ArmRaise': (0, -30, 0), 'Head': (0, 0, 0)}, {}),
 ])
 clip('stretch', 54, [
     (1, {'Spine': (0, 0, 0), 'Head': (0, 0, 0), 'ArmRaise': (0, 0, 0)}, {}),
