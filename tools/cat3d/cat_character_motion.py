@@ -249,9 +249,13 @@ cam.rotation_euler = (Vector((xmid, ymid, zmin + .46 * h)) - cam.location).to_tr
 outdir = os.path.dirname(out)
 SIG = {'idle': 18, 'purr': 13, 'tap_head': 9, 'wave': 13, 'relax': 16, 'walk': 12, 'sit': 18, 'talk': 8, 'look_around': 14, 'tap_belly': 12, 'tap_paw': 14, 'stretch': 16}
 for name, frame in SIG.items():
+    for tr in rig.animation_data.nla_tracks:
+        tr.mute = (tr.name != name)
     scene.frame_set(frame)
     scene.render.filepath = os.path.join(outdir, 'pose-%s.png' % name)
     bpy.ops.render.render(write_still=True)
+for tr in rig.animation_data.nla_tracks:
+    tr.mute = False
 with open(os.path.join(outdir, 'motion-report.json'), 'w') as f:
     json.dump({'status': 'experiment', 'bones': [b[0] for b in BONES], 'clips': report_clips,
                'weighting': 'zone-masked inverse segment distance, top-3 normalized',
