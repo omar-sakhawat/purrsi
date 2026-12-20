@@ -60,6 +60,8 @@ def loop_move(ob, path, base, delta, axis_index=None):
  animated.append(ob)
 # --- architecture: floor, neon grid, layered back wall -------------------
 cube('Floor',(0,-.35,-.035),(3.9,5.9,.06),floor)
+cube('Stage apron',(0,-.35,-.52),(3.92,5.92,.92),carbon,.02)
+bar('Apron neon edge',(-1.96,-3.32,-.028),(1.96,-3.32,-.028),.014,teal)
 for i in range(-7,8):
  x=i*.22
  if abs(x)<1.75:
