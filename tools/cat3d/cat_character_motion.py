@@ -72,20 +72,29 @@ def smooth(x, e0, e1):
     t = max(0.0, min(1.0, (x - e0) / (e1 - e0)))
     return t * t * (3 - 2 * t)
 SEGS = {n: (W(*h0), W(*t0)) for n, h0, t0, _ in BONES}
-def zone(name, co):
+TUBES = {'ArmRaise': (.07, .14), 'ArmDown': (.06, .13), 'LegA': (.07, .14), 'LegB': (.07, .14), 'Tail1': (.06, .13), 'Tail2': (.06, .13)}
+def zone(name, co, dist):
     zn = (co.z - zmin) / h
     xr = (co.x - xmid) / h
     yr = (co.y - ymid) / h
-    if name == 'Root': return 1.0
+    if name in TUBES:
+        r0, r1 = TUBES[name]
+        if dist > r1 * h: return 0.0
+        if dist > r0 * h: zone_tube = 1 - smooth(dist, r0 * h, r1 * h)
+        else: zone_tube = 1.0
+    else: zone_tube = 1.0
+    if name == 'Root': return zone_tube
     if name == 'Spine': return smooth(zn, .30, .42) * (1 - smooth(zn, .68, .76))
     if name == 'Neck': return smooth(zn, .62, .70) * (1 - smooth(zn, .78, .84))
     if name == 'Head': return smooth(zn, .74, .82) * (1 - smooth(abs(xr), .22, .32)) * (1 - smooth(yr, .12, .22))
-    if name == 'ArmRaise': return smooth(-xr, .10, .17) * smooth(zn, .20, .30)
-    if name == 'ArmDown': return smooth(xr, .10, .17) * smooth(zn, .20, .30)
-    if name == 'LegA': return smooth(-xr, .04, .10) * smooth(xr, -.34, -.24) * (1 - smooth(zn, .28, .38))
-    if name == 'LegB': return smooth(xr, .04, .10) * smooth(-xr, -.34, -.24) * (1 - smooth(zn, .28, .38))
-    if name == 'Tail1': return smooth(yr, .10, .18) * smooth(zn, .08, .18)
-    if name == 'Tail2': return smooth(yr, .10, .18) * smooth(zn, .08, .18)
+    if name == 'ArmRaise':
+        band = smooth(-xr, .18, .26) if zn > .70 else 1.0
+        return zone_tube * smooth(-xr, .10, .17) * smooth(zn, .20, .30) * band
+    if name == 'ArmDown': return zone_tube * smooth(xr, .10, .17) * smooth(zn, .20, .30)
+    if name == 'LegA': return zone_tube * smooth(-xr, .04, .10) * smooth(xr, -.34, -.24) * (1 - smooth(zn, .28, .38))
+    if name == 'LegB': return zone_tube * smooth(xr, .04, .10) * smooth(-xr, -.34, -.24) * (1 - smooth(zn, .28, .38))
+    if name == 'Tail1': return zone_tube * smooth(yr, .10, .18) * smooth(zn, .08, .18)
+    if name == 'Tail2': return zone_tube * smooth(yr, .10, .18) * smooth(zn, .08, .18)
     return 0.0
 eps = .03 * h
 groups = {}
@@ -95,9 +104,9 @@ assign = {}
 for v in body.data.vertices:
     raw = {}
     for name, (a, b) in SEGS.items():
-        m = zone(name, v.co)
+        d = seg_dist(v.co, SEGS[name][0], SEGS[name][1])
+        m = zone(name, v.co, d)
         if m <= 0.0: continue
-        d = seg_dist(v.co, a, b)
         raw[name] = m / (d + eps) ** 3
     if not raw: raw['Root'] = 1.0
     total = sum(raw.values())
@@ -175,9 +184,9 @@ clip('wave', 48, [
 ])
 clip('relax', 54, [
     (1, {'ArmRaise': (0, 0, 0), 'Spine': (0, 0, 0)}, {}),
-    (16, {'ArmRaise': (0, -72, 0), 'ArmDown': (0, 0, -6), 'Spine': (0, 0, 3)}, {}),
-    (38, {'ArmRaise': (0, -66, 0), 'ArmDown': (0, 0, -4), 'Spine': (0, 0, -3)}, {}),
-    (54, {'ArmRaise': (0, -72, 0), 'ArmDown': (0, 0, -6), 'Spine': (0, 0, 3)}, {}),
+    (16, {'ArmRaise': (0, -122, 0), 'ArmDown': (0, 0, -6), 'Spine': (0, 0, 3)}, {}),
+    (38, {'ArmRaise': (0, -114, 0), 'ArmDown': (0, 0, -4), 'Spine': (0, 0, -3)}, {}),
+    (54, {'ArmRaise': (0, -122, 0), 'ArmDown': (0, 0, -6), 'Spine': (0, 0, 3)}, {}),
 ])
 clip('walk', 48, [
     (1, {'LegA': (-16, 0, 0), 'LegB': (16, 0, 0), 'Root': (0, 0, 0), 'ArmRaise': (0, -20, 0), 'ArmDown': (8, 0, 0)}, {'Root': (0, 0, 0)}),
@@ -215,8 +224,8 @@ clip('tap_belly', 48, [
 ])
 clip('tap_paw', 48, [
     (1, {'ArmRaise': (0, -20, 0), 'Head': (0, 0, 0)}, {}),
-    (14, {'ArmRaise': (6, -64, 0), 'Head': (14, 0, 12), 'Neck': (6, 0, 4)}, {}),
-    (28, {'ArmRaise': (2, -56, 0), 'Head': (12, 0, 10)}, {}),
+    (14, {'ArmRaise': (6, -88, 0), 'Head': (14, 0, 12), 'Neck': (6, 0, 4)}, {}),
+    (28, {'ArmRaise': (2, -78, 0), 'Head': (12, 0, 10)}, {}),
     (48, {'ArmRaise': (0, -20, 0), 'Head': (0, 0, 0)}, {}),
 ])
 clip('stretch', 54, [
