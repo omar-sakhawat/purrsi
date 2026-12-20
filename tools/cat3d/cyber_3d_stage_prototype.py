@@ -27,8 +27,8 @@ def mat(name, color, metal=0, rough=.4, glow=0):
  if glow: p.inputs['Emission Color'].default_value=(*color,1);p.inputs['Emission Strength'].default_value=glow
  return m
 carbon=mat('Anodised graphite',(.022,.036,.055),.7,.3); floor=mat('Dark polished floor',(.012,.022,.036),.55,.22)
-teal=mat('Aqua light',(.025,.58,.65),.1,.3,9); magenta=mat('Magenta light',(.92,.07,.52),.1,.3,9); violet=mat('Violet light',(.42,.12,.95),.1,.3,7)
-metal=mat('Brushed titanium',(.16,.22,.24),.85,.28); glass=mat('Holo glass',(.10,.16,.24),.6,.12,0); ember=mat('Ember accent',(.95,.32,.08),.1,.3,6)
+teal=mat('Aqua light',(.025,.58,.65),.1,.3,2.2); magenta=mat('Magenta light',(.92,.07,.52),.1,.3,2.2); violet=mat('Violet light',(.42,.12,.95),.1,.3,1.9)
+metal=mat('Brushed titanium',(.16,.22,.24),.85,.28); glass=mat('Holo glass',(.10,.16,.24),.6,.12,0); ember=mat('Ember accent',(.95,.32,.08),.1,.3,1.6)
 def cube(name,loc,scale,material,bevel=.012,rot=None):
  bpy.ops.mesh.primitive_cube_add(size=1,location=(cx+loc[0]*h,cy+loc[1]*h,z0+loc[2]*h));o=bpy.context.object;o.name=name;o.dimensions=[x*h for x in scale]
  if rot: o.rotation_euler=[math.radians(a) for a in rot]
