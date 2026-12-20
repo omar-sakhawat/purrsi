@@ -136,21 +136,30 @@ for o in others:
 scene = bpy.context.scene
 rig.animation_data_create()
 report_clips = {}
+from mathutils import Euler, Matrix
+def world_rot_local(bone_name, rx, ry, rz):
+    rest = rig.data.bones[bone_name].matrix_local.to_3x3()
+    delta = Euler(tuple(math.radians(a) for a in (rx, ry, rz)), 'XYZ').to_matrix()
+    return (rest.inverted() @ delta @ rest).to_quaternion()
+def world_loc_local(bone_name, dx, dy, dz):
+    rest = rig.data.bones[bone_name].matrix_local.to_3x3()
+    off = Vector((dx * h, dy * h, dz * h))
+    return rest.inverted() @ off
 def clip(name, length, keys):
-    """keys: list of (frame, {bone: (rx, ry, rz), ...}, {bone: (dx, dy, dz)})"""
+    """keys: (frame, {bone: world-euler-deg}, {bone: world-offset-in-h})"""
     action = bpy.data.actions.new(name)
     rig.animation_data.action = action
     for pb in rig.pose.bones:
-        pb.rotation_mode = 'XYZ'
+        pb.rotation_mode = 'QUATERNION'
+        pb.rotation_quaternion = (1, 0, 0, 0)
         pb.location = (0, 0, 0)
-        pb.rotation_euler = (0, 0, 0)
     for frame, rots, locs in keys:
         for pb in rig.pose.bones:
             if pb.name in rots:
-                pb.rotation_euler = tuple(math.radians(a) for a in rots[pb.name])
+                pb.rotation_quaternion = world_rot_local(pb.name, *rots[pb.name])
             if pb.name in locs:
-                pb.location = tuple(c * h for c in locs[pb.name])
-            pb.keyframe_insert(data_path='rotation_euler', frame=frame, group=pb.name)
+                pb.location = world_loc_local(pb.name, *locs[pb.name])
+            pb.keyframe_insert(data_path='rotation_quaternion', frame=frame, group=pb.name)
             pb.keyframe_insert(data_path='location', frame=frame, group=pb.name)
     rig.animation_data.action = None
     track = rig.animation_data.nla_tracks.new(); track.name = name
