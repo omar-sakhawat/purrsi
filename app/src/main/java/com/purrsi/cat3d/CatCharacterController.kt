@@ -23,6 +23,7 @@ class CatCharacterController(
     experimentalBrightLight: Boolean = false,
     private val pilotClipAliases: Boolean = false,
     private val debugInteractions: Boolean = false,
+    private val experimentalStage: Boolean = false,
     previewBackground: FloatArray? = null
 ) : Choreographer.FrameCallback {
     private val helper = UiHelper(UiHelper.ContextErrorPolicy.DONT_CHECK)
@@ -90,6 +91,7 @@ class CatCharacterController(
         viewer.loadModelGlb(ByteBuffer.wrap(glb))
         requireNotNull(viewer.asset) { "Unable to load GLB" }
         viewer.transformToUnitCube()
+        if (experimentalStage) viewer.cameraFocalLength = 65f
         viewer.asset?.entities?.forEach { entity ->
             val tm = viewer.engine.transformManager
             val i = tm.getInstance(entity)
@@ -242,6 +244,16 @@ class CatCharacterController(
         mouth += (targetMouth - mouth) * smoothing
         updateHead(a != null && a.animationCount > 0)
         updateMouth()
+        // Stage and character affect different nodes; play the ambient track
+        // alongside the character clip only for this debug-only experiment.
+        if (experimentalStage && a != null) {
+            val ambient = (0 until a.animationCount).firstOrNull { a.getAnimationName(it) == "ambient_motion" }
+            if (ambient != null) {
+                val duration = a.getAnimationDuration(ambient)
+                val seconds = (frameTimeNanos % 60_000_000_000L) / 1e9f
+                a.applyAnimation(ambient, if (duration > 0f) seconds % duration else 0f)
+            }
+        }
         a?.updateBoneMatrices()
         if (helper.isReadyToRender) {
             viewer.render(frameTimeNanos)
