@@ -48,11 +48,28 @@ for side in (-1,1):
   bar('Panel detail',(side*.98,.54,z-.07),(side*1.29,.54,z-.07),.005,teal if j%2==0 else metal)
 # Character platform separate from model.
 bpy.ops.mesh.primitive_cylinder_add(vertices=64,radius=.55*h,depth=.045*h,location=(cx,cy,z0-.025*h));p=bpy.context.object;p.name='Character plinth';p.data.materials.append(metal);stage.append(p)
+# Prototype ambient motion is actual transform animation on physical 3-D
+# light strips, not an animated 2-D background or a promise of final animation.
+animated = [ob for ob in stage if ob.name.startswith('Vertical emissive inlay')]
+if not animated: raise RuntimeError('No ambient elements to animate')
+for i, ob in enumerate(animated):
+    ob.animation_data_create()
+    z = ob.location.z
+    for frame, offset in [(1, 0.0), (16, .025 if i % 2 == 0 else -.025), (31, 0.0)]:
+        ob.location.z = z + offset * h
+        ob.keyframe_insert(data_path='location', frame=frame, group='Ambient')
+    action = ob.animation_data.action
+    action.name = 'ambient_motion_%02d' % i
+    ob.animation_data.action = None
+    track = ob.animation_data.nla_tracks.new(); track.name = 'ambient_motion'
+    track.strips.new('ambient_motion', 1, action)
+scene = bpy.context.scene; scene.frame_start = 1; scene.frame_end = 31; scene.render.fps = 10
+scene.frame_set(1)
 # Exports only scene geometry; character and its experimental rig remain separate.
 bpy.ops.object.select_all(action='DESELECT')
 for ob in stage:ob.select_set(True)
 bpy.context.view_layer.objects.active=stage[0]
-bpy.ops.export_scene.gltf(filepath=os.path.join(out,'cyber-stage-prototype.glb'),export_format='GLB',use_selection=True,export_animations=False)
+bpy.ops.export_scene.gltf(filepath=os.path.join(out,'cyber-stage-prototype.glb'),export_format='GLB',use_selection=True,export_animations=True,export_animation_mode='NLA_TRACKS')
 scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=24;scene.cycles.use_denoising=True;scene.render.resolution_x=720;scene.render.resolution_y=1080;scene.render.resolution_percentage=100;scene.render.image_settings.file_format='PNG';scene.world.color=(.08,.08,.08);scene.view_settings.view_transform='AgX'
 def lamp(name,pos,target,color,energy,size):
  d=bpy.data.lights.new(name,'AREA');d.color=color;d.energy=energy*h*h;d.shape='DISK';d.size=size*h;o=bpy.data.objects.new(name,d);scene.collection.objects.link(o);o.location=(cx+pos[0]*h,cy+pos[1]*h,z0+pos[2]*h);o.rotation_euler=(Vector((cx+target[0]*h,cy+target[1]*h,z0+target[2]*h))-o.location).to_track_quat('-Z','Y').to_euler()
@@ -63,4 +80,13 @@ lamp('Front fill',(1,-2,1.3),(0,0,.7),(1,.92,.82),180,2)
 camd=bpy.data.cameras.new('Review camera');cam=bpy.data.objects.new('Review camera',camd);scene.collection.objects.link(cam);scene.camera=cam;camd.type='ORTHO';camd.ortho_scale=2.30*h
 for name,position in [('front',(0,-4,.67)),('angle',(-2.7,-3.5,1.0))]:
  cam.location=(cx+position[0]*h,cy+position[1]*h,z0+position[2]*h);cam.rotation_euler=(Vector((cx,cy,z0+.53*h))-cam.location).to_track_quat('-Z','Y').to_euler();scene.render.filepath=os.path.join(out,name+'.png');bpy.ops.render.render(write_still=True)
-with open(os.path.join(out,'report.json'),'w') as f: json.dump({'status':'prototype','environment':'separate 3D glb','rendered_angles':['front','angle'],'character':'existing experimental debug asset; no new motion','android_tested':False,'theme':'CYBER only','object_count':len(stage)},f,indent=2)
+# Short low-resolution actual rendered scene animation for honest review.
+cam.location=(cx,cy-4*h,z0+.67*h)
+cam.rotation_euler=(Vector((cx,cy,z0+.53*h))-cam.location).to_track_quat('-Z','Y').to_euler()
+scene.render.resolution_x=360; scene.render.resolution_y=540
+scene.cycles.samples=4
+scene.render.image_settings.file_format='PNG'
+frames=os.path.join(out,'frames'); os.makedirs(frames,exist_ok=True)
+for frame in range(1,32,3):
+ scene.frame_set(frame); scene.render.filepath=os.path.join(frames,'%04d.png'%frame); bpy.ops.render.render(write_still=True)
+with open(os.path.join(out,'report.json'),'w') as f: json.dump({'status':'prototype','environment':'separate 3D glb','rendered_angles':['front','angle'],'character':'existing experimental debug asset; no new motion','android_tested':False,'theme':'CYBER only','object_count':len(stage),'environment_motion':'animated 3D light strips, loop 31 frames','character_motion':'no new character animation'},f,indent=2)
