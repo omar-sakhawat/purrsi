@@ -60,7 +60,7 @@ lamp('Soft key',(-1.6,-2.2,2.5),(0,0,.7),(.72,.9,1),600,1.8)
 lamp('Cyan rim',(-1.2,.38,1.5),(0,0,.7),(.08,.9,1),450,1.1)
 lamp('Warm rim',(1.4,.4,1.4),(0,0,.7),(1,.25,.07),500,1.1)
 lamp('Front fill',(1,-2,1.3),(0,0,.7),(1,.92,.82),180,2)
-camd=bpy.data.cameras.new('Review camera');cam=bpy.data.objects.new('Review camera',camd);scene.collection.objects.link(cam);scene.camera=cam;camd.type='ORTHO';camd.ortho_scale=1.52*h
+camd=bpy.data.cameras.new('Review camera');cam=bpy.data.objects.new('Review camera',camd);scene.collection.objects.link(cam);scene.camera=cam;camd.type='ORTHO';camd.ortho_scale=2.30*h
 for name,position in [('front',(0,-4,.67)),('angle',(-2.7,-3.5,1.0))]:
  cam.location=(cx+position[0]*h,cy+position[1]*h,z0+position[2]*h);cam.rotation_euler=(Vector((cx,cy,z0+.53*h))-cam.location).to_track_quat('-Z','Y').to_euler();scene.render.filepath=os.path.join(out,name+'.png');bpy.ops.render.render(write_still=True)
 with open(os.path.join(out,'report.json'),'w') as f: json.dump({'status':'prototype','environment':'separate 3D glb','rendered_angles':['front','angle'],'character':'existing experimental debug asset; no new motion','android_tested':False,'theme':'CYBER only','object_count':len(stage)},f,indent=2)
