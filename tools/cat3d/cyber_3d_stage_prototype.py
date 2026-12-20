@@ -59,14 +59,14 @@ def loop_move(ob, path, base, delta, axis_index=None):
  track=ob.animation_data.nla_tracks.new();track.name='ambient_motion';track.strips.new('ambient_motion',1,action)
  animated.append(ob)
 # --- architecture: floor, neon grid, layered back wall -------------------
-cube('Floor',(0,.30,-.035),(3.9,4.4,.06),floor)
+cube('Floor',(0,-.35,-.035),(3.9,5.9,.06),floor)
 for i in range(-7,8):
  x=i*.22
  if abs(x)<1.75:
-  bar('Floor grid line X',(x,-1.85,.004),(x,1.65,.004),.006, teal if i%3 else magenta)
-for j in range(-6,8):
+  bar('Floor grid line X',(x,-2.95,.004),(x,1.65,.004),.006, teal if i%3 else magenta)
+for j in range(-13,8):
  y=j*.22-.25
- if -1.45<y<1.7:
+ if -2.95<y<1.7:
   bar('Floor grid line Y',(-1.78,y,.004),(1.78,y,.004),.005, violet if j%4==0 else teal)
 cube('Back wall',(0,.82,1.15),(3.9,.08,2.45),carbon)
 cube('Far wall left',(-2.35,1.5,1.2),(.08,1.6,2.5),carbon,.02,rot=(0,0,24))
