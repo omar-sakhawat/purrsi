@@ -22,7 +22,8 @@ class CatCharacterController(
     experimentalVulkan: Boolean = false,
     experimentalBrightLight: Boolean = false,
     private val pilotClipAliases: Boolean = false,
-    private val debugInteractions: Boolean = false
+    private val debugInteractions: Boolean = false,
+    previewBackground: FloatArray? = null
 ) : Choreographer.FrameCallback {
     private val helper = UiHelper(UiHelper.ContextErrorPolicy.DONT_CHECK)
     private val viewer: ModelViewer
@@ -81,7 +82,7 @@ class CatCharacterController(
             }
             viewer.renderer.clearOptions = viewer.renderer.clearOptions.apply {
                 clear = true
-                clearColor = floatArrayOf(0.025f, 0.045f, 0.065f, 1f)
+                clearColor = previewBackground?.takeIf { it.size == 4 } ?: floatArrayOf(0.025f, 0.045f, 0.065f, 1f)
             }
         }
         viewer.view.isPostProcessingEnabled = experimentalBrightLight

@@ -124,6 +124,19 @@ fun DexSkinPickerSheet(isFa: Boolean, scrollState: androidx.compose.foundation.S
                 }
 
             }
+            if (com.purrsi.BuildConfig.DEBUG) {
+                Text(
+                    text = if (isFa) "دیدن نمونهٔ آزمایشی سه‌بعدی در رنگ این تم ›" else "Preview experimental 3D cat in this theme ›",
+                    color = p.text, fontSize = 13.sp,
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                        .background(p.surface).clickable {
+                            val intent = android.content.Intent(context, com.purrsi.cat3d.Cat3dActivity::class.java)
+                            intent.putExtra("purrsi_trellis_preview", true)
+                            intent.putExtra("purrsi_theme_background", floatArrayOf(p.bg.red, p.bg.green, p.bg.blue, 1f))
+                            context.startActivity(intent)
+                        }.padding(14.dp)
+                )
+            }
             Spacer(Modifier.height(8.dp))
             ThemeAccentSection(current, isFa)
             if (current in setOf(DexSkin.OCEAN, DexSkin.CYBER, DexSkin.SAKURA, DexSkin.ARCADE, DexSkin.GLASS, DexSkin.SYNTHWAVE, DexSkin.NOIR, DexSkin.NOTHING, DexSkin.BRUTAL)) {
