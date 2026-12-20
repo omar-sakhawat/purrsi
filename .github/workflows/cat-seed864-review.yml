@@ -2,7 +2,7 @@ name: Review gray teal candidate
 on:
   push:
     branches: [agent/integrated-themes-audio]
-    paths: [.github/workflows/cat-seed864-review.yml, tools/cat3d/candidate/retexture-seed-864.glb]
+    paths: [.github/workflows/cat-seed864-review.yml, tools/cat3d/candidate/retexture-seed-864.glb, tools/cat3d/neutralize_back_collar.py]
 permissions:
   contents: read
 jobs:
@@ -20,7 +20,7 @@ jobs:
           python3 -m pip install Pillow
           curl --fail --location --retry 4 --retry-all-errors -o /tmp/blender.tar.xz https://mirrors.ocf.berkeley.edu/blender/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz
           echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  /tmp/blender.tar.xz' | sha256sum -c -
-          mkdir -p /tmp/blender /tmp/seed864/gray /tmp/seed864/decal /tmp/seed864/rigged
+          mkdir -p /tmp/blender /tmp/seed864/gray /tmp/seed864/decal /tmp/seed864/collar /tmp/seed864/rigged
           tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
       - name: Build reversible comparison variants
         run: |
@@ -34,6 +34,8 @@ jobs:
           $B tools/cat3d/render_candidate.py -- /tmp/seed864/gray/cat-gray-head.glb /tmp/seed864/gray > /tmp/seed864/gray/render.log
           PURRSI_FLATTEN_SHIRT=1 $B tools/cat3d/new_shirt_decal.py -- /tmp/seed864/gray/cat-gray-head.glb /tmp/seed864/decal > /tmp/seed864/decal/design.log
           $B tools/cat3d/render_candidate.py -- /tmp/seed864/decal/cat-shirt-decal.glb /tmp/seed864/decal > /tmp/seed864/decal/render.log
+          $B tools/cat3d/neutralize_back_collar.py -- /tmp/seed864/decal/cat-shirt-decal.glb /tmp/seed864/collar > /tmp/seed864/collar/design.log
+          $B tools/cat3d/render_candidate.py -- /tmp/seed864/collar/cat-collar-study.glb /tmp/seed864/collar > /tmp/seed864/collar/render.log
       - name: Validate comparison GLB
         run: |
           set -euo pipefail
