@@ -9,6 +9,7 @@ from mathutils import Vector
 args=sys.argv[sys.argv.index('--')+1:]; source=os.path.abspath(args[0]); out=os.path.abspath(args[1]); os.makedirs(out,exist_ok=True)
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
 bpy.ops.import_scene.gltf(filepath=source)
+character_objects=list(bpy.context.scene.objects)
 bpy.context.view_layer.update()
 cat=[o for o in bpy.context.scene.objects if o.type=='MESH' and len(o.data.polygons)>100]
 if not cat: raise RuntimeError('No character mesh found')
@@ -70,6 +71,12 @@ bpy.ops.object.select_all(action='DESELECT')
 for ob in stage:ob.select_set(True)
 bpy.context.view_layer.objects.active=stage[0]
 bpy.ops.export_scene.gltf(filepath=os.path.join(out,'cyber-stage-prototype.glb'),export_format='GLB',use_selection=True,export_animations=True,export_animation_mode='NLA_TRACKS')
+# A combined review asset is kept separate from the app and release. This
+# gives Filament QA one GLB with character skin and 3-D stage together.
+bpy.ops.object.select_all(action='DESELECT')
+for ob in stage + character_objects: ob.select_set(True)
+bpy.context.view_layer.objects.active=stage[0]
+bpy.ops.export_scene.gltf(filepath=os.path.join(out,'cyber-combined-experimental.glb'),export_format='GLB',use_selection=True,export_animations=True,export_animation_mode='NLA_TRACKS',export_skins=True)
 scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=24;scene.cycles.use_denoising=True;scene.render.resolution_x=720;scene.render.resolution_y=1080;scene.render.resolution_percentage=100;scene.render.image_settings.file_format='PNG';scene.world.color=(.08,.08,.08);scene.view_settings.view_transform='AgX'
 def lamp(name,pos,target,color,energy,size):
  d=bpy.data.lights.new(name,'AREA');d.color=color;d.energy=energy*h*h;d.shape='DISK';d.size=size*h;o=bpy.data.objects.new(name,d);scene.collection.objects.link(o);o.location=(cx+pos[0]*h,cy+pos[1]*h,z0+pos[2]*h);o.rotation_euler=(Vector((cx+target[0]*h,cy+target[1]*h,z0+target[2]*h))-o.location).to_track_quat('-Z','Y').to_euler()
@@ -89,4 +96,4 @@ scene.render.image_settings.file_format='PNG'
 frames=os.path.join(out,'frames'); os.makedirs(frames,exist_ok=True)
 for frame in range(1,32,3):
  scene.frame_set(frame); scene.render.filepath=os.path.join(frames,'%04d.png'%frame); bpy.ops.render.render(write_still=True)
-with open(os.path.join(out,'report.json'),'w') as f: json.dump({'status':'prototype','environment':'separate 3D glb','rendered_angles':['front','angle'],'character':'existing experimental debug asset; no new motion','android_tested':False,'theme':'CYBER only','object_count':len(stage),'environment_motion':'animated 3D light strips, loop 31 frames','character_motion':'no new character animation'},f,indent=2)
+with open(os.path.join(out,'report.json'),'w') as f: json.dump({'status':'prototype','environment':'separate 3D glb; combined GLB is an experimental QA asset','rendered_angles':['front','angle'],'character':'existing experimental debug asset; no new motion','android_tested':False,'theme':'CYBER only','object_count':len(stage),'environment_motion':'animated 3D light strips, loop 31 frames','character_motion':'no new character animation'},f,indent=2)

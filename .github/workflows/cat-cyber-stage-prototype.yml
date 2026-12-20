@@ -21,6 +21,11 @@ jobs:
           tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
       - name: Build separate 3D stage and render two angles
         run: /tmp/blender/blender -b --threads 4 --python-exit-code 1 --python tools/cat3d/cyber_3d_stage_prototype.py -- app/src/debug/assets/models/cat_character.glb /tmp/cyber-stage
+      - name: Validate experimental glTF assets
+        run: |
+          npm install --prefix /tmp/gltfcheck --no-save --no-audit --no-fund gltf-validator@2.0.0-dev.3.10
+          NODE_PATH=/tmp/gltfcheck/node_modules node tools/cat3d/validate_gltf.cjs /tmp/cyber-stage/cyber-stage-prototype.glb /tmp/cyber-stage/stage-validation.json
+          NODE_PATH=/tmp/gltfcheck/node_modules node tools/cat3d/validate_gltf.cjs /tmp/cyber-stage/cyber-combined-experimental.glb /tmp/cyber-stage/combined-validation.json
       - name: Encode review motion
         run: |
           python3 -m pip install imageio-ffmpeg
