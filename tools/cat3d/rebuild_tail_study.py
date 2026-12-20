@@ -34,7 +34,9 @@ bpy.ops.export_scene.gltf(filepath=os.path.join(out,'tail-cut-diagnostic.glb'),e
 bmesh.ops.delete(bm,geom=sel,context='FACES');loose=[v for v in bm.verts if not v.link_faces];bmesh.ops.delete(bm,geom=loose,context='VERTS');bm.to_mesh(body.data);bm.free();body.data.materials.pop(index=mi);body.data.update()
 # Authored centerline in normalized character coordinates, interpolated by
 # Catmull-Rom splines. Surface is a smooth 16-sided tube, not a fur groom.
-control=[(.095,.187,.263,.023),(.110,.198,.250,.026),(.145,.202,.228,.028),(.180,.204,.213,.029),(.222,.210,.224,.030),(.248,.210,.270,.030),(.250,.209,.335,.029),(.253,.207,.397,.030),(.267,.202,.445,.032),(.281,.197,.462,.014)]
+# Centerline estimated from original candidate face-center slices in x/z;
+# the prior arbitrary curve was visibly offset in depth and created a gap.
+control=[(.105,.161,.247,.023),(.135,.170,.240,.026),(.155,.170,.232,.027),(.186,.180,.223,.028),(.210,.170,.260,.029),(.205,.190,.310,.029),(.205,.193,.342,.029),(.228,.204,.385,.029),(.251,.242,.429,.030),(.253,.242,.460,.018),(.253,.242,.468,.004)]
 # x relative to center, y world/height, z above lower bound; radius / height.
 def interp(t):
  k=min(len(control)-2,int(t*(len(control)-1)));u=t*(len(control)-1)-k
