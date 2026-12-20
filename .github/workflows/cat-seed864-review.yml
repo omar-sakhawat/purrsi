@@ -1,0 +1,47 @@
+name: Review gray teal candidate
+on:
+  push:
+    branches: [agent/integrated-themes-audio]
+    paths: [.github/workflows/cat-seed864-review.yml, tools/cat3d/candidate/retexture-seed-864.glb]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Blender
+        run: |
+          set -euo pipefail
+          python3 -m pip install Pillow
+          curl --fail --location --retry 4 --retry-all-errors -o /tmp/blender.tar.xz https://mirrors.ocf.berkeley.edu/blender/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz
+          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  /tmp/blender.tar.xz' | sha256sum -c -
+          mkdir -p /tmp/blender /tmp/seed864/gray /tmp/seed864/decal /tmp/seed864/rigged
+          tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Build reversible comparison variants
+        run: |
+          set -euo pipefail
+          B='/tmp/blender/blender -b --threads 2 --python-exit-code 1 --python'
+          python3 tools/cat3d/glb_webp_to_png.py tools/cat3d/candidate/retexture-seed-864.glb /tmp/seed864/source.glb
+          $B tools/cat3d/optimize_candidate.py -- /tmp/seed864/source.glb /tmp/seed864/optimized.glb > /tmp/seed864/optimize.log
+          PURRSI_PRESERVE_SOLES=1 $B tools/cat3d/rig_trellis_candidate.py -- /tmp/seed864/optimized.glb /tmp/seed864/rigged.glb > /tmp/seed864/rig.log
+          $B tools/cat3d/render_candidate.py -- /tmp/seed864/rigged.glb /tmp/seed864/rigged > /tmp/seed864/rigged/render.log
+          $B tools/cat3d/refine_new_head_color.py -- /tmp/seed864/rigged.glb /tmp/seed864/gray > /tmp/seed864/gray/design.log
+          $B tools/cat3d/render_candidate.py -- /tmp/seed864/gray/cat-gray-head.glb /tmp/seed864/gray > /tmp/seed864/gray/render.log
+          PURRSI_FLATTEN_SHIRT=1 $B tools/cat3d/new_shirt_decal.py -- /tmp/seed864/gray/cat-gray-head.glb /tmp/seed864/decal > /tmp/seed864/decal/design.log
+          $B tools/cat3d/render_candidate.py -- /tmp/seed864/decal/cat-shirt-decal.glb /tmp/seed864/decal > /tmp/seed864/decal/render.log
+      - name: Validate comparison GLB
+        run: |
+          set -euo pipefail
+          npm install --prefix /tmp/gltfcheck --no-save --no-audit --no-fund gltf-validator@2.0.0-dev.3.10
+          NODE_PATH=/tmp/gltfcheck/node_modules node tools/cat3d/validate_gltf.cjs /tmp/seed864/decal/cat-shirt-decal.glb /tmp/seed864/decal/gltf-validation.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seed864-review
+          path: /tmp/seed864/
+          retention-days: 7
