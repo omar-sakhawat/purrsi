@@ -1,0 +1,53 @@
+name: Experimental combined 3D stage Android QA
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/integrated-themes-audio]
+    paths:
+      - 'app/src/debug/assets/models/cat_cyber_combined.glb'
+      - 'app/src/main/java/com/purrsi/cat3d/**'
+      - 'app/src/debug/java/com/purrsi/cat3d/**'
+      - 'tools/capture_combined_3d_preview.sh'
+      - '.github/workflows/cat-combined-preview.yml'
+permissions:
+  contents: read
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build x86 debug preview
+        run: ./gradlew :app:assembleDebug -PdexQaX86=true --no-daemon -Dorg.gradle.jvmargs='-Xmx4g -XX:MaxMetaspaceSize=1g' -Dorg.gradle.workers.max=4
+      - name: Install screenshot analysis dependency
+        run: python3 -m pip install Pillow
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Capture real preview frames
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          QA_OUT: pilot-preview-out
+          QA_APK: app/build/outputs/apk/debug/app-x86_64-debug.apk
+          PURRSI_VISUAL_ONLY: '1'
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash tools/capture_combined_3d_preview.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cat-combined-preview
+          path: pilot-preview-out/
+          if-no-files-found: warn
+          retention-days: 7

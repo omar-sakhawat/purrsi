@@ -27,7 +27,9 @@ class Cat3dActivity : ComponentActivity() {
         val pilot = debug && intent.getBooleanExtra("purrsi_pilot_preview", false)
         val gray = debug && intent.getBooleanExtra("purrsi_gray_preview", false)
         val trellis = debug && intent.getBooleanExtra("purrsi_trellis_preview", false)
+        val combined = debug && trellis && intent.getBooleanExtra("purrsi_combined_preview", false)
         val assetPath = when {
+            combined -> "models/cat_cyber_combined.glb"
             gray -> "cat3d/gray-blockout.glb"
             pilot -> "cat3d/pilot.glb"
             else -> "models/cat_character.glb"
